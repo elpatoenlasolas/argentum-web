@@ -5,7 +5,9 @@
     "dev:servidor": "pnpm --filter @ao/servidor dev",
     "dev:cliente": "pnpm --filter @ao/cliente dev",
     "dev": "pnpm run dev:servidor & pnpm run dev:cliente",
-    "build:protocol": "pnpm --filter @ao/protocol build"
+    "build:protocol": "pnpm --filter @ao/protocol build",
+    "build:servidor": "pnpm run build:protocol && pnpm --filter @ao/servidor build",
+    "build:cliente": "pnpm run build:protocol && pnpm --filter @ao/cliente build"
   },
   "engines": {
     "node": ">=20",
