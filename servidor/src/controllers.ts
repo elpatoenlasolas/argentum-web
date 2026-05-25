@@ -155,16 +155,21 @@ export async function createCharacter(req: Request, res: Response) {
   const isMage       = claseNum === 1;
   const hasMana      = clasesMana.includes(claseNum);
 
+  // Ropa: túnica para magos, vestimentas para el resto. Variante E/G para razas pequeñas.
+  const ropaId = isMage
+    ? (isSmallRace ? 1045 : 1044)
+    : (isSmallRace ? 466  : 463);
+
+  // Orden: Ropa, Arma, Rojas, Azules, [Amarillas, Verdes] (magos solo Ropa+Báculo+Rojas+Azules)
   const starterItems: { idPos: number; idItem: number; cant: number; equipped: boolean }[] = [
-    ...(!isSmallRace ? [{ idPos: 1, idItem: 463, cant: 1, equipped: true }] : []),
-    { idPos: isSmallRace ? 1 : 2, idItem: isMage ? 862 : 460, cant: 1,   equipped: true  },
-    { idPos: isSmallRace ? 2 : 3, idItem: 461,                cant: 100, equipped: false },
-    { idPos: isSmallRace ? 3 : 4, idItem: 462,                cant: 100, equipped: false },
+    { idPos: 1, idItem: ropaId,           cant: 1,   equipped: true  }, // Ropa
+    { idPos: 2, idItem: isMage ? 862 : 460, cant: 1, equipped: true  }, // Báculo / Daga
+    { idPos: 3, idItem: 857,              cant: 100, equipped: false }, // Rojas
+    { idPos: 4, idItem: 856,              cant: 100, equipped: false }, // Azules
   ];
-  if (hasMana) starterItems.push({ idPos: isSmallRace ? 4 : 5, idItem: 856, cant: 100, equipped: false });
   if (!isMage) {
-    const offset = isSmallRace ? -1 : 0;
-    starterItems.push({ idPos: (hasMana ? 6 : 5) + offset, idItem: 855, cant: 100, equipped: false });
+    starterItems.push({ idPos: 5, idItem: 855, cant: 100, equipped: false }); // Amarillas
+    starterItems.push({ idPos: 6, idItem: 858, cant: 100, equipped: false }); // Verdes
   }
 
   const starterSpells = hasMana ? [{ idPos: 1, idSpell: 2 }] : [];
