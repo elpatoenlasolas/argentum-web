@@ -37,8 +37,19 @@ const BODY_MAP: Record<number, Record<number, number>> = {
   5: { 1: 222, 2: 260 }, // Gnomo  (also overridden server-side)
 };
 
-// Available heads (same pool for both genders — user picks freely)
-const HEADS = Array.from({ length: 51 }, (_, i) => i + 1);
+// Head ID ranges per race (1=M, 2=F) — match heads.json valid ranges
+const HEAD_MAP: Record<number, Record<number, { min: number; max: number }>> = {
+  1: { 1: { min: 1,   max: 51  }, 2: { min: 101, max: 122 } }, // Humano
+  2: { 1: { min: 201, max: 221 }, 2: { min: 270, max: 288 } }, // Elfo
+  3: { 1: { min: 301, max: 319 }, 2: { min: 370, max: 385 } }, // Elfo Oscuro
+  4: { 1: { min: 401, max: 418 }, 2: { min: 470, max: 486 } }, // Enano
+  5: { 1: { min: 70,  max: 89  }, 2: { min: 170, max: 188 } }, // Gnomo
+};
+
+function getHeads(idRaza: number, idGenero: number): number[] {
+  const range = HEAD_MAP[idRaza]?.[idGenero] ?? { min: 1, max: 51 };
+  return Array.from({ length: range.max - range.min + 1 }, (_, i) => range.min + i);
+}
 
 const inits = new Inits();
 
@@ -82,6 +93,8 @@ export default function CreateCharacterPage() {
   const [idGenero, setIdGenero] = useState(1);
   const [idHead, setIdHead]     = useState(1);
 
+  const heads = getHeads(idRaza, idGenero);
+
   const [initsReady, setInitsReady] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError]           = useState('');
@@ -93,6 +106,11 @@ export default function CreateCharacterPage() {
   }, []);
 
   const idBody = BODY_MAP[idRaza]?.[idGenero] ?? 1;
+
+  // Reset head to first valid one when race or gender changes
+  useEffect(() => {
+    setIdHead(getHeads(idRaza, idGenero)[0]);
+  }, [idRaza, idGenero]);
 
   // Preview canvas
   useEffect(() => {
@@ -196,7 +214,7 @@ export default function CreateCharacterPage() {
           <div className={styles.field}>
             <label>CABEZA</label>
             <div className={styles.headGrid}>
-              {HEADS.map(h => (
+              {heads.map(h => (
                 <HeadThumb
                   key={h}
                   idHead={h}
