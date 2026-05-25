@@ -1,0 +1,14 @@
+{
+  "name": "@ao/protocol",
+  "version": "1.0.0",
+  "description": "Shared packet protocol between AO server and client",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0"
+  }
+}

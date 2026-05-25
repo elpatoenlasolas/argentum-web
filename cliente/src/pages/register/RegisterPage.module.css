@@ -1,0 +1,114 @@
+/* Comparte la misma estética que HomePage */
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  background: #0a0a0f;
+  color: #c9b99a;
+  font-family: 'Nunito Sans', sans-serif;
+  padding: 40px 20px;
+}
+
+.logo {
+  margin-bottom: 32px;
+}
+
+.logo img {
+  max-width: 280px;
+  height: auto;
+}
+
+.panel {
+  background: #111118;
+  border: 1px solid #2a2a3a;
+  border-radius: 6px;
+  padding: 32px 40px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.title {
+  text-align: center;
+  font-size: 17px;
+  letter-spacing: 3px;
+  color: #d4a84b;
+  margin: 0 0 24px;
+  font-family: 'Eagle Lake', serif;
+}
+
+.error {
+  color: #c94444;
+  font-size: 13px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.field label {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #7a6a5a;
+}
+
+.field input {
+  background: #0a0a14;
+  border: 1px solid #2a2a3a;
+  border-radius: 4px;
+  color: #c9b99a;
+  padding: 10px 12px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.field input:focus {
+  border-color: #d4a84b;
+}
+
+.btnSubmit {
+  width: 100%;
+  padding: 12px;
+  background: #d4a84b;
+  border: none;
+  border-radius: 4px;
+  color: #0a0a14;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  cursor: pointer;
+  margin-top: 6px;
+  transition: background 0.15s;
+}
+
+.btnSubmit:hover:not(:disabled) {
+  background: #e8bc5f;
+}
+
+.btnSubmit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.footer {
+  text-align: center;
+  font-size: 13px;
+  color: #7a6a5a;
+  margin-top: 16px;
+}
+
+.linkBtn {
+  background: none;
+  border: none;
+  color: #d4a84b;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0;
+  text-decoration: underline;
+}

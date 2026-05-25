@@ -1,0 +1,370 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  background: #0a0a0f;
+  color: #c9b99a;
+  font-family: 'Nunito Sans', sans-serif;
+  padding: 40px 20px;
+}
+
+.logo {
+  margin-bottom: 32px;
+}
+
+.logo img {
+  max-width: 280px;
+  height: auto;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: #0a0a0f;
+  color: #c9b99a;
+  font-size: 18px;
+}
+
+/* ── Panel ─────────────────────────────────────────────── */
+
+.panel {
+  background: #111118;
+  border: 1px solid #2a2a3a;
+  border-radius: 6px;
+  padding: 32px 40px;
+  width: 100%;
+  max-width: 520px;
+}
+
+.panelTitle {
+  text-align: center;
+  font-size: 18px;
+  letter-spacing: 3px;
+  color: #d4a84b;
+  margin: 0 0 24px;
+  font-family: 'Eagle Lake', serif;
+}
+
+.panelHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.welcome {
+  font-size: 15px;
+  color: #c9b99a;
+}
+
+.welcome strong {
+  color: #d4a84b;
+}
+
+/* ── Login form ────────────────────────────────────────── */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.field label {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #7a6a5a;
+}
+
+.field input {
+  background: #0a0a14;
+  border: 1px solid #2a2a3a;
+  border-radius: 4px;
+  color: #c9b99a;
+  padding: 10px 12px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.field input:focus {
+  border-color: #d4a84b;
+}
+
+.loginError {
+  color: #c94444;
+  font-size: 13px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+/* ── Buttons ───────────────────────────────────────────── */
+
+.btnEntrar {
+  width: 100%;
+  padding: 12px;
+  background: #d4a84b;
+  border: none;
+  border-radius: 4px;
+  color: #0a0a14;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  cursor: pointer;
+  margin-bottom: 10px;
+  transition: background 0.15s;
+}
+
+.btnEntrar:hover:not(:disabled) {
+  background: #e8bc5f;
+}
+
+.btnEntrar:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.btnCrearCuenta {
+  width: 100%;
+  padding: 11px;
+  background: transparent;
+  border: 1px solid #2a2a3a;
+  border-radius: 4px;
+  color: #c9b99a;
+  font-size: 13px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.btnCrearCuenta:hover {
+  border-color: #d4a84b;
+  color: #d4a84b;
+}
+
+.btnLogout {
+  background: transparent;
+  border: 1px solid #2a2a3a;
+  border-radius: 4px;
+  color: #7a6a5a;
+  font-size: 12px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.btnLogout:hover {
+  border-color: #c94444;
+  color: #c94444;
+}
+
+/* ── Characters ────────────────────────────────────────── */
+
+.charGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.charCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #0a0a14;
+  border: 1px solid #2a2a3a;
+  border-radius: 6px;
+  padding: 12px;
+  width: 110px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+  position: relative;
+}
+
+.charCard:hover {
+  border-color: #d4a84b;
+}
+
+.charPlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.charCanvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.charInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.charName {
+  font-size: 12px;
+  color: #d4a84b;
+  text-align: center;
+  word-break: break-word;
+}
+
+.charLevel {
+  font-size: 11px;
+  color: #7a6a5a;
+  margin-top: 2px;
+}
+
+.charDelete {
+  background: transparent;
+  border: none;
+  color: #3a3a4a;
+  font-size: 14px;
+  cursor: pointer;
+  margin-top: 6px;
+  padding: 0;
+  transition: color 0.15s;
+}
+
+.charDelete:hover {
+  color: #c94444;
+}
+
+.noChars {
+  color: #5a5a6a;
+  font-size: 13px;
+  width: 100%;
+}
+
+.loadingMsg {
+  color: #7a6a5a;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.btnCrearPj {
+  width: 100%;
+  padding: 11px;
+  background: transparent;
+  border: 1px solid #2a2a3a;
+  border-radius: 4px;
+  color: #c9b99a;
+  font-size: 13px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.btnCrearPj:hover {
+  border-color: #d4a84b;
+  color: #d4a84b;
+}
+
+/* ── Delete modal ──────────────────────────────────────── */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.modal {
+  background: #111118;
+  border: 1px solid #2a2a3a;
+  border-radius: 6px;
+  padding: 28px 32px;
+  max-width: 380px;
+  width: 100%;
+}
+
+.modalTitle {
+  font-size: 15px;
+  letter-spacing: 2px;
+  color: #d4a84b;
+  margin: 0 0 16px;
+}
+
+.modalText {
+  font-size: 13px;
+  color: #c9b99a;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.modalHint {
+  font-size: 12px;
+  color: #7a6a5a;
+  margin-bottom: 10px;
+}
+
+.modalHint em {
+  color: #c9b99a;
+}
+
+.modalInput {
+  width: 100%;
+  box-sizing: border-box;
+  background: #0a0a14;
+  border: 1px solid #2a2a3a;
+  border-radius: 4px;
+  color: #c9b99a;
+  padding: 9px 12px;
+  font-size: 13px;
+  outline: none;
+  margin-bottom: 8px;
+}
+
+.modalInput:focus {
+  border-color: #d4a84b;
+}
+
+.modalError {
+  color: #c94444;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.modalActions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.btnCancel {
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid #2a2a3a;
+  border-radius: 4px;
+  color: #7a6a5a;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btnCancel:hover {
+  border-color: #5a5a6a;
+  color: #c9b99a;
+}
+
+.btnConfirm {
+  padding: 8px 16px;
+  background: #c94444;
+  border: none;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btnConfirm:hover {
+  background: #e05050;
+}

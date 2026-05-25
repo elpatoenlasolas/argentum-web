@@ -1,0 +1,1335 @@
+import { useGameStore } from '../store/gameStore';
+import type { Inits } from './inits';
+import type { User } from './user';
+import type { Package } from './connection/package';
+import type { EngineConfig } from './config';
+import type { Game } from './game';
+import type { Personaje, GrhFrame } from './types';
+
+type CanvasLayer = 'background' | 'techos' | 'foreground' | 'items' | 'textos';
+
+interface CanvasLayerData {
+  ctx: CanvasRenderingContext2D;
+}
+
+export interface RefCanvas {
+  background: HTMLCanvasElement;
+  techos: HTMLCanvasElement;
+  foreground: HTMLCanvasElement;
+  items: HTMLCanvasElement;
+  textos: HTMLCanvasElement;
+}
+
+function dumpError(err: unknown): void {
+  if (err && typeof err === 'object') {
+    const e = err as Error;
+    if (e.message) console.log('\nMessage: ' + e.message);
+    if (e.stack) {
+      console.log('\nStacktrace:');
+      console.log('====================');
+      console.log(e.stack);
+    }
+  } else {
+    console.log('dumpError :: argument is not an object');
+  }
+}
+
+export class Engine {
+  private inits: Inits;
+  private user: User;
+  private pkg: Package;
+  private config: EngineConfig;
+  private game: Game;
+  private refCanvas: RefCanvas;
+
+  private engineBaseSpeed: number = 0.016;
+  delta: number = 0;
+  personajes: Record<number | string, Personaje> = {};
+
+  private lastDelta: number = 0;
+  private timerTicksPerFrame: number = 0;
+  private lFrameTimer: number = 0;
+  private framesPerSecCounter: number = 0;
+  FPS: number = 0;
+  ping: number = 0;
+
+  private offsetCounterX: number = 0;
+  private offsetCounterY: number = 0;
+  private scrollPixelsPerFrameX: number = 9;
+  private scrollPixelsPerFrameY: number = 9;
+
+  private posYDescClient: number = 0;
+  private timeMoveDescClient: number = 0;
+  private timeWalk: number = 0;
+
+  canvas: Record<CanvasLayer, CanvasLayerData> = {} as Record<CanvasLayer, CanvasLayerData>;
+  private keydown: Record<number, boolean> = {};
+
+  constructor(inits: Inits, user: User, pkg: Package, config: EngineConfig, game: Game, refCanvas: RefCanvas) {
+    this.inits = inits;
+    this.user = user;
+    this.pkg = pkg;
+    this.config = config;
+    this.game = game;
+    this.refCanvas = refCanvas;
+
+    document.addEventListener('keydown', e => {
+      const keys = useGameStore.getState().keyCodeDefault;
+      if ([0, 1, 2, 3, 4].map(i => keys[i]).includes(e.keyCode)) {
+        this.keydown[e.keyCode] = true;
+      }
+    });
+
+    document.addEventListener('keyup', e => {
+      const keys = useGameStore.getState().keyCodeDefault;
+      if ([0, 1, 2, 3, 4].map(i => keys[i]).includes(e.keyCode)) {
+        this.keydown[e.keyCode] = false;
+      }
+    });
+  }
+
+  initCanvas = async (): Promise<void> => {
+    this.canvas.background = { ctx: this.refCanvas.background.getContext('2d', { alpha: false })! };
+    this.canvas.techos = { ctx: this.refCanvas.techos.getContext('2d')! };
+    this.canvas.foreground = { ctx: this.refCanvas.foreground.getContext('2d')! };
+    this.canvas.items = { ctx: this.refCanvas.items.getContext('2d')! };
+    this.canvas.textos = { ctx: this.refCanvas.textos.getContext('2d')! };
+
+    await Promise.all([
+      this.inits.loadObjs(),
+      this.inits.loadHeads(),
+      this.inits.loadArmas(),
+      this.inits.loadEscudos(),
+      this.inits.loadCascos(),
+      this.inits.loadBodies(),
+      this.inits.loadFxs(),
+      this.inits.loadGraphics(),
+    ]);
+  };
+
+  timestamp = (): number => {
+    return window.performance?.now ? window.performance.now() : new Date().getTime();
+  };
+
+  cleanMapData = (idMap: number): void => {
+    if (this.inits.mapData[idMap]) {
+      for (let y = 1; y <= 100; y++) {
+        for (let x = 1; x <= 100; x++) {
+          this.inits.mapData[idMap][y][x].id = 0;
+          if (this.inits.mapa[idMap]?.[y]?.[x]) {
+            delete this.inits.mapa[idMap][y][x].o;
+          }
+        }
+      }
+    }
+  };
+
+  setMapData = (idMap: number, pos: { x: number; y: number }, data: number | string): void => {
+    if (!this.inits.mapData[idMap]) this.inits.createMapData(idMap);
+    if (pos.y >= 1 && pos.y <= 100 && pos.x >= 1 && pos.x <= 100) {
+      this.inits.mapData[idMap][pos.y][pos.x].id = data;
+    }
+  };
+
+  clickCanvas = (pos: { x: number; y: number }): void => {
+    this.pkg.setPackageID(this.pkg.serverPacketID.click);
+    this.pkg.writeByte(pos.x);
+    this.pkg.writeByte(pos.y);
+    this.config.ws!.send(this.pkg.dataSend());
+
+    if (this.config.hechizoSelected) {
+      useGameStore.getState().setCrosshair(false);
+
+      if (+Date.now() - this.config.timeSpellStart > this.config.intervalSpell) {
+        const spell = this.user.spells[this.config.hechizoSelected];
+        if (spell && this.user.mana >= spell.manaRequired) {
+          this.config.timeSpellStart = +Date.now();
+          this.pkg.setPackageID(this.pkg.serverPacketID.attackSpell);
+          this.pkg.writeByte(this.config.hechizoSelected);
+          this.pkg.writeByte(pos.x);
+          this.pkg.writeByte(pos.y);
+          this.config.ws!.send(this.pkg.dataSend());
+        } else {
+          this.game.writeConsole('No tiene suficiente mana.', 'gray');
+        }
+        this.config.hechizoSelected = 0;
+      } else {
+        this.game.writeConsole('Aún no puedes realizar esa acción.', 'gray');
+      }
+    }
+
+    if (this.config.itemSelected) {
+      useGameStore.getState().setCrosshair(false);
+
+      if (+Date.now() - this.config.timeRangeStart > this.config.rangeInterval) {
+        this.config.timeRangeStart = +Date.now();
+        this.pkg.setPackageID(this.pkg.serverPacketID.attackRange);
+        this.pkg.writeByte(pos.x);
+        this.pkg.writeByte(pos.y);
+        this.config.ws!.send(this.pkg.dataSend());
+        this.config.itemSelected = 0;
+      } else {
+        this.game.writeConsole('Aún no puedes realizar esa acción.', 'gray');
+      }
+    }
+  };
+
+  setPersonaje = (personaje: Personaje): void => {
+    personaje.spawnTime = Date.now();
+    this.personajes[personaje.id] = personaje;
+  };
+
+  deleteAllPersonajes = (): void => {
+    this.personajes = {};
+  };
+
+  setAttrPersonaje = (idPersonaje: number | string, attr: string, data: unknown): void => {
+    if (this.personajes[idPersonaje]) {
+      (this.personajes[idPersonaje] as any)[attr] = data;
+    }
+  };
+
+  deletePersonaje = (idPersonaje: number | string): void => {
+    const pj = this.personajes[idPersonaje];
+    if (pj) {
+      this.inits.mapData[this.config.mapNumber][pj.pos.y][pj.pos.x].id = 0;
+      delete this.personajes[idPersonaje];
+      if (this.config.dialogs[idPersonaje]) {
+        delete this.config.dialogs[idPersonaje];
+      }
+    }
+  };
+
+  actPositionServer = (pos: { x: number; y: number }, heading: number): void => {
+    const pj = this.personajes[this.user.id];
+    if (!pj) return;
+
+    if (this.user.pos.x !== pos.x || this.user.pos.y !== pos.y) {
+      this.user.pos.x = pos.x;
+      this.user.pos.y = pos.y;
+
+      this.inits.mapData[this.config.mapNumber][pj.pos.y][pj.pos.x].id = 0;
+      pj.pos.x = pos.x;
+      pj.pos.y = pos.y;
+      pj.heading = heading;
+      this.inits.mapData[this.config.mapNumber][pj.pos.y][pj.pos.x].id = this.user.id;
+
+      // Reset animation state to prevent visual jump on server correction
+      this.user.moving = false;
+      this.user.addtoUserPos.x = 0;
+      this.user.addtoUserPos.y = 0;
+      this.offsetCounterX = 0;
+      this.offsetCounterY = 0;
+      pj.moving = false;
+      pj.moveOffsetX = 0;
+      pj.moveOffsetY = 0;
+      pj.scrollDirectionX = 0;
+      pj.scrollDirectionY = 0;
+
+      this.renderBackground(0, 0);
+    }
+  };
+
+  inmovilizado = (pos: { x: number; y: number }): void => {
+    const pj = this.personajes[this.user.id];
+    if (!pj) return;
+
+    if (this.user.pos.x !== pos.x || this.user.pos.y !== pos.y) {
+      this.user.pos.x = pos.x;
+      this.user.pos.y = pos.y;
+
+      this.inits.mapData[this.config.mapNumber][pj.pos.y][pj.pos.x].id = 0;
+      pj.pos.x = pos.x;
+      pj.pos.y = pos.y;
+      this.inits.mapData[this.config.mapNumber][pj.pos.y][pj.pos.x].id = this.user.id;
+
+      this.renderBackground(0, 0);
+    }
+  };
+
+  hit = (): void => {
+    this.config.timeHitStart = +Date.now();
+    this.pkg.setPackageID(this.pkg.serverPacketID.attackMele);
+    this.config.ws!.send(this.pkg.dataSend());
+  };
+
+  loop = (): void => {
+    if (this.user.id) {
+      this.delta = this.timestamp() - this.lastDelta;
+      this.lastDelta = this.timestamp();
+      this.check();
+      this.render();
+    }
+    requestAnimationFrame(this.loop);
+  };
+
+  check = (): void => {
+    const { showInputText, keyCodeDefault } = useGameStore.getState();
+
+    if (!this.user.moving && this.user.pos.x > 0 && this.user.pos.y > 0 && !showInputText) {
+      const kc = this.config.nameKeyCode;
+      if (this.keydown[keyCodeDefault[kc.flechaIzquierda]]) {
+        this.moveTo(this.user.id, this.config.direcciones.left);
+      } else if (this.keydown[keyCodeDefault[kc.flechaDerecha]]) {
+        this.moveTo(this.user.id, this.config.direcciones.right);
+      } else if (this.keydown[keyCodeDefault[kc.flechaArriba]]) {
+        this.moveTo(this.user.id, this.config.direcciones.up);
+      } else if (this.keydown[keyCodeDefault[kc.flechaAbajo]]) {
+        this.moveTo(this.user.id, this.config.direcciones.down);
+      }
+    }
+  };
+
+  clearRender = (capa: CanvasLayer): void => {
+    this.canvas[capa].ctx.clearRect(0, 0, this.config.canvasSize.width, this.config.canvasSize.height);
+  };
+
+  showNextFrame = (): void => {
+    try {
+      if (this.user.moving) {
+        if (this.user.addtoUserPos.x) {
+          this.offsetCounterX -= 9 * this.user.addtoUserPos.x * this.timerTicksPerFrame;
+
+          if (Math.abs(this.offsetCounterX) >= Math.abs(32 * this.user.addtoUserPos.x)) {
+            this.offsetCounterX = 0;
+            this.user.addtoUserPos.x = 0;
+            this.user.moving = false;
+          }
+        }
+
+        if (this.user.addtoUserPos.y) {
+          this.offsetCounterY -= this.scrollPixelsPerFrameY * this.user.addtoUserPos.y * this.timerTicksPerFrame;
+
+          if (Math.abs(this.offsetCounterY) >= Math.abs(32 * this.user.addtoUserPos.y)) {
+            this.offsetCounterY = 0;
+            this.user.addtoUserPos.y = 0;
+            this.user.moving = false;
+          }
+        }
+
+        this.renderBackground(this.offsetCounterX, this.offsetCounterY);
+      }
+
+      this.renderScreen(
+        this.user.pos.x - this.user.addtoUserPos.x,
+        this.user.pos.y - this.user.addtoUserPos.y,
+        this.offsetCounterX,
+        this.offsetCounterY,
+      );
+    } catch (err) {
+      dumpError(err);
+    }
+  };
+
+  fps = (): void => {
+    if (this.timestamp() - this.lFrameTimer > 1000) {
+      this.FPS = this.framesPerSecCounter;
+      this.framesPerSecCounter = 0;
+      this.lFrameTimer = this.timestamp();
+    }
+  };
+
+  render = (): void => {
+    try {
+      this.showNextFrame();
+      this.fps();
+      this.framesPerSecCounter++;
+      this.timerTicksPerFrame = this.delta * this.engineBaseSpeed;
+    } catch (err) {
+      dumpError(err);
+    }
+  };
+
+  updateItems = (pixelOffsetX: number, pixelOffsetY: number): void => {
+    this.clearRender('items');
+
+    const tileX = this.user.pos.x - this.user.addtoUserPos.x;
+    const tileY = this.user.pos.y - this.user.addtoUserPos.y;
+
+    let PixelOffsetXTemp = 0;
+    let PixelOffsetYTemp = 0;
+    let minXOffset = 0;
+    let minYOffset = 0;
+    let ScreenX = 0;
+    let ScreenY = 0;
+
+    let minY = tileY - 13 - this.config.TileBufferSize + 2;
+    let maxY = tileY + 14 + this.config.TileBufferSize;
+    let minX = tileX - 13 - this.config.TileBufferSize + 2;
+    let maxX = tileX + 14 + this.config.TileBufferSize;
+
+    if (minY < this.config.YMinMapSize) { minYOffset = this.config.YMinMapSize - minY; minY = this.config.YMinMapSize; }
+    if (maxY > this.config.YMaxMapSize) maxY = this.config.YMaxMapSize;
+    if (minX < this.config.XMinMapSize) { minXOffset = this.config.XMinMapSize - minX; minX = this.config.XMinMapSize; }
+    if (maxX > this.config.XMaxMapSize) maxX = this.config.XMaxMapSize;
+
+    ScreenY = minYOffset - this.config.TileBufferSize;
+
+    for (let y = minY; y < maxY; y++) {
+      ScreenX = minXOffset - this.config.TileBufferSize;
+
+      for (let x = minX; x < maxX; x++) {
+        PixelOffsetXTemp = ScreenX * 32 + pixelOffsetX;
+        PixelOffsetYTemp = ScreenY * 32 + pixelOffsetY;
+
+        const objInfo = this.inits.mapa[this.config.mapNumber]?.[y]?.[x]?.o;
+
+        if (objInfo) {
+          let grhObj = this.inits.graphics[this.inits.objs[objInfo.oi]?.grhIndex];
+
+          if (grhObj && grhObj.numFrames === 1 && grhObj.frames) {
+            const CurrentGrhIndex = grhObj.frames[1];
+            grhObj = this.inits.graphics[CurrentGrhIndex];
+
+            PixelOffsetXTemp -= Math.floor((grhObj.width * 16) / 32) - 48;
+            PixelOffsetYTemp -= Math.floor((grhObj.height * 16) / 16) - 64;
+
+            this.drawGrhCapa('items', grhObj, PixelOffsetXTemp, PixelOffsetYTemp);
+          }
+        }
+
+        ScreenX++;
+      }
+      ScreenY++;
+    }
+  };
+
+  renderBackground = (pixelOffsetX: number, pixelOffsetY: number): void => {
+    this.clearRender('background');
+    this.clearRender('techos');
+
+    const tileX = this.user.pos.x - this.user.addtoUserPos.x;
+    const tileY = this.user.pos.y - this.user.addtoUserPos.y;
+
+    let ScreenX = 0;
+    let ScreenY = 0;
+
+    const screenminY = tileY - 13;
+    const screenmaxY = tileY + 14;
+    const screenminX = tileX - 13;
+    const screenmaxX = tileX + 14;
+
+    for (let y = screenminY; y < screenmaxY; y++) {
+      for (let x = screenminX; x < screenmaxX; x++) {
+        if (x > 0 && x <= this.config.XMaxMapSize && y > 0 && y <= this.config.YMaxMapSize) {
+          const tempPixelOffsetX = (ScreenX - 1) * 32 + pixelOffsetX;
+          const tempPixelOffsetY = (ScreenY - 1) * 32 + pixelOffsetY;
+
+          const grhCapa1 = this.inits.graphics[this.inits.mapa[this.config.mapNumber]?.[y]?.[x]?.g?.[1]!];
+
+          if (grhCapa1 && grhCapa1.numFrames === 1) {
+            this.drawGrhCapa('background', grhCapa1, tempPixelOffsetX, tempPixelOffsetY);
+          }
+        }
+        ScreenX++;
+      }
+      ScreenX = 0;
+      ScreenY++;
+    }
+
+    this.updateItems(pixelOffsetX, pixelOffsetY);
+    this.config.actTechos = true;
+  };
+
+  renderScreen = (tileX: number, tileY: number, pixelOffsetX: number, pixelOffsetY: number): void => {
+    this.clearRender('foreground');
+    this.clearRender('textos');
+
+    let PixelOffsetXTemp = 0;
+    let PixelOffsetYTemp = 0;
+    let minXOffset = 0;
+    let minYOffset = 0;
+    let ScreenX = 0;
+    let ScreenY = 0;
+
+    const screenminY = tileY - 14;
+    const screenmaxY = tileY + 13;
+    const screenminX = tileX - 14;
+    const screenmaxX = tileX + 13;
+
+    const screenminY2 = tileY - 13;
+    const screenmaxY2 = tileY + 14;
+    const screenminX2 = tileX - 13;
+    const screenmaxX2 = tileX + 14;
+
+    let minY = screenminY - this.config.TileBufferSize + 3;
+    let maxY = screenmaxY + this.config.TileBufferSize;
+    let minX = screenminX - this.config.TileBufferSize + 3;
+    let maxX = screenmaxX + this.config.TileBufferSize;
+
+    if (minY < this.config.YMinMapSize) { minYOffset = this.config.YMinMapSize - minY; minY = this.config.YMinMapSize; }
+    if (maxY > this.config.YMaxMapSize) maxY = this.config.YMaxMapSize;
+    if (minX < this.config.XMinMapSize) { minXOffset = this.config.XMinMapSize - minX; minX = this.config.XMinMapSize; }
+    if (maxX > this.config.XMaxMapSize) maxX = this.config.XMaxMapSize;
+
+    // Layer 1 animated + layer 2
+    for (let y = screenminY2; y < screenmaxY2; y++) {
+      for (let x = screenminX2; x < screenmaxX2; x++) {
+        if (x > 0 && x <= this.config.XMaxMapSize && y > 0 && y <= this.config.YMaxMapSize) {
+          const tempPixelOffsetX = (ScreenX - 1) * 32 + pixelOffsetX;
+          const tempPixelOffsetY = (ScreenY - 1) * 32 + pixelOffsetY;
+
+          let grhCapa1 = this.inits.graphics[this.inits.mapa[this.config.mapNumber]?.[y]?.[x]?.g?.[1]!];
+          if (grhCapa1 && (grhCapa1.numFrames ?? 0) > 1 && grhCapa1.frames && grhCapa1.speed) {
+            const frame1 = (Math.floor(Date.now() / grhCapa1.speed) % grhCapa1.numFrames!) + 1;
+            const currentGrh1 = this.inits.graphics[grhCapa1.frames[frame1]];
+            if (currentGrh1) this.drawGrhCapa('foreground', currentGrh1, tempPixelOffsetX, tempPixelOffsetY);
+          }
+
+          const grhCapa2 = this.inits.graphics[this.inits.mapa[this.config.mapNumber]?.[y]?.[x]?.g?.[2]!];
+          if (grhCapa2 && grhCapa2.numFrames) {
+            this.drawGrhCapa('foreground', grhCapa2, tempPixelOffsetX, tempPixelOffsetY);
+          }
+        }
+        ScreenX++;
+      }
+      ScreenX = 0;
+      ScreenY++;
+    }
+
+    // Animated objects
+    ScreenY = minYOffset - this.config.TileBufferSize;
+    for (let y = minY; y < maxY; y++) {
+      ScreenX = minXOffset - this.config.TileBufferSize;
+      for (let x = minX; x < maxX; x++) {
+        PixelOffsetXTemp = ScreenX * 32 + pixelOffsetX;
+        PixelOffsetYTemp = ScreenY * 32 + pixelOffsetY;
+
+        const objInfo = this.inits.mapa[this.config.mapNumber]?.[y]?.[x]?.o;
+        if (objInfo) {
+          let grhObj = this.inits.graphics[this.inits.objs[objInfo.oi]?.grhIndex];
+          if (grhObj && (grhObj.numFrames ?? 0) > 1 && grhObj.frames && grhObj.speed) {
+            const frameObj = (Math.floor(Date.now() / grhObj.speed) % grhObj.numFrames!) + 1;
+            grhObj = this.inits.graphics[grhObj.frames[frameObj]];
+            if (grhObj) {
+              PixelOffsetXTemp -= Math.floor((grhObj.width * 16) / 32) - 48;
+              PixelOffsetYTemp -= Math.floor((grhObj.height * 16) / 16) - 64;
+              this.drawGrhCapa('foreground', grhObj, PixelOffsetXTemp, PixelOffsetYTemp);
+            }
+          }
+        }
+        ScreenX++;
+      }
+      ScreenY++;
+    }
+
+    // Characters + layer 3
+    ScreenY = minYOffset - this.config.TileBufferSize;
+    for (let y = minY; y < maxY; y++) {
+      ScreenX = minXOffset - this.config.TileBufferSize;
+      for (let x = minX; x < maxX; x++) {
+        PixelOffsetXTemp = ScreenX * 32 + pixelOffsetX;
+        PixelOffsetYTemp = ScreenY * 32 + pixelOffsetY;
+
+        let grhCapa3 = this.inits.graphics[this.inits.mapa[this.config.mapNumber]?.[y]?.[x]?.g?.[3]!];
+
+        if (x >= 0 && x <= this.config.XMaxMapSize && y >= 0 && y <= this.config.YMaxMapSize) {
+          const cellId = this.inits.mapData[this.config.mapNumber]?.[y]?.[x]?.id;
+          if (cellId) {
+            const tempPixelOffsetX = (ScreenX + 1) * 32 + pixelOffsetX;
+            const tempPixelOffsetY = (ScreenY + 1) * 32 + pixelOffsetY;
+            const personaje = this.personajes[cellId as number];
+
+            if (personaje) {
+              const isSelf = personaje.id === this.user.id;
+              const isInvisible = personaje.invisible || (isSelf && this.user.invisible);
+
+              if (isInvisible && !isSelf) {
+                // Skip — invisible other player
+              } else if (isInvisible && isSelf) {
+                this.canvas.foreground.ctx.save();
+                this.canvas.foreground.ctx.globalAlpha = 0.5;
+                this.charRender(personaje, tempPixelOffsetX, tempPixelOffsetY);
+                this.canvas.foreground.ctx.restore();
+              } else {
+                const spawnAge = Date.now() - (personaje.spawnTime ?? 0);
+                const SPAWN_FADE_MS = 600;
+                if (spawnAge < SPAWN_FADE_MS) {
+                  this.canvas.foreground.ctx.save();
+                  this.canvas.foreground.ctx.globalAlpha = spawnAge / SPAWN_FADE_MS;
+                  this.charRender(personaje, tempPixelOffsetX, tempPixelOffsetY);
+                  this.canvas.foreground.ctx.restore();
+                } else {
+                  this.charRender(personaje, tempPixelOffsetX, tempPixelOffsetY);
+                }
+              }
+            }
+          }
+        }
+
+        if (grhCapa3 && grhCapa3.numFrames && grhCapa3.frames) {
+          const CurrentGrhIndex = grhCapa3.frames[1];
+          grhCapa3 = this.inits.graphics[CurrentGrhIndex];
+          PixelOffsetXTemp -= Math.floor((grhCapa3.width * 16) / 32) - 48;
+          PixelOffsetYTemp -= Math.floor((grhCapa3.height * 16) / 16) - 64;
+          // Height is in pixels, tile = 32px. Graphic extends (height-64)/32 tiles above anchor.
+          const g3HeightTiles = Math.max(0, Math.ceil((grhCapa3.height - 64) / 32));
+          const behindG3 = x === tileX && y > tileY && y <= tileY + g3HeightTiles;
+          if (behindG3) this.canvas.foreground.ctx.globalAlpha = 0.3;
+          this.drawGrhCapa('foreground', grhCapa3, PixelOffsetXTemp, PixelOffsetYTemp);
+          if (behindG3) this.canvas.foreground.ctx.globalAlpha = 1;
+        }
+
+        ScreenX++;
+      }
+      ScreenY++;
+    }
+
+    // Techos (layer 4 / roofs)
+    if (this.config.actTechos) {
+      ScreenY = minYOffset - this.config.TileBufferSize;
+
+      const _userPos = this.user?.pos;
+      let playerInsideBuilding = false;
+      if (_userPos) {
+        const px = _userPos.x, py = _userPos.y;
+        outer: for (let dy = -6; dy <= 2; dy++) {
+          for (let dx = -4; dx <= 4; dx++) {
+            const cx = px + dx, cy = py + dy;
+            if (cx >= 1 && cx <= 100 && cy >= 1 && cy <= 100) {
+              const t = this.inits.mapa[this.config.mapNumber]?.[cy]?.[cx];
+              if (t?.g?.[4]) { playerInsideBuilding = true; break outer; }
+            }
+          }
+        }
+      }
+
+      for (let y = minY; y < maxY; y++) {
+        ScreenX = minXOffset - this.config.TileBufferSize;
+        for (let x = minX; x < maxX; x++) {
+          let PixelOffXTemp = ScreenX * 32 + pixelOffsetX;
+          let PixelOffYTemp = ScreenY * 32 + pixelOffsetY;
+
+          let grhCapa4 = this.inits.graphics[this.inits.mapa[this.config.mapNumber]?.[y]?.[x]?.g?.[4]!];
+
+          if (grhCapa4 && grhCapa4.numFrames && grhCapa4.frames) {
+            const CurrentGrhIndex = grhCapa4.frames[1];
+            grhCapa4 = this.inits.graphics[CurrentGrhIndex];
+            PixelOffXTemp -= Math.floor((grhCapa4.width * 16) / 32) - 48;
+            PixelOffYTemp -= Math.floor((grhCapa4.height * 16) / 16) - 64;
+
+            const behindTree = _userPos && x === _userPos.x && y >= _userPos.y - 3 && y <= _userPos.y + 1;
+            this.canvas.techos.ctx.globalAlpha = playerInsideBuilding ? 0 : (behindTree ? 0.3 : 1);
+            this.drawGrhCapa('techos', grhCapa4, PixelOffXTemp, PixelOffYTemp);
+            this.canvas.techos.ctx.globalAlpha = 1;
+          }
+          ScreenX++;
+        }
+        ScreenY++;
+      }
+
+      this.config.actTechos = false;
+    }
+
+    this.cargarDescCliente();
+
+    // HUD
+    const hudCtx = this.canvas.textos.ctx;
+    hudCtx.save();
+    hudCtx.fillStyle = 'rgba(0,0,0,0.4)';
+    hudCtx.beginPath();
+    const _r = 6, _bx = 4, _by = 4, _bw = 152, _bh = 54;
+    hudCtx.moveTo(_bx + _r, _by);
+    hudCtx.lineTo(_bx + _bw - _r, _by);
+    hudCtx.quadraticCurveTo(_bx + _bw, _by, _bx + _bw, _by + _r);
+    hudCtx.lineTo(_bx + _bw, _by + _bh - _r);
+    hudCtx.quadraticCurveTo(_bx + _bw, _by + _bh, _bx + _bw - _r, _by + _bh);
+    hudCtx.lineTo(_bx + _r, _by + _bh);
+    hudCtx.quadraticCurveTo(_bx, _by + _bh, _bx, _by + _bh - _r);
+    hudCtx.lineTo(_bx, _by + _r);
+    hudCtx.quadraticCurveTo(_bx, _by, _bx + _r, _by);
+    hudCtx.closePath();
+    hudCtx.fill();
+    hudCtx.restore();
+
+    this.renderText('Online: ' + (this.config.usersOnline || 0), 10, 18, '#aaddff', true, 10, 'Tahoma');
+    this.renderText('Ping (ms): ' + this.ping + ' | FPS: ' + this.FPS, 10, 30, 'white', true, 10, 'Tahoma');
+
+    if (this.config.seguroActivado) {
+      this.renderText('Seguro Activado', 10, 42, '#00cc44', true, 10, 'Tahoma');
+    } else {
+      this.renderText('Seguro Desactivado', 10, 42, 'red', true, 10, 'Tahoma');
+    }
+  };
+
+  cargarDescCliente = (): void => {
+    if (this.config.descClient.length) {
+      this.posYDescClient = 0;
+      if (this.timeMoveDescClient > 500) {
+        this.config.descClient = [];
+      } else {
+        this.timeMoveDescClient++;
+      }
+    }
+  };
+
+  drawGrhCapa = (capa: CanvasLayer, grh: GrhFrame, x: number, y: number, alpha?: boolean): void => {
+    try {
+      if (grh) {
+        const image = this.inits.preCacheGraphics[grh.numFile];
+        if (image) {
+          if (alpha) this.canvas[capa].ctx.globalAlpha = 0.5;
+          this.canvas[capa].ctx.drawImage(
+            image, grh.sX, grh.sY, grh.width, grh.height,
+            Math.round(x), Math.round(y), grh.width, grh.height,
+          );
+          if (alpha) this.canvas[capa].ctx.globalAlpha = 1;
+        } else {
+          if (grh.numFile) {
+            this.inits.loadImage(grh.numFile)
+              .then(() => this.drawGrhCapa(capa, grh, x, y, alpha))
+              .catch(() => {
+                if (grh.grhIndex) delete this.inits.graphics[grh.grhIndex];
+                console.log('Error loading graphic');
+              });
+          }
+        }
+      }
+    } catch (err) {
+      dumpError(err);
+    }
+  };
+
+  charRender = (personaje: Personaje, pixelOffsetX: number, pixelOffsetY: number): void => {
+    try {
+      let moved = false;
+
+      if (personaje.moving) {
+        if (personaje.scrollDirectionX) {
+          personaje.moveOffsetX += this.scrollPixelsPerFrameX * personaje.scrollDirectionX * this.timerTicksPerFrame;
+          moved = true;
+          if (
+            (this.sign(personaje.scrollDirectionX) === 1 && personaje.moveOffsetX >= 0) ||
+            (this.sign(personaje.scrollDirectionX) === -1 && personaje.moveOffsetX <= 0)
+          ) {
+            personaje.moveOffsetX = 0;
+            personaje.scrollDirectionX = 0;
+          }
+        }
+
+        if (personaje.scrollDirectionY) {
+          personaje.moveOffsetY += this.scrollPixelsPerFrameY * personaje.scrollDirectionY * this.timerTicksPerFrame;
+          moved = true;
+          if (
+            (this.sign(personaje.scrollDirectionY) === 1 && personaje.moveOffsetY >= 0) ||
+            (this.sign(personaje.scrollDirectionY) === -1 && personaje.moveOffsetY <= 0)
+          ) {
+            personaje.moveOffsetY = 0;
+            personaje.scrollDirectionY = 0;
+          }
+        }
+      }
+
+      if (!moved) {
+        personaje.frameCounter = 1;
+        personaje.frameCounterWeapon = 1;
+        personaje.frameCounterShield = 1;
+        personaje.moving = false;
+      }
+
+      this.drawChar(personaje, pixelOffsetX + personaje.moveOffsetX, pixelOffsetY + personaje.moveOffsetY);
+
+      if (personaje.fxId) {
+        this.drawFx(personaje, pixelOffsetX + personaje.moveOffsetX, pixelOffsetY + personaje.moveOffsetY, true);
+      }
+    } catch (err) {
+      dumpError(err);
+    }
+  };
+
+  drawChar = (personaje: Personaje, sX: number, sY: number): void => {
+    try {
+      if (!this.delta) return;
+
+      let grhRopa: number = 0;
+      let grhWeapon: number = 0;
+      let grhShield: number = 0;
+
+      if (personaje.idBody) grhRopa = this.inits.bodies[personaje.idBody][personaje.heading];
+      if (personaje.idWeapon) grhWeapon = this.inits.armas[personaje.idWeapon]?.[personaje.heading];
+      if (personaje.idShield) grhShield = this.inits.escudos[personaje.idShield]?.[personaje.heading];
+
+      if (!grhRopa) return;
+      const ropaGrh = this.inits.graphics[grhRopa];
+      if (!ropaGrh) return;
+
+      if (personaje.moving) {
+        personaje.frameCounter += this.delta / ropaGrh.speed!;
+        if (Math.ceil(personaje.frameCounter) > ropaGrh.numFrames!) {
+          personaje.frameCounter = 0;
+          personaje.frameCounter += this.delta / ropaGrh.speed!;
+        }
+
+        if (grhWeapon) {
+          const weapGrh = this.inits.graphics[grhWeapon];
+          if (weapGrh) {
+            personaje.frameCounterWeapon += this.delta / weapGrh.speed!;
+            if (Math.ceil(personaje.frameCounterWeapon) > weapGrh.numFrames!) {
+              personaje.frameCounterWeapon = 0;
+              personaje.frameCounterWeapon += this.delta / weapGrh.speed!;
+            }
+          }
+        }
+
+        if (grhShield) {
+          const shieldGrh = this.inits.graphics[grhShield];
+          if (shieldGrh) {
+            personaje.frameCounterShield = (personaje.frameCounterShield ?? 1) + this.delta / shieldGrh.speed!;
+            if (Math.ceil(personaje.frameCounterShield!) > shieldGrh.numFrames!) {
+              personaje.frameCounterShield = 0;
+              personaje.frameCounterShield += this.delta / shieldGrh.speed!;
+            }
+          }
+        }
+      }
+
+      if (
+        personaje.frameCounter > 0 &&
+        Math.ceil(personaje.frameCounter) <= ropaGrh.numFrames!
+      ) {
+        const graphicsGrhRopa = grhRopa ? this.inits.graphics[ropaGrh.frames![Math.ceil(personaje.frameCounter)]] : null;
+        const weaponGrh = grhWeapon ? this.inits.graphics[grhWeapon] : null;
+        const graphicsGrhWeapon = weaponGrh ? this.inits.graphics[weaponGrh.frames![Math.ceil(personaje.frameCounterWeapon)]] : null;
+        const shieldGrhData = grhShield ? this.inits.graphics[grhShield] : null;
+        const graphicsGrhShield = shieldGrhData ? this.inits.graphics[shieldGrhData.frames![Math.ceil(personaje.frameCounterShield ?? 1)]] : null;
+
+        // Head
+        if (personaje.idHead) {
+          const grhCabeza = this.inits.heads[personaje.idHead][personaje.heading];
+          const graphicGrhHead = this.inits.graphics[grhCabeza];
+          if (graphicGrhHead) {
+            if (this.inits.preCacheGraphics[graphicGrhHead.numFile]) {
+              this.canvas.foreground.ctx.drawImage(
+                this.inits.preCacheGraphics[graphicGrhHead.numFile],
+                graphicGrhHead.sX, graphicGrhHead.sY, graphicGrhHead.width, graphicGrhHead.height,
+                sX + this.config.OffsetXHead,
+                sY + this.inits.bodies[personaje.idBody!].headOffsetY - 18,
+                graphicGrhHead.width, graphicGrhHead.height,
+              );
+            } else {
+              this.inits.loadImage(graphicGrhHead.numFile);
+            }
+          }
+        }
+
+        // Body
+        if (graphicsGrhRopa) {
+          const w = graphicsGrhRopa.width, h = graphicsGrhRopa.height;
+          const tmpsX = sX - Math.floor((w * 16) / 32) + 16;
+          const tmpsY = sY - Math.floor((h * 32) / 32) + 32;
+          if (this.inits.preCacheGraphics[graphicsGrhRopa.numFile]) {
+            this.canvas.foreground.ctx.drawImage(
+              this.inits.preCacheGraphics[graphicsGrhRopa.numFile],
+              graphicsGrhRopa.sX, graphicsGrhRopa.sY, w, h, tmpsX, tmpsY, w, h,
+            );
+          } else {
+            this.inits.loadImage(graphicsGrhRopa.numFile);
+          }
+        }
+
+        // Helmet
+        if (personaje.idHelmet) {
+          const casco = this.inits.cascos[personaje.idHelmet];
+          const grhHelmet = casco[personaje.heading];
+          const graphicGrhHelmet = this.inits.graphics[grhHelmet];
+          if (graphicGrhHelmet) {
+            if (this.inits.preCacheGraphics[graphicGrhHelmet.numFile]) {
+              this.canvas.foreground.ctx.drawImage(
+                this.inits.preCacheGraphics[graphicGrhHelmet.numFile],
+                graphicGrhHelmet.sX, graphicGrhHelmet.sY, graphicGrhHelmet.width, graphicGrhHelmet.height,
+                sX + this.config.OffsetXHead + casco.offsetX,
+                sY + this.inits.bodies[personaje.idBody!].headOffsetY - 18 + casco.offsetY,
+                graphicGrhHelmet.width, graphicGrhHelmet.height,
+              );
+            } else {
+              this.inits.loadImage(graphicGrhHelmet.numFile);
+            }
+          }
+        }
+
+        // Weapon
+        if (graphicsGrhWeapon) {
+          const w = graphicsGrhWeapon.width, h = graphicsGrhWeapon.height;
+          const tmpsX = sX - Math.floor((w * 16) / 32) + 16;
+          const tmpsY = sY - Math.floor((h * 32) / 32) + 28;
+          if (this.inits.preCacheGraphics[graphicsGrhWeapon.numFile]) {
+            this.canvas.foreground.ctx.drawImage(
+              this.inits.preCacheGraphics[graphicsGrhWeapon.numFile],
+              graphicsGrhWeapon.sX, graphicsGrhWeapon.sY, w, h, tmpsX, tmpsY, w, h,
+            );
+          } else {
+            this.inits.loadImage(graphicsGrhWeapon.numFile);
+          }
+        }
+
+        // Shield
+        if (graphicsGrhShield) {
+          const w = graphicsGrhShield.width, h = graphicsGrhShield.height;
+          const tmpsX = sX - Math.floor((w * 16) / 32) + 16;
+          const tmpsY = sY - Math.floor((h * 32) / 32) + 32;
+          if (this.inits.preCacheGraphics[graphicsGrhShield.numFile]) {
+            this.canvas.foreground.ctx.drawImage(
+              this.inits.preCacheGraphics[graphicsGrhShield.numFile],
+              graphicsGrhShield.sX, graphicsGrhShield.sY, w, h, tmpsX, tmpsY, w, h,
+            );
+          } else {
+            this.inits.loadImage(graphicsGrhShield.numFile);
+          }
+        }
+
+        const charCenterX = sX + 16;
+
+        if (!personaje.isNpc) {
+          this.renderText2(personaje.nameCharacter, charCenterX, sY + 46, personaje.color, true, 13, 'Tahoma', 'center');
+        }
+
+        if (!personaje.isNpc && personaje.clan) {
+          this.renderText2(personaje.clan, charCenterX, sY + 60, personaje.color, false, 11, 'Tahoma', 'center');
+        }
+
+        if (this.config.dialogs[personaje.id]) {
+          this.renderDialog(
+            personaje.id,
+            sX + 16,
+            sY + this.inits.bodies[personaje.idBody!].headOffsetY - this.config.dialogs[personaje.id].y,
+            this.config.dialogs[personaje.id].color,
+            false,
+            13,
+            'Tahoma',
+            !!personaje.isNpc,
+          );
+        }
+      }
+    } catch (err) {
+      dumpError(err);
+    }
+  };
+
+  drawFx = (personaje: Personaje, sX: number, sY: number, alpha?: boolean): void => {
+    try {
+      if (!this.delta) return;
+
+      const fxData = this.inits.fxs[personaje.fxId];
+      if (!fxData) return;
+
+      const grh = fxData.grh;
+      const grhData = this.inits.graphics[grh];
+      if (!grhData || !grhData.speed) return;
+
+      personaje.frameFxCounter += this.delta / grhData.speed;
+
+      if (Math.ceil(personaje.frameFxCounter) > grhData.numFrames!) {
+        personaje.frameFxCounter = 0;
+        personaje.frameFxCounter += this.delta / grhData.speed;
+        const loopFx = [4, 5, 6, 16, 34];
+        if (!loopFx.includes(personaje.fxId)) {
+          personaje.fxId = 0;
+        }
+      }
+
+      if (
+        personaje.frameFxCounter > 0 &&
+        Math.ceil(personaje.frameFxCounter) <= grhData.numFrames! &&
+        personaje.fxId
+      ) {
+        const CurrentGrhIndex = grhData.frames![Math.ceil(personaje.frameFxCounter)];
+        const graphicCurrentGrh = this.inits.graphics[CurrentGrhIndex];
+        if (!graphicCurrentGrh) return;
+
+        const w = graphicCurrentGrh.width, h = graphicCurrentGrh.height;
+
+        sX += fxData.offsetX;
+        sY += fxData.offsetY;
+
+        if (alpha) this.canvas.foreground.ctx.globalAlpha = 0.6;
+
+        if (this.inits.preCacheGraphics[graphicCurrentGrh.numFile]) {
+          this.canvas.foreground.ctx.drawImage(
+            this.inits.preCacheGraphics[graphicCurrentGrh.numFile],
+            graphicCurrentGrh.sX, graphicCurrentGrh.sY, w, h, sX, sY, w, h,
+          );
+        } else {
+          this.inits.loadImage(graphicCurrentGrh.numFile);
+        }
+
+        if (alpha) this.canvas.foreground.ctx.globalAlpha = 1;
+      }
+    } catch (err) {
+      dumpError(err);
+    }
+  };
+
+  renderDialog = (id: number | string, x: number, y: number, color: string, bold: boolean, fontSize: number, fontType: string, isNpc: boolean): void => {
+    try {
+      const ctx = this.canvas.textos.ctx;
+      let options = '';
+      if (bold) options += 'bold';
+      if (fontSize) options += ' ' + fontSize + 'px';
+      if (fontType) options += ' ' + fontType;
+      ctx.font = options;
+
+      const text = this.config.dialogs[id]?.msg;
+      if (!text) return;
+
+      const words = text.split(' ');
+      const lineHeight = 16;
+      const cantWordsPerLine = 4;
+      const textLength = text.length;
+      const wordsLength = words.length;
+
+      const lines: string[] = [];
+      let tmpWords = '';
+      let tmpCount = 0;
+      for (let i = 0; i < wordsLength; i++) {
+        if (tmpCount <= cantWordsPerLine || textLength < 30) {
+          tmpWords += words[i] + ' ';
+        }
+        tmpCount++;
+        if ((tmpCount >= cantWordsPerLine && textLength >= 30) || i === wordsLength - 1) {
+          lines.push(tmpWords.trim());
+          tmpWords = '';
+          tmpCount = 0;
+        }
+      }
+
+      const numLines = lines.length;
+      const posYText = numLines > 1 ? (numLines - 1) * lineHeight : 0;
+      const maxWidth = lines.reduce((max, l) => Math.max(max, ctx.measureText(l).width), 0);
+      const bgPad = 5;
+      const bgW = maxWidth + bgPad * 2;
+      const bgH = numLines * lineHeight + bgPad * 2;
+      const bgX = x - bgW / 2;
+      const bgY = y - posYText - lineHeight - bgPad;
+
+      if (!isNpc && !this.config.dialogs[id]?.noBackground) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,0.55)';
+        ctx.beginPath();
+        const r = 4;
+        ctx.moveTo(bgX + r, bgY);
+        ctx.arcTo(bgX + bgW, bgY, bgX + bgW, bgY + bgH, r);
+        ctx.arcTo(bgX + bgW, bgY + bgH, bgX, bgY + bgH, r);
+        ctx.arcTo(bgX, bgY + bgH, bgX, bgY, r);
+        ctx.arcTo(bgX, bgY, bgX + bgW, bgY, r);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (color) ctx.fillStyle = color;
+      ctx.textAlign = 'center';
+      ctx.strokeStyle = 'rgba(0,0,0,0.8)';
+      ctx.lineWidth = 2;
+
+      for (let i = 0; i < numLines; i++) {
+        const textPosY = y + lineHeight * i - posYText;
+        ctx.strokeText(lines[i], x, textPosY);
+        ctx.fillText(lines[i], x, textPosY);
+      }
+
+      ctx.textAlign = 'left';
+      ctx.lineWidth = 1;
+
+      if (this.config.dialogs[id].life > 150) {
+        delete this.config.dialogs[id];
+      } else {
+        if (this.config.dialogs[id].y < 30) this.config.dialogs[id].y++;
+        this.config.dialogs[id].life++;
+      }
+    } catch (err) {
+      dumpError(err);
+    }
+  };
+
+  renderText = (text: string, x: number, y: number, color?: string, bold?: boolean, fontSize?: number, fontType?: string): void => {
+    try {
+      let options = '';
+      if (bold) options += 'bold';
+      if (fontSize) options += ' ' + fontSize + 'px';
+      if (fontType) options += ' ' + fontType;
+      this.canvas.textos.ctx.font = options;
+      if (color) this.canvas.textos.ctx.fillStyle = color;
+      this.canvas.textos.ctx.strokeStyle = '#000000';
+      this.canvas.textos.ctx.strokeText(text, x, y);
+      this.canvas.textos.ctx.fillText(text, x, y);
+    } catch (err) {
+      dumpError(err);
+    }
+  };
+
+  renderText2 = (text: string, x: number, y: number, color?: string, bold?: boolean, fontSize?: number, fontType?: string, textAlign?: CanvasTextAlign, bg?: string): void => {
+    try {
+      let options = '';
+      if (bold) options += 'bold';
+      if (fontSize) options += ' ' + fontSize + 'px';
+      if (fontType) options += ' ' + fontType;
+      const ctx = this.canvas.foreground.ctx;
+      ctx.font = options;
+      ctx.textAlign = textAlign || 'left';
+
+      if (bg) {
+        const metrics = ctx.measureText(text);
+        const w = metrics.width + 8;
+        const h = (fontSize || 12) + 4;
+        ctx.save();
+        ctx.fillStyle = bg;
+        ctx.fillRect(textAlign === 'center' ? x - w / 2 : x - 2, y - h + 2, w, h);
+        ctx.restore();
+      }
+
+      if (color) ctx.fillStyle = color;
+      ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+      ctx.lineWidth = 2.5;
+      ctx.strokeText(text, x, y);
+      ctx.lineWidth = 1;
+      ctx.fillText(text, x, y);
+      ctx.textAlign = 'left';
+    } catch (err) {
+      dumpError(err);
+    }
+  };
+
+  moveTo = (userId: number, direccion: number): void => {
+    if (+Date.now() - this.timeWalk > this.config.timeWalkMS) {
+      if (!this.user.inmovilizado) {
+        if (this.personajes[userId]) {
+          this.moveScreen(direccion, false);
+        }
+      } else {
+        this.pkg.setPackageID(this.pkg.serverPacketID.position);
+        this.pkg.writeByte(direccion);
+        this.config.ws!.send(this.pkg.dataSend());
+        this.personajes[userId].heading = direccion;
+        this.timeWalk = +Date.now();
+      }
+    }
+  };
+
+  moveScreen = (direccion: number, dontSend: boolean): void => {
+    try {
+      let x = 0, y = 0;
+
+      switch (direccion) {
+        case this.config.direcciones.up: y = -1; break;
+        case this.config.direcciones.right: x = 1; break;
+        case this.config.direcciones.down: y = 1; break;
+        case this.config.direcciones.left: x = -1; break;
+      }
+
+      const tX = this.user.pos.x + x;
+      const tY = this.user.pos.y + y;
+
+      if (this.legalPos(tX, tY, this.user.navegando)) {
+        this.user.addtoUserPos.x = x;
+        this.user.pos.x = tX;
+        this.user.addtoUserPos.y = y;
+        this.user.pos.y = tY;
+        this.user.moving = true;
+
+        this.moveCharByHead(this.user.id, direccion, dontSend);
+      } else {
+        const pj = this.personajes[this.user.id];
+        if (pj && pj.heading !== direccion) {
+          pj.heading = direccion;
+          this.pkg.setPackageID(this.pkg.serverPacketID.changeHeading);
+          this.pkg.writeByte(direccion);
+          this.config.ws!.send(this.pkg.dataSend());
+        }
+      }
+
+      this.timeWalk = +Date.now();
+
+      // Sync pos to store
+      const store = useGameStore.getState();
+      store.setUser({ ...store.user, pos: { x: this.user.pos.x, y: this.user.pos.y, mapa: this.config.mapNumber } });
+    } catch (err) {
+      dumpError(err);
+    }
+  };
+
+  legalPos = (tX: number, tY: number, aguaValida: number): boolean => {
+    if (tX >= 1 && tY >= 1 && tX <= 100 && tY <= 100) {
+      let ret = true;
+      const tile = this.inits.mapa[this.config.mapNumber]?.[tY]?.[tX];
+      if (!tile?.b) {
+        ret = !this.inits.mapData[this.config.mapNumber]?.[tY]?.[tX]?.id;
+      } else {
+        ret = false;
+      }
+
+      if (this.hayAgua(tX, tY)) {
+        if (aguaValida && !this.inits.mapData[this.config.mapNumber]?.[tY]?.[tX]?.id) {
+          ret = true;
+        } else {
+          ret = false;
+        }
+      } else {
+        if (aguaValida) ret = false;
+      }
+
+      return ret;
+    }
+    return false;
+  };
+
+  hayAgua = (tX: number, tY: number): boolean => {
+    const g1 = this.inits.mapa[this.config.mapNumber]?.[tY]?.[tX]?.g?.[1];
+    const g2 = this.inits.mapa[this.config.mapNumber]?.[tY]?.[tX]?.g?.[2];
+
+    return (
+      ((g1 !== undefined && g1 >= 1505 && g1 <= 1520 && !g2) ||
+      (g1 !== undefined && g1 >= 5665 && g1 <= 5680 && !g2) ||
+      (g1 !== undefined && g1 >= 13547 && g1 <= 13562 && !g2))
+    );
+  };
+
+  moveCharByHead = (idPj: number, heading: number, dontSend: boolean): void => {
+    try {
+      const personaje = this.personajes[idPj];
+      if (!personaje) return;
+
+      const oldX = personaje.pos.x;
+      const oldY = personaje.pos.y;
+      let newX = 0, newY = 0;
+
+      if (heading === this.config.direcciones.right) newX = 1;
+      else if (heading === this.config.direcciones.left) newX = -1;
+      else if (heading === this.config.direcciones.down) newY = 1;
+      else if (heading === this.config.direcciones.up) newY = -1;
+
+      const posX = oldX + newX;
+      const posY = oldY + newY;
+
+      personaje.heading = heading;
+
+      const mapNum = this.config.mapNumber;
+      if (!this.inits.mapData[mapNum]) this.inits.createMapData(mapNum);
+      if (this.inits.mapData[mapNum]?.[oldY]?.[oldX]) this.inits.mapData[mapNum][oldY][oldX].id = 0;
+      if (posY >= 1 && posY <= 100 && posX >= 1 && posX <= 100 && this.inits.mapData[mapNum]?.[posY]?.[posX]) {
+        this.inits.mapData[mapNum][posY][posX].id = idPj;
+      }
+
+      personaje.moving = true;
+      personaje.pos.x = posX;
+      personaje.pos.y = posY;
+      personaje.moveOffsetX = -1 * (32 * newX);
+      personaje.moveOffsetY = -1 * (32 * newY);
+      personaje.scrollDirectionX = this.sign(newX);
+      personaje.scrollDirectionY = this.sign(newY);
+
+      if (!personaje.muerto) {
+        const sndWalk = new Audio('/static/audio/SoundsOgg/24.ogg');
+        sndWalk.volume = 0.4;
+        sndWalk.play().catch(() => {});
+      }
+
+      if (!dontSend) {
+        this.timeWalk = +Date.now();
+        this.pkg.setPackageID(this.pkg.serverPacketID.position);
+        this.pkg.writeByte(heading);
+        this.config.ws!.send(this.pkg.dataSend());
+      }
+    } catch (err) {
+      dumpError(err);
+    }
+  };
+
+  moveCharByPos = (idPj: number | string, posX: number, posY: number): void => {
+    try {
+      const personaje = this.personajes[idPj];
+      if (!personaje) return;
+
+      const oldX = personaje.pos.x;
+      const oldY = personaje.pos.y;
+
+      let newX = posX - oldX;
+      let newY = posY - oldY;
+      let heading = 0;
+
+      if (this.sign(newX) === 1) heading = this.config.direcciones.right;
+      else if (this.sign(newX) === -1) heading = this.config.direcciones.left;
+      else if (this.sign(newY) === 1) heading = this.config.direcciones.down;
+      else if (this.sign(newY) === -1) heading = this.config.direcciones.up;
+
+      personaje.heading = heading;
+
+      const currentVisualX = personaje.pos.x * 32 + personaje.moveOffsetX;
+      const currentVisualY = personaje.pos.y * 32 + personaje.moveOffsetY;
+
+      const mapNumPos = this.config.mapNumber;
+      if (!this.inits.mapData[mapNumPos]) this.inits.createMapData(mapNumPos);
+      if (this.inits.mapData[mapNumPos]?.[oldY]?.[oldX]) this.inits.mapData[mapNumPos][oldY][oldX].id = 0;
+      if (posY >= 1 && posY <= 100 && posX >= 1 && posX <= 100 && this.inits.mapData[mapNumPos]?.[posY]?.[posX]) {
+        this.inits.mapData[mapNumPos][posY][posX].id = idPj;
+      }
+
+      personaje.pos.x = posX;
+      personaje.pos.y = posY;
+
+      if (Math.abs(newX) > 1 || Math.abs(newY) > 1) {
+        personaje.moving = false;
+        personaje.moveOffsetX = 0;
+        personaje.moveOffsetY = 0;
+        personaje.scrollDirectionX = 0;
+        personaje.scrollDirectionY = 0;
+        return;
+      }
+
+      personaje.moving = true;
+      personaje.moveOffsetX = currentVisualX - posX * 32;
+      personaje.moveOffsetY = currentVisualY - posY * 32;
+      personaje.scrollDirectionX = this.sign(newX);
+      personaje.scrollDirectionY = this.sign(newY);
+    } catch (err) {
+      dumpError(err);
+    }
+  };
+
+  respawnMe = async (idPj: number | string, numMap: number, posX: number, posY: number): Promise<void> => {
+    try {
+      const personaje = this.personajes[idPj];
+      if (!personaje) return;
+
+      if (!this.inits.mapa[numMap]) {
+        await this.inits.loadMap(numMap);
+      }
+
+      if (this.config.mapNumber !== numMap) {
+        this.inits.mapData[this.config.mapNumber] = [];
+        for (let y = 1; y <= 100; y++) {
+          this.inits.mapData[this.config.mapNumber][y] = [];
+          for (let x = 1; x <= 100; x++) {
+            this.inits.mapData[this.config.mapNumber][y][x] = { id: 0 };
+          }
+        }
+
+        this.config.mapNumber = numMap;
+        this.user.pos.x = posX;
+        this.user.pos.y = posY;
+        personaje.pos.x = posX;
+        personaje.pos.y = posY;
+        this.inits.mapData[this.config.mapNumber][posY][posX].id = idPj;
+
+        await this.inits.preloadMapGraphics(numMap);
+        this.renderBackground(0, 0);
+        this.inits.loadAdjacentMaps(numMap);
+      } else {
+        this.inits.mapData[this.config.mapNumber][personaje.pos.y][personaje.pos.x].id = 0;
+        this.user.pos.x = posX;
+        this.user.pos.y = posY;
+        personaje.pos.x = posX;
+        personaje.pos.y = posY;
+        this.inits.mapData[this.config.mapNumber][posY][posX].id = idPj;
+        this.renderBackground(0, 0);
+      }
+    } catch (err) {
+      dumpError(err);
+    }
+  };
+
+  sign = (x: number): 1 | -1 | 0 => {
+    return x > 0 ? 1 : x < 0 ? -1 : 0;
+  };
+}
+
+export default Engine;

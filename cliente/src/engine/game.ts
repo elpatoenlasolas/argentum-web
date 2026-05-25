@@ -1,0 +1,79 @@
+import React from 'react';
+import { useGameStore } from '../store/gameStore';
+import type { Inits } from './inits';
+import type { User } from './user';
+import type { Package } from './connection/package';
+import type { EngineConfig } from './config';
+
+export class Game {
+  private inits: Inits;
+  private user: User;
+  private pkg: Package;
+  private config: EngineConfig;
+
+  constructor(inits: Inits, user: User, pkg: Package, config: EngineConfig) {
+    this.inits = inits;
+    this.user = user;
+    this.pkg = pkg;
+    this.config = config;
+  }
+
+  useItem = (idPos: number): void => {
+    if (idPos) {
+      const items = this.user.items;
+      const objItem = this.inits.objs[items[idPos]?.idItem];
+
+      if (objItem?.proyectil && items[idPos]?.equipped) {
+        useGameStore.getState().setCrosshair(true);
+        this.config.itemSelected = items[idPos].idItem;
+      } else {
+        if (+Date.now() - this.config.timeItemStart > this.config.intervalItem) {
+          this.config.timeItemStart = +Date.now();
+          this.pkg.setPackageID(this.pkg.serverPacketID.useItem);
+          this.pkg.writeInt(idPos);
+          this.config.ws!.send(this.pkg.dataSend());
+        }
+      }
+    }
+  };
+
+  equiparItem = (idPos: number, _id?: number): void => {
+    this.pkg.setPackageID(this.pkg.serverPacketID.equiparItem);
+    this.pkg.writeInt(idPos);
+    this.config.ws!.send(this.pkg.dataSend());
+  };
+
+  connectCharacter = (): void => {
+    this.pkg.setPackageID(this.pkg.serverPacketID.connectCharacter);
+    this.pkg.writeString(localStorage.getItem('idAccount') ?? '');
+    this.pkg.writeString(localStorage.getItem('idCharacter') ?? '');
+    this.pkg.writeString(localStorage.getItem('email') ?? '');
+    this.pkg.writeByte(1);
+    this.pkg.writeByte(0);
+    this.config.ws!.send(this.pkg.dataSend());
+  };
+
+  writeConsole = (msg: string, color?: string, bold?: number, italic?: number): void => {
+    const store = useGameStore.getState();
+    const { messagesConsole } = store;
+
+    const resolvedColor = color || 'white';
+    const boldStyle = bold ? 'bold' : 'normal';
+    const italicStyle = italic ? 'italic' : 'normal';
+    const fontSize = italicStyle === 'italic' ? '10px' : undefined;
+
+    const element = React.createElement(
+      'span',
+      {
+        style: { display: 'block', color: resolvedColor, fontWeight: boldStyle, fontStyle: italicStyle, fontSize },
+        key: +new Date(),
+        dangerouslySetInnerHTML: { __html: msg },
+      }
+    );
+
+    const updated = [element as unknown as string, ...messagesConsole].slice(0, 50);
+    store.setMessagesConsole(updated);
+  };
+}
+
+export default Game;

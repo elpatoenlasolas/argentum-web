@@ -1,0 +1,1431 @@
+/**
+ * game.ts — Lógica principal de juego
+ * Migrado desde game.js
+ */
+import { vars } from './vars';
+import * as funct from './functions';
+import type WebSocket from 'ws';
+
+// Lazy requires para evitar dependencias circulares
+function getSocket() { return require('./socket'); }
+function getHandleProtocol() { return require('./handleProtocol'); }
+
+// Cancela el timer de /salir si el personaje recibe daño
+function cancelarSalir(idUser: string) {
+  const salirTimers = (vars as any).salirTimers;
+  if (salirTimers && salirTimers[idUser]) {
+    clearInterval(salirTimers[idUser].interval);
+    clearTimeout(salirTimers[idUser].timeout);
+    delete salirTimers[idUser];
+    getHandleProtocol().console(
+      '[Servidor] El proceso de salida fue cancelado.',
+      '#FF4444', 0, 0, vars.clients[idUser]
+    );
+  }
+}
+
+function sorter(a: number, b: number) { return a - b; }
+
+class Game {
+  legalPos(x: number, y: number, idMapa: number, aguaValida: boolean): boolean {
+    try {
+      if (x >= 1 && y >= 1 && x <= 100 && y <= 100) {
+        let ret = true;
+        if (!vars.mapa[idMapa][y][x].blocked) {
+          ret = !(vars.mapData[idMapa][y][x].id);
+        } else {
+          ret = false;
+        }
+        if (this.hayAgua(idMapa, { x, y })) {
+          if (aguaValida && !vars.mapData[idMapa][y][x].id) {
+            ret = true;
+          } else {
+            ret = false;
+          }
+        } else {
+          if (aguaValida) {
+            ret = false;
+          }
+        }
+        return ret;
+      } else {
+        return false;
+      }
+    } catch (err) { funct.dumpError(err); return false; }
+  }
+
+  hayAgua(idMap: number, pos: { x: number; y: number }): boolean {
+    const g = vars.mapa[idMap]?.[pos.y]?.[pos.x]?.graphics;
+    if (!g) return false;
+    return (
+      (g[1] >= 1505 && g[1] <= 1520 && !g[2]) ||
+      (g[1] >= 5665 && g[1] <= 5680 && !g[2]) ||
+      (g[1] >= 13547 && g[1] <= 13562 && !g[2])
+    );
+  }
+
+  isBlocked(idMap: number, pos: { x: number; y: number }): boolean {
+    try {
+      return !!(vars.mapa[idMap]?.[pos.y]?.[pos.x]?.blocked);
+    } catch (err) { funct.dumpError(err); return false; }
+  }
+
+  legalPosUser(x: number, y: number, idMapa: number): boolean {
+    try {
+      return x >= 1 && y >= 1 && x <= 100 && y <= 100 && !vars.mapData[idMapa]?.[y]?.[x]?.id;
+    } catch (err) { funct.dumpError(err); return false; }
+  }
+
+  getName(id: string): string {
+    try {
+      let pjSelected: any = vars.personajes[id] || vars.npcs[id];
+      return pjSelected?.nameCharacter ?? '';
+    } catch (err) { funct.dumpError(err); return ''; }
+  }
+
+  isBanned(pj: any): boolean {
+    try {
+      const date = new Date();
+      return !(pj.banned < date || pj.banned === 0);
+    } catch (err) { funct.dumpError(err); return false; }
+  }
+
+  useItem = async (ws: WebSocket & { id: string }, idPos: number | string) => {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[ws.id] as any;
+
+      if (user.useObj.usos >= 20) {
+        const msUseObj = +Date.now() - user.useObj.startTimer;
+        if (msUseObj < 3800) {
+          console.log(`[ALERT|USAR | ${funct.dateFormat(new Date(), '%d-%m-%Y %H:%M:%S')}] Usuario: ${user.nameCharacter} - intervalo: ${msUseObj}`);
+        }
+        user.useObj.usos = 0;
+        user.useObj.startTimer = +Date.now();
+      }
+      user.useObj.usos++;
+
+      if (+Date.now() - user.hitUseItem < 190) return;
+      user.hitUseItem = +Date.now();
+
+      if (user.meditar) {
+        handleProtocol.console('Debes dejar de meditar para realizar esta acción.', 'white', 0, 0, ws);
+        return;
+      }
+
+      const item = user.inv[idPos];
+      if (!item) return;
+
+      const idItem = item.idItem;
+      const obj = vars.datObj[idItem] as any;
+      let maxAttr = 0;
+
+      switch (obj.objType) {
+        case (vars as any).objType.pociones:
+          if (user.dead) { handleProtocol.console('Los muertos no pueden usar items.', 'white', 0, 0, ws); return; }
+          if (obj.tipoPocion == (vars as any).typePociones.vida) {
+            if (user.hp < user.maxHp) {
+              user.hp += funct.randomIntFromInterval(obj.minModificador, obj.maxModificador);
+              if (user.hp > user.maxHp) user.hp = user.maxHp;
+              handleProtocol.updateHP(user.hp, ws);
+            }
+            this.quitarUserInvItem(ws.id, idPos, 1);
+          } else if (obj.tipoPocion == (vars as any).typePociones.mana) {
+            if (user.mana < user.maxMana) {
+              user.mana += parseInt(String(user.maxMana * 0.04 + user.level / 2 + 40 / user.level));
+              if (user.mana > user.maxMana) user.mana = user.maxMana;
+              handleProtocol.updateMana(user.mana, ws);
+            }
+            this.quitarUserInvItem(ws.id, idPos, 1);
+          } else if (obj.tipoPocion == (vars as any).typePociones.agilidad) {
+            maxAttr = user.bkAttrAgilidad + 19;
+            if (user.attrAgilidad < maxAttr) {
+              user.attrAgilidad += funct.randomIntFromInterval(obj.minModificador, obj.maxModificador);
+              if (user.attrAgilidad > maxAttr) user.attrAgilidad = maxAttr;
+              handleProtocol.updateAgilidad(user.attrAgilidad, ws, (vars as any).cooldownFA);
+            }
+            user.cooldownAgilidad = +Date.now();
+            this.quitarUserInvItem(ws.id, idPos, 1);
+          } else if (obj.tipoPocion == (vars as any).typePociones.fuerza) {
+            maxAttr = user.bkAttrFuerza + 19;
+            if (user.attrFuerza < maxAttr) {
+              user.attrFuerza += funct.randomIntFromInterval(obj.minModificador, obj.maxModificador);
+              if (user.attrFuerza > maxAttr) user.attrFuerza = maxAttr;
+              handleProtocol.updateFuerza(user.attrFuerza, ws, (vars as any).cooldownFA);
+            }
+            user.cooldownFuerza = +Date.now();
+            this.quitarUserInvItem(ws.id, idPos, 1);
+          }
+          this.loopArea(ws, (client: any) => {
+            if (!client.isNpc) handleProtocol.playSound(user.id, (vars as any).arSounds.SND_BEBER, vars.clients[client.id]);
+          });
+          break;
+
+        case (vars as any).objType.pergaminos:
+          if (user.dead) { handleProtocol.console('Los muertos no pueden usar items.', 'white', 0, 0, ws); return; }
+          if (!user.maxMana) { handleProtocol.console('Tu clase no puede aprender este hechizo.', 'white', 0, 0, ws); return; }
+          let spellAprendido = false;
+          const arIdPosSpells: string[] = [];
+          let idPosFinalSpell = 1;
+          for (const spellIndex in user.spells) {
+            if (user.spells[spellIndex].idSpell == obj.spellIndex) spellAprendido = true;
+            arIdPosSpells.push(spellIndex);
+          }
+          if (spellAprendido) {
+            handleProtocol.console('Este hechizo ya lo has aprendido.', 'white', 0, 0, ws);
+          } else {
+            const occupiedSpells = new Set(arIdPosSpells.map(Number));
+            while (occupiedSpells.has(idPosFinalSpell)) idPosFinalSpell++;
+            user.spells[idPosFinalSpell] = { idSpell: obj.spellIndex };
+            const tmpSpells = Object.keys(user.spells).map(p => ({ idPos: p, idSpell: user.spells[p].idSpell }));
+            await funct.fetchUrl(`/character_save/${user._id}`, {
+              method: 'PUT',
+              body: JSON.stringify({ spells: tmpSpells, updatedAt: new Date() }),
+              headers: { 'Content-Type': 'application/json', Authorization: vars.tokenAuth }
+            });
+            handleProtocol.aprenderSpell(ws.id, idPosFinalSpell);
+            this.quitarUserInvItem(ws.id, idPos, 1);
+          }
+          break;
+
+        case (vars as any).objType.barcos:
+          this.navegar(ws.id);
+          break;
+      }
+    } catch (err) { funct.dumpError(err); }
+  };
+
+  hayObjAndBlock(idMap: number, pos: { x: number; y: number }): boolean {
+    try {
+      return this.hayObj(idMap, pos) || this.isBlocked(idMap, pos);
+    } catch (err) { funct.dumpError(err); return false; }
+  }
+
+  agarrarItem(ws: WebSocket & { id: string }) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[ws.id] as any;
+      if (!user) return;
+      if (user.dead) { handleProtocol.console('Los muertos no pueden agarrar items.', 'white', 0, 0, ws); return; }
+
+      let idPosFinal: number | string = 1;
+      const arIdPos: string[] = [];
+      let agarreItem = false;
+
+      if (this.hayObj(user.map, user.pos)) {
+        const item = this.objMap(user.map, user.pos) as any;
+        const datObj = vars.datObj[item.objIndex] as any;
+
+        if (datObj.agarrable) return;
+
+        if (datObj.objType == (vars as any).objType.dinero) {
+          user.gold += item.amount;
+          handleProtocol.actGold(user.gold, ws);
+        } else {
+          for (const idPos in user.inv) {
+            if (user.inv[idPos] && user.inv[idPos].idItem == item.objIndex && user.inv[idPos].cant + item.amount <= 10000) {
+              user.inv[idPos].cant += item.amount;
+              agarreItem = true;
+              idPosFinal = idPos;
+              break;
+            }
+            arIdPos.push(idPos);
+          }
+          if (!agarreItem) {
+            if (Object.keys(user.inv).length >= 24) {
+              handleProtocol.console('Tienes el inventario lleno.', 'white', 0, 0, ws);
+              return;
+            }
+            arIdPos.sort(sorter as any);
+            while ((arIdPos as any)[Number(idPosFinal) - 1] == idPosFinal) (idPosFinal as any)++;
+            user.inv[idPosFinal] = { idItem: item.objIndex, cant: item.amount, equipped: 0 };
+          }
+          handleProtocol.agregarUserInvItem(ws.id, idPosFinal, ws);
+        }
+
+        delete vars.mapa[user.map][user.pos.y][user.pos.x].objInfo;
+        this.loopAreaPos(user.map, user.pos, (target: any) => {
+          handleProtocol.deleteItem(user.map, user.pos, vars.clients[target.id]);
+        });
+      }
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  putItemToInv(idUser: string, idItem: number, cant: number) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[idUser] as any;
+      let idPosFinal: number | string = 1;
+      const arIdPos: string[] = [];
+      let agarreItem = false;
+      const datObj = vars.datObj[idItem] as any;
+
+      if (datObj.objType == (vars as any).objType.dinero) {
+        user.gold += cant;
+        handleProtocol.actGold(user.gold, vars.clients[idUser]);
+      } else {
+        for (const idPos in user.inv) {
+          if (user.inv[idPos] && user.inv[idPos].idItem == idItem && user.inv[idPos].cant + cant <= 10000) {
+            user.inv[idPos].cant += cant;
+            agarreItem = true;
+            idPosFinal = idPos;
+            break;
+          }
+          arIdPos.push(idPos);
+        }
+        if (!agarreItem) {
+          if (Object.keys(user.inv).length >= 24) {
+            handleProtocol.console('Tienes el inventario lleno.', 'white', 0, 0, vars.clients[idUser]);
+            return;
+          }
+          arIdPos.sort(sorter as any);
+          while ((arIdPos as any)[Number(idPosFinal) - 1] == idPosFinal) (idPosFinal as any)++;
+          user.inv[idPosFinal] = { idItem, cant, equipped: 0 };
+        }
+        handleProtocol.agregarUserInvItem(idUser, idPosFinal, vars.clients[idUser]);
+      }
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  tirarItem(ws: WebSocket & { id: string }, idPos: number | string, cant: number) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[ws.id] as any;
+      const item = user.inv[idPos];
+      if (cant < 1 || !item) return;
+
+      const idItem = item.idItem;
+      if (item.equipped) { handleProtocol.console('Debes desequipar el item para poder tirarlo.', 'white', 0, 0, ws); return; }
+      if ((vars.datObj[idItem] as any).newbie) { handleProtocol.console('No puedes tirar este item.', 'white', 0, 0, ws); return; }
+      if (cant > item.cant) cant = item.cant;
+
+      const tmpPos = { x: user.pos.x, y: user.pos.y };
+      let count = 0, level = 1;
+      while (this.hayObjAndBlock(user.map, tmpPos)) {
+        if (count === 0) { tmpPos.x = user.pos.x - level; tmpPos.y = user.pos.y - level; } else { tmpPos.x++; }
+        const filas = 3 * level - (level - 1);
+        if (count % filas === 0 && count !== 0) { tmpPos.y++; tmpPos.x = user.pos.x - level; }
+        count++;
+        if (count == filas * filas) { count = 0; level++; }
+        if (count > 10000) {
+          handleProtocol.console('No hay lugar en el piso.', 'white', 0, 0, ws);
+          return;
+        }
+      }
+
+      this.quitarUserInvItem(ws.id, idPos, cant);
+      vars.mapa[user.map][tmpPos.y][tmpPos.x].objInfo = { objIndex: idItem, amount: cant };
+      this.loopAreaPos(user.map, tmpPos, (target: any) => {
+        handleProtocol.renderItem(idItem, user.map, tmpPos, vars.clients[target.id]);
+      });
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  existPj(id: string): boolean {
+    return !!vars.personajes[id];
+  }
+
+  existPjOrClose(ws: WebSocket & { id?: string }): boolean {
+    try {
+      const socket = getSocket();
+      if ((ws as any).readyState == (ws as any).OPEN) {
+        if ((ws as any).id) {
+          if (vars.personajes[(ws as any).id]) return true;
+          console.log('ID desconectada: ' + (ws as any).id);
+          socket.close(ws);
+          return false;
+        } else {
+          console.log('WS desconectado');
+          socket.close(ws);
+          return false;
+        }
+      } else {
+        console.log('WS desconectado por diferente state');
+        socket.close(ws);
+        return false;
+      }
+    } catch (err) { funct.dumpError(err); return false; }
+  }
+
+  worldSave = async (callback: (ok: boolean) => void) => {
+    try {
+      for (const i in vars.personajes) {
+        const user = vars.personajes[i] as any;
+        const tmpSpells = Object.keys(user.spells).map(idPos => ({ idPos, idSpell: user.spells[idPos].idSpell }));
+        const tmpItems = Object.keys(user.inv).map(idPos => {
+          const item = user.inv[idPos];
+          return { idPos, idItem: item.idItem, cant: item.cant, equipped: item.equipped };
+        });
+        const tmpVault = Object.keys(user.boveda || {}).map(idPos => {
+          const item = user.boveda[idPos];
+          return { idPos, idItem: item.idItem, cant: item.cant };
+        });
+        const saveBody = {
+          posX: user.pos.x, posY: user.pos.y, map: user.map, connected: false, dead: user.dead,
+          gold: user.gold, bovedaOro: user.bovedaOro || 0, criminal: user.criminal,
+          level: user.level, exp: user.exp, expNextLevel: user.expNextLevel,
+          hp: user.hp, maxHp: user.maxHp, mana: user.mana, maxMana: user.maxMana,
+          minHit: user.minHit, maxHit: user.maxHit,
+          npcMatados: user.npcMatados, ciudadanosMatados: user.ciudadanosMatados, criminalesMatados: user.criminalesMatados,
+          fianza: user.fianza, idBody: user.idBody, idWeapon: user.idWeapon, idHelmet: user.idHelmet, idShield: user.idShield,
+          attrFuerza: user.attrFuerza, attrAgilidad: user.attrAgilidad, attrInteligencia: user.attrInteligencia,
+          attrConstitucion: user.attrConstitucion, attrCarisma: user.attrCarisma,
+          spells: tmpSpells, items: tmpItems, vault: tmpVault, updatedAt: new Date()
+        };
+        await funct.fetchUrl(`/character_save/${user._id}`, {
+          method: 'PUT', body: JSON.stringify(saveBody),
+          headers: { 'Content-Type': 'application/json', Authorization: vars.tokenAuth }
+        });
+      }
+      callback(true);
+    } catch (err) { funct.dumpError(err); }
+  };
+
+  respawnNpc(map: number, aguaValida: boolean): { posNewX: number; posNewY: number } {
+    try {
+      let posNewX = funct.randomIntFromInterval(1, 100);
+      let posNewY = funct.randomIntFromInterval(1, 100);
+      let count = 0;
+      while (!this.validPosRespawn({ x: posNewX, y: posNewY }, map, aguaValida)) {
+        posNewX = funct.randomIntFromInterval(1, 100);
+        posNewY = funct.randomIntFromInterval(1, 100);
+        count++;
+        if (count > 10000) { console.log('<<<>>> EXPLOTO UN NPC EN EL MAPA ' + map); break; }
+      }
+      return { posNewX, posNewY };
+    } catch (err) { funct.dumpError(err); return { posNewX: 50, posNewY: 50 }; }
+  }
+
+  validPosRespawn(pos: { x: number; y: number }, map: number, aguaValida: boolean): boolean {
+    try {
+      return this.legalPos(pos.x, pos.y, map, aguaValida) && !this.isTelep(pos.x, pos.y) && !vars.mapData[map]?.[pos.y]?.[pos.x]?.id;
+    } catch (err) { funct.dumpError(err); return false; }
+  }
+
+  isTelep(posX: number, posY: number): boolean {
+    return posX >= 52 && posX <= 55 && posY >= 48 && posY <= 51;
+  }
+
+  setNewAreas(ws: WebSocket & { id: string }) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const socket = getSocket();
+      const user = vars.personajes[ws.id] as any;
+      handleProtocol.nameMap(ws.id);
+      const posXStart = user.pos.x - 15, posYStart = user.pos.y - 15;
+      const posXEnd = user.pos.x + 15, posYEnd = user.pos.y + 15;
+      for (let y = posYStart; y <= posYEnd; y++) {
+        for (let x = posXStart; x <= posXEnd; x++) {
+          if (x >= 1 && y >= 1 && x <= 100 && y <= 100) {
+            const mapData = vars.mapData[user.map]?.[y]?.[x];
+            if (mapData?.id) {
+              const target: any = vars.npcs[mapData.id] || vars.personajes[mapData.id];
+              if (!vars.npcs[mapData.id]) {
+                if (String(mapData.id) != ws.id) {
+                  handleProtocol.sendCharacter(user); socket.send(vars.clients[mapData.id]);
+                  handleProtocol.sendCharacter(target); socket.send(ws);
+                }
+              } else {
+                if ((target.movement == 3 || target.movement == 2) && !user.dead && !user.invisible) {
+                  if (vars.areaNpc[mapData.id] && vars.areaNpc[mapData.id].indexOf(ws.id) < 0) vars.areaNpc[mapData.id].push(ws.id);
+                }
+                handleProtocol.sendNpc(target); socket.send(ws);
+              }
+            }
+            const pos = { x, y };
+            if (this.hayObj(user.map, pos)) {
+              const item = this.objMap(user.map, pos) as any;
+              const obj = vars.datObj[item.objIndex] as any;
+              if (obj.objType == (vars as any).objType.puerta) {
+                if (item.objIndex == obj.indexAbierta) {
+                  handleProtocol.blockMap(user.map, pos, 0, ws);
+                  handleProtocol.blockMap(user.map, { x: pos.x - 1, y: pos.y }, 0, ws);
+                }
+              }
+              handleProtocol.renderItem(item.objIndex, user.map, pos, ws);
+            }
+          }
+        }
+      }
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  loopArea(ws: WebSocket & { id: string }, callback: (target: any) => void) {
+    try {
+      if (!ws) return;
+      const user = vars.personajes[ws.id] as any;
+      const posXStart = user.pos.x - 13, posYStart = user.pos.y - 13;
+      const posXEnd = user.pos.x + 13, posYEnd = user.pos.y + 13;
+      for (let y = posYStart; y <= posYEnd; y++) {
+        for (let x = posXStart; x <= posXEnd; x++) {
+          if (x >= 1 && y >= 1 && x <= 100 && y <= 100) {
+            const mapData = vars.mapData[user.map]?.[y]?.[x];
+            if (mapData?.id) {
+              const target = vars.npcs[mapData.id] || vars.personajes[mapData.id];
+              callback(target);
+            }
+          }
+        }
+      }
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  loopAreaPos(idMap: number, pos: { x: number; y: number }, callback: (target: any) => void) {
+    try {
+      const posXStart = pos.x - 10, posYStart = pos.y - 10;
+      const posXEnd = pos.x + 10, posYEnd = pos.y + 10;
+      for (let y = posYStart; y <= posYEnd; y++) {
+        for (let x = posXStart; x <= posXEnd; x++) {
+          if (x >= 1 && x <= 100 && y >= 1 && y <= 100) {
+            const mapData = vars.mapData[idMap]?.[y]?.[x];
+            if (mapData?.id) {
+              const target = vars.personajes[mapData.id];
+              if (target) callback(target);
+            }
+          }
+        }
+      }
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  telep(ws: WebSocket & { id: string }, numMap: number, posX: number, posY: number) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[ws.id] as any;
+      vars.mapData[user.map][user.pos.y][user.pos.x].id = 0;
+
+      this.loopArea(ws, (target: any) => {
+        if (!target.isNpc && target.id != ws.id) {
+          handleProtocol.deleteCharacter(target.id, ws);
+          handleProtocol.deleteCharacter(ws.id, vars.clients[target.id]);
+        } else if (target.isNpc && vars.areaNpc[target.id]) {
+          const index = vars.areaNpc[target.id].indexOf(ws.id);
+          if (index > -1) vars.areaNpc[target.id].splice(index, 1);
+        }
+        if (target.isNpc) handleProtocol.deleteCharacter(target.id, ws);
+      });
+
+      const tileExit = vars.mapa[numMap]?.[posY]?.[posX]?.tileExit as any;
+      if (typeof tileExit !== 'undefined') {
+        this.deleteUserToAllNpcs(ws.id);
+        this.telep(ws, tileExit.map, tileExit.x, tileExit.y);
+        return;
+      }
+
+      const tmpPos = { x: posX, y: posY };
+      let count = 0, level = 1;
+      while (!this.legalPos(tmpPos.x, tmpPos.y, numMap, false) && !user.navegando && user.privileges !== 1) {
+        if (count === 0) { tmpPos.x = posX - level; tmpPos.y = posY - level; } else { tmpPos.x++; }
+        const filas = 3 * level - (level - 1);
+        if (count % filas === 0 && count !== 0) { tmpPos.y++; tmpPos.x = posX - level; }
+        count++;
+        if (count == filas * filas) { count = 0; level++; }
+        if ((tmpPos.x > 100 || tmpPos.x < 0) || (tmpPos.y > 100 || tmpPos.y < 0)) { tmpPos.x = 50; tmpPos.y = 50; numMap = 1; }
+        if (count > 20000) {
+          tmpPos.x = 50; tmpPos.y = 50; numMap = 1;
+          user.map = numMap; user.pos.x = tmpPos.x; user.pos.y = tmpPos.y;
+          vars.mapData[user.map][user.pos.y][user.pos.x].id = ws.id;
+          this.closeForce(ws.id);
+          return;
+        }
+      }
+
+      user.map = parseInt(String(numMap));
+      user.pos.x = parseInt(String(tmpPos.x));
+      user.pos.y = parseInt(String(tmpPos.y));
+      vars.mapData[user.map][user.pos.y][user.pos.x].id = ws.id;
+      handleProtocol.telepMe(ws.id, user.map, user.pos, ws);
+      this.setNewAreas(ws);
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  getFreeSpace(ws: WebSocket & { id: string }, numMap: number, posX: number, posY: number): { x: number; y: number } | undefined {
+    try {
+      const user = vars.personajes[ws.id] as any;
+      const tmpPos = { x: posX, y: posY };
+      let count = 0, level = 1;
+      while (!this.legalPos(tmpPos.x, tmpPos.y, numMap, false) && !user.navegando) {
+        if (count === 0) { tmpPos.x = posX - level; tmpPos.y = posY - level; } else { tmpPos.x++; }
+        const filas = 3 * level - (level - 1);
+        if (count % filas === 0 && count !== 0) { tmpPos.y++; tmpPos.x = posX - level; }
+        count++;
+        if (count == filas * filas) { count = 0; level++; }
+        if ((tmpPos.x > 100 || tmpPos.x < 0) || (tmpPos.y > 100 || tmpPos.y < 0)) { tmpPos.x = 50; tmpPos.y = 50; numMap = 1; }
+        if (count > 20000) { this.closeForce(ws.id); return; }
+      }
+      return tmpPos;
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  puedePegar(_posX: number, _posY: number): boolean { return true; }
+
+  bodyNaked(idUser: string): number {
+    try {
+      const user = vars.personajes[idUser] as any;
+      const v = vars as any;
+      let $idBody = 0;
+      if (user.idGenero == v.genero.hombre) {
+        switch (user.idRaza) {
+          case v.razas.humano: $idBody = 21; break;
+          case v.razas.elfo: $idBody = 210; break;
+          case v.razas.elfoDrow: $idBody = 32; break;
+          case v.razas.enano: $idBody = 53; break;
+          case v.razas.gnomo: $idBody = 222; break;
+        }
+      }
+      if (user.idGenero == v.genero.mujer) {
+        switch (user.idRaza) {
+          case v.razas.humano: $idBody = 39; break;
+          case v.razas.elfo: $idBody = 259; break;
+          case v.razas.elfoDrow: $idBody = 40; break;
+          case v.razas.enano: $idBody = 60; break;
+          case v.razas.gnomo: $idBody = 260; break;
+        }
+      }
+      return $idBody;
+    } catch (err) { funct.dumpError(err); return 0; }
+  }
+
+  putBodyAndHeadDead(idUser: string) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[idUser] as any;
+      if (!user.navegando) { user.idLastHead = JSON.parse(user.idHead); user.idBody = 8; user.idHead = 500; }
+      else { user.idBody = 87; }
+      user.idWeapon = 0; user.idHelmet = 0; user.idShield = 0; user.dead = 1;
+      user.idLastHelmet = 0; user.idLastWeapon = 0; user.idLastShield = 0;
+      user.idItemBody = 0; user.idItemWeapon = 0; user.idItemArrow = 0; user.idItemShield = 0; user.idItemHelmet = 0;
+      for (const idSlot in user.inv) user.inv[idSlot].equipped = 0;
+      this.loopArea(vars.clients[idUser] as any, (target: any) => {
+        if (!target.isNpc) handleProtocol.putBodyAndHeadDead(idUser, vars.clients[target.id]);
+      });
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  revivirUsuario(idUser: string) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[idUser] as any;
+      user.idBody = this.bodyNaked(idUser);
+      user.idHead = user.idLastHead;
+      user.hp = user.maxHp;
+      user.dead = 0;
+      this.setNewAreas(vars.clients[idUser] as any);
+      handleProtocol.updateHP(user.hp, vars.clients[idUser]);
+      this.loopArea(vars.clients[idUser] as any, (target: any) => {
+        if (!target.isNpc) handleProtocol.revivirUsuario(idUser, vars.clients[target.id]);
+      });
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  checkUserLevel(idUser: string) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[idUser] as any;
+      const client = vars.clients[idUser];
+      const v = vars as any;
+
+      if (user.exp < user.expNextLevel) { handleProtocol.actExp(user.exp, client); return; }
+
+      while (user.exp >= user.expNextLevel) {
+        if (user.level >= 50) break;
+        user.level++;
+        user.exp -= user.expNextLevel;
+
+        // Balance v1: XP table flat por nivel
+        const XP_TABLE: Record<number, number> = {
+           1:1136543, 2:1272928, 3:1425679, 4:1596761, 5:1788372,
+           6:2002977, 7:2243334, 8:2512534, 9:2814038,10:3151723,
+          11:3529930,12:3953522,13:4428545,14:4962070,15:5000000,
+          16:1080000,17:1231200,18:1404768,19:1602434,20:1827775,
+          21:2084658,22:2377508,23:2711659,24:3093284,25:3529758,
+          26:1638000,27:1900080,28:2204093,29:2556748,30:2965179,
+          31:2232000,32:2632000,33:3103000,34:3659000,35:4074000,
+          36:2744000,37:3293000,38:3951000,39:4742000,40:5090000,
+          41:2760000,42:3367000,43:4107000,44:5010000,45:5400000,
+          46:3060000,47:4500000,48:5400000,49:6500000,50:7000000,
+        };
+        user.expNextLevel = XP_TABLE[user.level] ?? 0;
+
+        // Balance v1: HP plano por clase (sin escala de constitución)
+        const HP_PER_LEVEL: Record<number, number> = {
+          [v.clases.mago]: 5, [v.clases.clerigo]: 7, [v.clases.guerrero]: 10,
+          [v.clases.asesino]: 7, [v.clases.ladron]: 5, [v.clases.bardo]: 7,
+          [v.clases.druida]: 7, [v.clases.paladin]: 10, [v.clases.cazador]: 8,
+          [v.clases.trabajador]: 7, [v.clases.pirata]: 8,
+        };
+        const aumentoHP = HP_PER_LEVEL[user.idClase] ?? 5;
+
+        // Balance v1: Mana plano por clase (sin escala de inteligencia)
+        const MANA_PER_LEVEL: Record<number, number> = {
+          [v.clases.mago]: 10, [v.clases.clerigo]: 6, [v.clases.guerrero]: 0,
+          [v.clases.asesino]: 6, [v.clases.ladron]: 3, [v.clases.bardo]: 6,
+          [v.clases.druida]: 6, [v.clases.paladin]: user.level <= 25 ? 4 : 6,
+          [v.clases.cazador]: 0, [v.clases.trabajador]: 0, [v.clases.pirata]: 0,
+        };
+        const aumentoMana = MANA_PER_LEVEL[user.idClase] ?? 0;
+
+        let aumentoHIT = 0;
+        switch (user.idClase) {
+          case v.clases.guerrero: case v.clases.cazador: case v.clases.pirata: case v.clases.ladron:
+          case v.clases.trabajador: case v.clases.paladin: case v.clases.asesino:
+            aumentoHIT = user.level > 35 ? 2 : 3; break;
+          case v.clases.mago:
+            aumentoHIT = 1; break;
+          case v.clases.clerigo: case v.clases.druida: case v.clases.bardo:
+            aumentoHIT = 2; break;
+          default: aumentoHIT = 2;
+        }
+        user.maxHp += aumentoHP; user.hp = user.maxHp;
+        user.maxMana += aumentoMana;
+        user.minHit += aumentoHIT; user.maxHit += aumentoHIT;
+
+        handleProtocol.console(`¡Has subido a nivel ${user.level}!`, 'red', 1, 0, client);
+        handleProtocol.console(`¡Has ganado ${aumentoHP} puntos de vida!`, 'red', 1, 0, client);
+        if (aumentoMana) handleProtocol.console(`¡Has ganado ${aumentoMana} puntos de maná!`, 'red', 1, 0, client);
+        handleProtocol.console(`¡Tu golpe máximo aumento en ${aumentoHIT} puntos!`, 'red', 1, 0, client);
+        handleProtocol.console(`¡Tu golpe mínimo aumento en ${aumentoHIT} puntos!`, 'red', 1, 0, client);
+        handleProtocol.actMyLevel(idUser, client);
+      }
+      handleProtocol.actExp(user.exp, client);
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  quitarUserInvItem(idUser: string, idPos: number | string, cant: number) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[idUser] as any;
+      const item = user.inv[idPos];
+      item.cant -= cant;
+      handleProtocol.quitarUserInvItem(idUser, idPos, cant, vars.clients[idUser]);
+      if (item.cant <= 0) {
+        if (user.idItemArrow == idPos) user.idItemArrow = 0;
+        delete user.inv[idPos];
+      }
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  moveSpell = async (idUser: string, idPos: number | string, direction: number) => {
+    try {
+      const user = vars.personajes[idUser] as any;
+      const sortedKeys = Object.keys(user.spells).map(Number).sort((a, b) => a - b);
+      const currentIndex = sortedKeys.indexOf(Number(idPos));
+      if (currentIndex === -1) return;
+      const targetIndex = direction === 0 ? currentIndex - 1 : currentIndex + 1;
+      if (targetIndex < 0 || targetIndex >= sortedKeys.length) return;
+      const targetPos = sortedKeys[targetIndex];
+      const temp = user.spells[idPos];
+      user.spells[idPos] = user.spells[targetPos];
+      user.spells[targetPos] = temp;
+      const tmpSpells = Object.keys(user.spells).map(pos => ({ idPos: pos, idSpell: user.spells[pos].idSpell }));
+      await funct.fetchUrl(`/character_save/${user._id}`, {
+        method: 'PUT', body: JSON.stringify({ spells: tmpSpells, updatedAt: new Date() }),
+        headers: { 'Content-Type': 'application/json', Authorization: vars.tokenAuth }
+      });
+    } catch (err) { funct.dumpError(err); }
+  };
+
+  userSpellNpc(idUser: string, idNpc: string, idSpell: number): number | string {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[idUser] as any;
+      const npc = vars.npcs[idNpc] as any;
+      const datSpell = vars.datSpell[idSpell] as any;
+      let dmg: number | string = 0;
+      let curo: number;
+
+      if (datSpell.paraliza) {
+        if (npc.npcType == 6) { handleProtocol.console('Este hechizo no funciona sobre esta criatura.', 'white', 1, 0, vars.clients[idUser]); return 0; }
+        npc.paralizado = 1; npc.cooldownParalizado = +Date.now(); dmg = 'Paraliza';
+      } else if (datSpell.inmoviliza) {
+        if (npc.npcType == 6) { handleProtocol.console('Este hechizo no funciona sobre esta criatura.', 'white', 1, 0, vars.clients[idUser]); return 0; }
+        npc.inmovilizado = 1; npc.cooldownParalizado = +Date.now(); dmg = 'Inmoviliza';
+      } else {
+        if (datSpell.subeHp === 1) {
+          curo = funct.randomIntFromInterval(datSpell.minHp, datSpell.maxHp);
+          curo += Math.round((curo * (3 * user.level)) / 100);
+          if (curo < 1) curo = 1;
+          if (npc.hp + curo > npc.maxHp) curo = npc.maxHp - npc.hp;
+          npc.hp += curo; dmg = -curo;
+        } else if (datSpell.subeHp == 2) {
+          dmg = funct.randomIntFromInterval(datSpell.minHp, datSpell.maxHp);
+          dmg += Math.round(((dmg as number) * (3 * user.level)) / 100);
+          if (datSpell.staffAffected && user.idClase == (vars as any).clases.mago && user.idItemWeapon) {
+            const itemInventary = user.inv[user.idItemWeapon];
+            if (itemInventary) {
+              const itemWeapon = vars.datObj[itemInventary.idItem] as any;
+              if (itemWeapon.staffDamageBonus > 0) dmg = parseInt(String(((dmg as number) * (70 + itemWeapon.staffDamageBonus)) / 100));
+            }
+          }
+          if ((dmg as number) < 1) dmg = 1;
+          npc.hp -= dmg;
+        }
+      }
+
+      handleProtocol.console(`Has lanzado ${datSpell.name} sobre ${npc.nameCharacter}`, 'red', 1, 0, vars.clients[idUser]);
+      if ((dmg as number) > 0) {
+        handleProtocol.console(`Le has quitado ${dmg} puntos de vida a ${npc.nameCharacter}`, 'red', 1, 0, vars.clients[idUser]);
+        this.calcularExp(idUser, idNpc, dmg as number);
+      } else if ((dmg as number) < 0) {
+        handleProtocol.console(`Le has curado ${Math.abs(dmg as number)} puntos de vida a ${npc.nameCharacter}`, 'red', 1, 0, vars.clients[idUser]);
+      }
+      return dmg;
+    } catch (err) { funct.dumpError(err); return 0; }
+  }
+
+  userSpellUser(idUser: string, idUserAttacked: string, idSpell: number): number | string {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[idUser] as any;
+      const userAttacked = vars.personajes[idUserAttacked] as any;
+      const v = vars as any;
+
+      if (v.mapData[user.map].pk && !user.isNpc && idUser != idUserAttacked &&
+          (v.mapa[user.map][user.pos.y][user.pos.x].trigger != 6 || v.mapa[userAttacked.map][userAttacked.pos.y][userAttacked.pos.x].trigger != 6)) {
+        handleProtocol.console('No puedes atacar a otro usuario estando en una zona segura.', 'white', 0, 0, v.clients[idUser]);
+        return 0;
+      }
+
+      const datSpell = v.datSpell[idSpell] as any;
+      let dmg: number | string = 0;
+      let maxAttr = 0;
+      let curo: number;
+
+      if (datSpell.paraliza) {
+        if (idUser == idUserAttacked) { handleProtocol.console('¡No puedes atacarte a ti mismo!', 'white', 1, 0, v.clients[idUser]); return 0; }
+        if (!user.criminal && !userAttacked.criminal) {
+          if (user.seguroActivado) { handleProtocol.console('Debes desactivar el seguro para poder atacar a ciudadanos (S). ¡Te convertiras en un criminal!', 'white', 1, 0, v.clients[idUser]); return 0; }
+          this.hacerCriminal(idUser);
+        }
+        userAttacked.paralizado = 1; userAttacked.cooldownParalizado = +Date.now();
+        handleProtocol.inmo(idUserAttacked, 1, v.clients[idUserAttacked]); dmg = 'Paraliza';
+      } else if (datSpell.inmoviliza) {
+        if (idUser == idUserAttacked) { handleProtocol.console('¡No puedes atacarte a ti mismo!', 'white', 1, 0, v.clients[idUser]); return 0; }
+        if (!user.criminal && !userAttacked.criminal) {
+          if (user.seguroActivado) { handleProtocol.console('Debes desactivar el seguro para poder atacar a ciudadanos (S). ¡Te convertiras en un criminal!', 'white', 1, 0, v.clients[idUser]); return 0; }
+          this.hacerCriminal(idUser);
+        }
+        userAttacked.inmovilizado = 1; userAttacked.cooldownParalizado = +Date.now();
+        handleProtocol.inmo(idUserAttacked, 1, v.clients[idUserAttacked]); dmg = 'Inmoviliza';
+      } else if (datSpell.invisibilidad) {
+        userAttacked.invisible = 1;
+        handleProtocol.invisible(1, v.clients[idUserAttacked]);
+        this.deleteUserToAllNpcs(idUserAttacked);
+        setTimeout(() => {
+          const u = v.personajes[idUserAttacked];
+          if (u) { u.invisible = 0; if (v.clients[idUserAttacked]) handleProtocol.invisible(0, v.clients[idUserAttacked]); }
+        }, 20000);
+        dmg = 'Invisibilidad';
+      } else if (datSpell.removerParalisis) {
+        userAttacked.paralizado = 0; userAttacked.inmovilizado = 0;
+        handleProtocol.inmo(idUserAttacked, 0, v.clients[idUserAttacked]);
+        handleProtocol.console(`${user.nameCharacter} te removió la parálisis.`, 'white', 1, 0, v.clients[idUserAttacked]);
+        dmg = 'Remueve Parálisis';
+      } else if (datSpell.revivir) {
+        if (!userAttacked.dead) { handleProtocol.console('Ese personaje no está muerto.', 'white', 1, 0, v.clients[idUser]); return 0; }
+        this.revivirUsuario(idUserAttacked);
+        handleProtocol.console(`Has resucitado a ${userAttacked.nameCharacter}.`, 'red', 1, 0, v.clients[idUser]);
+        handleProtocol.console(`${user.nameCharacter} te ha resucitado.`, 'red', 1, 0, v.clients[idUserAttacked]);
+        dmg = 'Revive';
+      } else {
+        if (datSpell.subeHp === 1) {
+          curo = funct.randomIntFromInterval(datSpell.minHp, datSpell.maxHp);
+          curo += Math.round((curo * (3 * user.level)) / 100);
+          if (curo < 1) curo = 1;
+          if (userAttacked.hp + curo > userAttacked.maxHp) curo = userAttacked.maxHp - userAttacked.hp;
+          userAttacked.hp += curo; dmg = -curo;
+        } else if (datSpell.subeHp == 2) {
+          if (idUser == idUserAttacked) { handleProtocol.console('¡No puedes atacarte a ti mismo!', 'white', 1, 0, v.clients[idUser]); return 0; }
+          if (!user.criminal && !userAttacked.criminal &&
+              (v.mapa[user.map][user.pos.y][user.pos.x].trigger != 6 || v.mapa[userAttacked.map][userAttacked.pos.y][userAttacked.pos.x].trigger != 6)) {
+            if (user.seguroActivado) { handleProtocol.console('Debes desactivar el seguro para poder atacar a ciudadanos (S). ¡Te convertiras en un criminal!', 'white', 1, 0, v.clients[idUser]); return 0; }
+            this.hacerCriminal(idUser);
+          }
+          dmg = funct.randomIntFromInterval(datSpell.minHp, datSpell.maxHp);
+          dmg += Math.round(((dmg as number) * (3 * user.level)) / 100);
+          if (datSpell.staffAffected && user.idClase == v.clases.mago && user.idItemWeapon) {
+            const itemInventary = user.inv[user.idItemWeapon];
+            if (itemInventary) {
+              const itemWeapon = v.datObj[itemInventary.idItem];
+              if (itemWeapon.staffDamageBonus > 0) dmg = parseInt(String(((dmg as number) * (70 + itemWeapon.staffDamageBonus)) / 100));
+            }
+          }
+          if (userAttacked.idItemHelmet) {
+            const itemInventaryHelmet = userAttacked.inv[userAttacked.idItemHelmet];
+            if (itemInventaryHelmet) {
+              const itemHelmet = v.datObj[itemInventaryHelmet.idItem];
+              if (itemHelmet.minDefMag && itemHelmet.maxDefMag) dmg -= funct.randomIntFromInterval(itemHelmet.minDefMag, itemHelmet.maxDefMag);
+            }
+          }
+          if ((dmg as number) < 1) dmg = 1;
+          userAttacked.hp -= dmg;
+          if (!userAttacked.isNpc) cancelarSalir(idUserAttacked);
+        } else if (datSpell.subeAg === 1) {
+          maxAttr = user.bkAttrAgilidad + 19;
+          if (user.attrAgilidad < maxAttr) {
+            user.attrAgilidad += funct.randomIntFromInterval(datSpell.minAg, datSpell.maxAg);
+            if (user.attrAgilidad > maxAttr) user.attrAgilidad = maxAttr;
+            handleProtocol.updateAgilidad(user.attrAgilidad, v.clients[idUserAttacked], v.cooldownFA);
+          }
+          user.cooldownAgilidad = +Date.now(); dmg = 'Agilidad';
+        } else if (datSpell.subeFz === 1) {
+          maxAttr = user.bkAttrFuerza + 19;
+          if (user.attrFuerza < maxAttr) {
+            user.attrFuerza += funct.randomIntFromInterval(datSpell.minFz, datSpell.maxFz);
+            if (user.attrFuerza > maxAttr) user.attrFuerza = maxAttr;
+            handleProtocol.updateFuerza(user.attrFuerza, v.clients[idUserAttacked], v.cooldownFA);
+          }
+          user.cooldownFuerza = +Date.now(); dmg = 'Fuerza';
+        } else if (datSpell.subeAg === 2) {
+          if (idUser == idUserAttacked) { handleProtocol.console('¡No puedes atacarte a ti mismo!', 'white', 1, 0, v.clients[idUser]); return 0; }
+          if (!user.criminal && !userAttacked.criminal) {
+            if (user.seguroActivado) { handleProtocol.console('Debes desactivar el seguro para poder atacar a ciudadanos (S). ¡Te convertiras en un criminal!', 'white', 1, 0, v.clients[idUser]); return 0; }
+            this.hacerCriminal(idUser);
+          }
+          const minAg = Math.max(1, userAttacked.bkAttrAgilidad - 19);
+          if (userAttacked.attrAgilidad > minAg) {
+            userAttacked.attrAgilidad -= funct.randomIntFromInterval(datSpell.minAg, datSpell.maxAg);
+            if (userAttacked.attrAgilidad < minAg) userAttacked.attrAgilidad = minAg;
+            handleProtocol.updateAgilidad(userAttacked.attrAgilidad, v.clients[idUserAttacked], v.cooldownFA);
+          }
+          userAttacked.cooldownAgilidad = +Date.now(); dmg = 'Torpeza';
+        } else if (datSpell.subeFz === 2) {
+          if (idUser == idUserAttacked) { handleProtocol.console('¡No puedes atacarte a ti mismo!', 'white', 1, 0, v.clients[idUser]); return 0; }
+          if (!user.criminal && !userAttacked.criminal) {
+            if (user.seguroActivado) { handleProtocol.console('Debes desactivar el seguro para poder atacar a ciudadanos (S). ¡Te convertiras en un criminal!', 'white', 1, 0, v.clients[idUser]); return 0; }
+            this.hacerCriminal(idUser);
+          }
+          const minFz = Math.max(1, userAttacked.bkAttrFuerza - 19);
+          if (userAttacked.attrFuerza > minFz) {
+            userAttacked.attrFuerza -= funct.randomIntFromInterval(datSpell.minFz, datSpell.maxFz);
+            if (userAttacked.attrFuerza < minFz) userAttacked.attrFuerza = minFz;
+            handleProtocol.updateFuerza(userAttacked.attrFuerza, v.clients[idUserAttacked], v.cooldownFA);
+          }
+          userAttacked.cooldownFuerza = +Date.now(); dmg = 'Debilidad';
+        }
+      }
+
+      if (idUser == idUserAttacked) {
+        handleProtocol.console(`Has lanzado ${datSpell.name} sobre ti.`, 'red', 1, 0, v.clients[idUser]);
+      } else {
+        handleProtocol.console(`Has lanzado ${datSpell.name} sobre ${userAttacked.nameCharacter}`, 'red', 1, 0, v.clients[idUser]);
+        handleProtocol.console(`${user.nameCharacter} ha lanzado ${datSpell.name} sobre ti`, 'red', 1, 0, v.clients[idUserAttacked]);
+      }
+      if ((dmg as number) > 0) {
+        handleProtocol.console(`Le has quitado ${dmg} puntos de vida a ${userAttacked.nameCharacter}`, 'red', 1, 0, v.clients[idUser]);
+        handleProtocol.console(`${user.nameCharacter} te ha quitado ${dmg} puntos de vida`, 'red', 1, 0, v.clients[idUserAttacked]);
+      } else if ((dmg as number) < 0) {
+        handleProtocol.console(`Le has curado ${Math.abs(dmg as number)} puntos de vida a ${userAttacked.nameCharacter}`, 'red', 1, 0, v.clients[idUser]);
+        handleProtocol.console(`${user.nameCharacter} te ha curado ${Math.abs(dmg as number)} puntos de vida`, 'red', 1, 0, v.clients[idUserAttacked]);
+      }
+      return dmg;
+    } catch (err) { funct.dumpError(err); return 0; }
+  }
+
+  calcularDmg(idUser: string): number {
+    try {
+      const user = vars.personajes[idUser] as any;
+      const v = vars as any;
+      let dmgArma = 0, dmgMaxArma = 0, modClase = 0;
+
+      if (user.idItemWeapon) {
+        const itemInventary = user.inv[user.idItemWeapon];
+        const idItem = itemInventary.idItem;
+        const itemWeapon = v.datObj[idItem];
+        dmgArma = funct.randomIntFromInterval(itemWeapon.minHit, itemWeapon.maxHit);
+        if (itemWeapon.proyectil) {
+          const itemInventaryArrow = user.inv[user.idItemArrow];
+          if (!itemInventaryArrow) return 0;
+          const itemArrow = v.datObj[itemInventaryArrow.idItem];
+          dmgArma += funct.randomIntFromInterval(itemArrow.minHit, itemArrow.maxHit);
+          modClase = v.modDmgProyectiles[user.idClase];
+        } else {
+          modClase = v.modDmgArmas[user.idClase];
+        }
+        dmgMaxArma = itemWeapon.maxHit;
+      } else {
+        dmgArma = funct.randomIntFromInterval(4, 9);
+        modClase = v.modDmgWrestling[user.idClase];
+        dmgMaxArma = 9;
+      }
+
+      const dmgUser = funct.randomIntFromInterval(user.minHit || 0, user.maxHit || 0);
+      const fuerza = user.attrFuerza || 15;
+      const dmg = parseInt(String((3 * dmgArma + (dmgMaxArma / 5) * Math.max(0, fuerza - 15) + dmgUser) * modClase));
+      return isNaN(dmg) || dmg < 0 ? 0 : dmg;
+    } catch (err) { funct.dumpError(err); return 0; }
+  }
+
+  userDmgNpc(idUser: string, idNpc: string): number | string {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const npc = vars.npcs[idNpc] as any;
+      const poderAtaque = this.poderAtaqueArma(idUser);
+      const probExito = Math.max(10, Math.min(90, 50 + (poderAtaque - npc.poderEvasion) * 0.4));
+      if (funct.randomIntFromInterval(1, 100) <= probExito) {
+        let dmg = this.calcularDmg(idUser);
+        dmg -= (npc.def || 0);
+        if (isNaN(dmg) || dmg < 1) dmg = 1;
+        npc.hp -= dmg;
+        handleProtocol.console(`Le has pegado a ${npc.nameCharacter} por ${dmg}`, 'red', 1, 0, vars.clients[idUser]);
+        this.calcularExp(idUser, idNpc, dmg);
+        if (npc.hp > 0 && this.puedeApu(idUser)) this.apuNpc(idUser, idNpc, dmg);
+        return dmg;
+      } else { return '¡Fallas!'; }
+    } catch (err) { funct.dumpError(err); return 0; }
+  }
+
+  userDmgUser(idUser: string, idUserAttacked: string): number | string | undefined {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[idUser] as any;
+      const userAttacked = vars.personajes[idUserAttacked] as any;
+      const v = vars as any;
+
+      if (idUser == idUserAttacked) { handleProtocol.console('¡No puedes atacarte a ti mismo!', 'white', 0, 0, v.clients[idUser]); return; }
+      if (v.mapData[user.map].pk && !userAttacked.isNpc && idUser != idUserAttacked &&
+          (v.mapa[user.map][user.pos.y][user.pos.x].trigger != 6 && v.mapa[userAttacked.map][userAttacked.pos.y][userAttacked.pos.x].trigger != 6)) {
+        handleProtocol.console('No puedes atacar a otro usuario estando en una zona segura.', 'white', 0, 0, v.clients[idUser]);
+        return;
+      }
+
+      const poderAtaque = this.poderAtaqueArma(idUser);
+      let userAttackedEvasion = this.poderEvasion(idUserAttacked);
+      if (userAttacked.idItemShield) userAttackedEvasion += this.poderEvasionEscudo(idUserAttacked);
+      const probExito = Math.max(10, Math.min(90, 50 + (poderAtaque - userAttackedEvasion) * 0.4));
+      const userImpacto = funct.randomIntFromInterval(1, 100) <= probExito;
+      let dmg: number | string = 0;
+
+      if (!user.criminal && !userAttacked.criminal &&
+          (v.mapa[user.map][user.pos.y][user.pos.x].trigger != 6 || v.mapa[userAttacked.map][userAttacked.pos.y][userAttacked.pos.x].trigger != 6)) {
+        if (user.seguroActivado) { handleProtocol.console('Debes desactivar el seguro para poder atacar a ciudadanos (S). ¡Te convertiras en un criminal!', 'white', 1, 0, v.clients[idUser]); return; }
+        this.hacerCriminal(idUser);
+      }
+
+      if (userImpacto) {
+        dmg = this.calcularDmg(idUser);
+        const lugarCuerpo = funct.randomIntFromInterval(v.partesCuerpo.cabeza, v.partesCuerpo.torso);
+        let absorbeDmg = 0;
+        if (lugarCuerpo == v.partesCuerpo.cabeza) {
+          if (userAttacked.idItemHelmet) {
+            const itemHelmet = v.datObj[userAttacked.inv[userAttacked.idItemHelmet].idItem];
+            absorbeDmg = funct.randomIntFromInterval(itemHelmet.minDef, itemHelmet.maxDef);
+          }
+        } else {
+          let minDef = 0, maxDef = 0;
+          if (userAttacked.idItemBody) { const ib = v.datObj[userAttacked.inv[userAttacked.idItemBody].idItem]; minDef = ib.minDef; maxDef = ib.maxDef; }
+          if (userAttacked.idItemShield) { const is = v.datObj[userAttacked.inv[userAttacked.idItemShield].idItem]; minDef += is.minDef; maxDef += is.maxDef; }
+          if (maxDef > 0) absorbeDmg = funct.randomIntFromInterval(minDef, maxDef);
+        }
+        dmg -= absorbeDmg;
+        if (dmg < 1) dmg = 1;
+        userAttacked.hp -= dmg;
+        if (!userAttacked.isNpc) cancelarSalir(idUserAttacked);
+        handleProtocol.updateHP(userAttacked.hp, v.clients[idUserAttacked]);
+
+        const bodyPartNames: Record<number, [string, string]> = {
+          [v.partesCuerpo.cabeza]: ['la cabeza', 'la cabeza'],
+          [v.partesCuerpo.piernaIzquierda]: ['la pierna izquierda', 'la pierna izquierda'],
+          [v.partesCuerpo.piernaDerecha]: ['la pierna derecha', 'la pierna derecha'],
+          [v.partesCuerpo.brazoDerecho]: ['el brazo derecho', 'el brazo derecho'],
+          [v.partesCuerpo.brazoIzquierdo]: ['el brazo izquierdo', 'el brazo izquierdo'],
+          [v.partesCuerpo.torso]: ['el torso', 'el torso'],
+        };
+        const [parteTo, parteA] = bodyPartNames[lugarCuerpo] || ['el cuerpo', 'el cuerpo'];
+        handleProtocol.console(`${user.nameCharacter} te ha pegado en ${parteTo} por ${dmg}`, 'red', 1, 0, v.clients[idUserAttacked]);
+        handleProtocol.console(`Le has pegado a ${userAttacked.nameCharacter} en ${parteA} por ${dmg}`, 'red', 1, 0, v.clients[idUser]);
+
+        if (userAttacked.hp > 0 && this.puedeApu(idUser)) this.apuUser(idUser, idUserAttacked, dmg as number);
+      } else {
+        let rechazo = false;
+        if (userAttacked.idItemShield) {
+          const skillDefensa = this.getSkillDefensa(idUserAttacked);
+          const skillTacticasCombate = this.getSkillTacticasCombate(idUserAttacked);
+          if (skillDefensa + skillTacticasCombate > 0) {
+            const probRechazo = Math.max(10, Math.min(90, (100 * skillDefensa) / (skillDefensa + skillTacticasCombate)));
+            rechazo = funct.randomIntFromInterval(1, 100) <= probRechazo;
+          }
+        }
+        dmg = '¡Fallas!';
+        if (rechazo) {
+          handleProtocol.console(`¡Has bloqueado el golpe con el escudo a ${user.nameCharacter}!`, 'red', 1, 0, v.clients[idUserAttacked]);
+          handleProtocol.console(`${userAttacked.nameCharacter} te ha bloqueado el ataque con el escudo.`, 'red', 1, 0, v.clients[idUser]);
+        } else {
+          handleProtocol.console(`${user.nameCharacter} ha fallado un golpe.`, 'red', 1, 0, v.clients[idUserAttacked]);
+          handleProtocol.console(`Le has fallado un golpe a  ${userAttacked.nameCharacter}`, 'red', 1, 0, v.clients[idUser]);
+        }
+      }
+
+      if (userAttacked.meditar) {
+        userAttacked.meditar = false;
+        handleProtocol.console('Terminas de meditar.', 'white', 0, 0, v.clients[idUserAttacked]);
+        this.loopArea(v.clients[idUserAttacked], (client: any) => {
+          if (!client.isNpc) handleProtocol.animFX(idUserAttacked, 0, v.clients[client.id]);
+        });
+      }
+      return dmg;
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  apuNpc(idUser: string, idNpc: string, dmg: number) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[idUser] as any;
+      const npc = vars.npcs[idNpc] as any;
+      const v = vars as any;
+      let probExito = 0;
+      const skillApu = this.getSkillApu(idUser);
+      if (user.idClase == v.clases.asesino) { probExito = 24; }
+      else if (user.idClase == v.clases.clerigo || user.idClase == v.clases.paladin) {
+        probExito = parseInt(String(((0.000003 * skillApu + 0.0006) * skillApu + 0.0107) * skillApu + 4.93));
+      } else { probExito = parseInt(String(0.0361 * skillApu + 4.39)); }
+      if (funct.randomIntFromInterval(0, 100) < probExito) {
+        npc.hp -= dmg * 2;
+        handleProtocol.console(`¡Has apuñalado a ${npc.nameCharacter} por ${dmg * 2}!`, 'red', 1, 0, v.clients[idUser]);
+        this.calcularExp(idUser, idNpc, dmg * 2);
+      }
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  apuUser(idUser: string, idUserAttacked: string, dmg: number) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[idUser] as any;
+      const userAttacked = vars.personajes[idUserAttacked] as any;
+      const v = vars as any;
+      let probExito = 0, tmpDmg = 0;
+      const skillApu = this.getSkillApu(idUser);
+      if (user.idClase == v.clases.asesino) { probExito = parseInt(String(((0.00003 * skillApu - 0.002) * skillApu + 0.098) * skillApu + 4.25)); }
+      else if (user.idClase == v.clases.clerigo || user.idClase == v.clases.paladin) {
+        probExito = parseInt(String(((0.000003 * skillApu + 0.0006) * skillApu + 0.0107) * skillApu + 4.93));
+      } else { probExito = parseInt(String(0.0361 * skillApu + 4.39)); }
+      if (funct.randomIntFromInterval(0, 100) < probExito) {
+        tmpDmg = user.idClase == v.clases.asesino ? parseInt(String(dmg * 1.4)) : parseInt(String(dmg * 1.5));
+        userAttacked.hp -= tmpDmg;
+        if (!userAttacked.isNpc) cancelarSalir(idUserAttacked);
+        handleProtocol.console(`¡Has apuñalado a ${userAttacked.nameCharacter} por ${tmpDmg}!`, 'red', 1, 0, v.clients[idUser]);
+        handleProtocol.console(`${user.nameCharacter} te ha apuñalado por ${tmpDmg}!`, 'red', 1, 0, v.clients[idUserAttacked]);
+      }
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  getSkillTacticasCombate(idUser: string): number {
+    const user = vars.personajes[idUser] as any;
+    return Math.min(100, user.level * 3);
+  }
+
+  getSkillDefensa(idUser: string): number {
+    const user = vars.personajes[idUser] as any;
+    return Math.min(100, user.level * 3);
+  }
+
+  getSkillArmas(idUser: string): number {
+    const user = vars.personajes[idUser] as any;
+    return Math.min(100, user.level * 3);
+  }
+
+  getSkillApu(idUser: string): number {
+    const user = vars.personajes[idUser] as any;
+    return Math.min(100, user.level * 3);
+  }
+
+  puedeApu(idUser: string): boolean {
+    try {
+      const user = vars.personajes[idUser] as any;
+      if (!user.idItemWeapon) return false;
+      const itemWeapon = (vars.datObj as any)[(user.inv[user.idItemWeapon]).idItem];
+      if (!itemWeapon.apu) return false;
+      return this.getSkillApu(idUser) >= 10 || user.idClase == (vars as any).clases.asesino;
+    } catch (err) { funct.dumpError(err); return false; }
+  }
+
+  poderEvasion(idUser: string): number {
+    try {
+      const user = vars.personajes[idUser] as any;
+      const skillTC = this.getSkillTacticasCombate(idUser);
+      const v = vars as any;
+      return (skillTC + (skillTC / 33) * user.attrAgilidad) * v.modEvasion[user.idClase] + 2.5 * Math.max(user.level - 12, 0);
+    } catch (err) { funct.dumpError(err); return 0; }
+  }
+
+  poderEvasionEscudo(idUser: string): number {
+    try {
+      const user = vars.personajes[idUser] as any;
+      const v = vars as any;
+      return (this.getSkillDefensa(idUser) * v.modEscudo[user.idClase]) / 2;
+    } catch (err) { funct.dumpError(err); return 0; }
+  }
+
+  poderAtaqueArma(idUser: string): number {
+    try {
+      const user = vars.personajes[idUser] as any;
+      const v = vars as any;
+      const skillArmas = this.getSkillArmas(idUser);
+      let poderAtaqueArmaTmp = 0;
+      if (user.idItemWeapon) {
+        const itemWeapon = v.datObj[user.inv[user.idItemWeapon]?.idItem];
+        poderAtaqueArmaTmp = itemWeapon?.proyectil
+          ? (skillArmas + 3 * user.attrAgilidad) * v.modAtaqueProyectiles[user.idClase]
+          : (skillArmas + 3 * user.attrAgilidad) * v.modAtaqueArmas[user.idClase];
+      } else {
+        poderAtaqueArmaTmp = (skillArmas + 3 * user.attrAgilidad) * v.modAtaqueWrestling[user.idClase];
+      }
+      return poderAtaqueArmaTmp + 2.5 * Math.max(user.level - 12, 0);
+    } catch (err) { funct.dumpError(err); return 0; }
+  }
+
+  hayObj(idMap: number, pos: { x: number; y: number }): boolean {
+    try {
+      const cell = vars.mapa[idMap]?.[pos.y]?.[pos.x];
+      return !!(cell?.objInfo && cell.objInfo.objIndex > 0 && cell.objInfo.amount > 0);
+    } catch (err) { funct.dumpError(err); return false; }
+  }
+
+  objMap(idMap: number, pos: { x: number; y: number }): any {
+    try { return vars.mapa[idMap][pos.y][pos.x].objInfo; }
+    catch (err) { funct.dumpError(err); }
+  }
+
+  tirarItemsUser(idUser: string) {
+    try {
+      const user = vars.personajes[idUser] as any;
+      if (user.privileges === 1 || user.privileges === 2) return;
+      const ws = vars.clients[idUser] as any;
+      for (const idPos in user.inv) {
+        const item = user.inv[idPos];
+        const datObj = (vars.datObj as any)[item.idItem];
+        if (!datObj.newbie && !datObj.noSeCae) this.tirarItem(ws, idPos, item.cant);
+      }
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  blockMap(idMap: number, pos: { x: number; y: number }, block: number) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      vars.mapa[idMap][pos.y][pos.x].blocked = block;
+      this.loopAreaPos(idMap, pos, (target: any) => {
+        handleProtocol.blockMap(idMap, pos, block, vars.clients[target.id]);
+      });
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  changeObjIndex(idMap: number, pos: { x: number; y: number }, objIndex: number) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      vars.mapa[idMap][pos.y][pos.x].objInfo!.objIndex = objIndex;
+      this.loopAreaPos(idMap, pos, (target: any) => {
+        handleProtocol.renderItem(objIndex, idMap, pos, vars.clients[target.id]);
+      });
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  openDoor(idUser: string, pos: { x: number; y: number }, objMap: any, obj: any) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[idUser] as any;
+      if (Math.abs(user.pos.x - pos.x) > 2 || Math.abs(user.pos.y - pos.y) > 2) {
+        handleProtocol.console('Te encuentras muy lejos para abrir la puerta.', 'white', 1, 0, vars.clients[idUser]);
+        return;
+      }
+      if (obj.llave) { handleProtocol.console('La puerta está cerrada con llave.', 'white', 1, 0, vars.clients[idUser]); return; }
+      if (objMap.objIndex == obj.indexCerrada) {
+        vars.mapa[user.map][pos.y][pos.x].objInfo!.objIndex = obj.indexAbierta;
+        this.blockMap(user.map, pos, 0);
+        this.blockMap(user.map, { x: pos.x - 1, y: pos.y }, 0);
+      } else {
+        vars.mapa[user.map][pos.y][pos.x].objInfo!.objIndex = obj.indexCerrada;
+        this.blockMap(user.map, pos, 1);
+        this.blockMap(user.map, { x: pos.x - 1, y: pos.y }, 1);
+      }
+      this.changeObjIndex(user.map, pos, vars.mapa[user.map][pos.y][pos.x].objInfo!.objIndex);
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  buyItem(idUser: string, idPos: number | string, cant: number) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[idUser] as any;
+      if (cant < 1) return;
+      if (user.dead) { handleProtocol.console('Los muertos no pueden comprar items.', 'white', 0, 0, vars.clients[idUser]); return; }
+      if (user.npcTrade) {
+        const npc = vars.npcs[user.npcTrade] as any;
+        if (Math.abs(user.pos.x - npc.pos.x) > 2 || Math.abs(user.pos.y - npc.pos.y) > 2) {
+          handleProtocol.console('Te encuentras muy lejos para comerciar.', 'white', 1, 0, vars.clients[idUser]); return;
+        }
+        const itemNpc = npc.objs[idPos] as any;
+        const objItem = (vars.datObj as any)[itemNpc.item];
+        if (parseInt(String((objItem.valor * cant) / 2)) > user.gold) {
+          handleProtocol.console('No tienes oro suficiente.', 'white', 1, 0, vars.clients[idUser]); return;
+        }
+        user.gold -= parseInt(String((objItem.valor * cant) / 2));
+        this.putItemToInv(idUser, itemNpc.item, cant);
+        handleProtocol.actGold(user.gold, vars.clients[idUser]);
+      }
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  sellItem(idUser: string, idPos: number | string, cant: number) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[idUser] as any;
+      if (cant < 1) return;
+      if (user.dead) { handleProtocol.console('Los muertos no pueden vender items.', 'white', 0, 0, vars.clients[idUser]); return; }
+      if (user.npcTrade) {
+        const npc = vars.npcs[user.npcTrade] as any;
+        if (Math.abs(user.pos.x - npc.pos.x) > 2 || Math.abs(user.pos.y - npc.pos.y) > 2) {
+          handleProtocol.console('Te encuentras muy lejos para comerciar.', 'white', 1, 0, vars.clients[idUser]); return;
+        }
+        const itemUser = user.inv[idPos];
+        if (!itemUser) return;
+        if (itemUser.equipped) { handleProtocol.console('Debes desequipar el item para poder venderlo.', 'white', 0, 0, vars.clients[idUser]); return; }
+        const cantSell = Math.min(cant, itemUser.cant);
+        const objItem = (vars.datObj as any)[itemUser.idItem];
+        user.gold += parseInt(String((objItem.valor * cantSell) / 3));
+        this.quitarUserInvItem(idUser, idPos, cantSell);
+        handleProtocol.actGold(user.gold, vars.clients[idUser]);
+      }
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  accionMeditar(idUser: string) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[idUser] as any;
+      if (user.meditar) {
+        user.meditar = false;
+        handleProtocol.console('Terminas de meditar.', 'white', 0, 0, vars.clients[idUser]);
+        this.loopArea(vars.clients[idUser] as any, (client: any) => {
+          if (!client.isNpc) handleProtocol.animFX(idUser, 0, vars.clients[client.id]);
+        });
+        return;
+      }
+      if (user.dead) { handleProtocol.console('Los muertos no pueden meditar.', 'white', 0, 0, vars.clients[idUser]); return; }
+      if (!user.maxMana) { handleProtocol.console('Solo las clases mágicas pueden meditar.', 'white', 0, 0, vars.clients[idUser]); return; }
+      if (user.mana == user.maxMana) { handleProtocol.console('Tienes la maná al máximo.', 'white', 0, 0, vars.clients[idUser]); return; }
+      const v = vars as any;
+      let fxMeditar = 0;
+      if (user.level < 13) fxMeditar = v.meditacion.chica;
+      else if (user.level < 25) fxMeditar = v.meditacion.mediana;
+      else if (user.level < 35) fxMeditar = v.meditacion.grande;
+      else if (user.level < 42) fxMeditar = v.meditacion.xgrande;
+      else fxMeditar = v.meditacion.xxgrande;
+      this.loopArea(vars.clients[idUser] as any, (client: any) => {
+        if (!client.isNpc) handleProtocol.animFX(idUser, fxMeditar, vars.clients[client.id]);
+      });
+      user.meditar = true;
+      handleProtocol.console('Comienzas a meditar.', 'white', 0, 0, vars.clients[idUser]);
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  meditar(idUser: string) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[idUser] as any;
+      let cantMana = Math.max(1, parseInt(String((user.maxMana * 5) / 100)));
+      if (user.maxMana <= user.mana + cantMana) cantMana = user.maxMana - user.mana;
+      if (cantMana <= 0) { user.meditar = false; return; }
+      user.mana += cantMana;
+      handleProtocol.updateMana(user.mana, vars.clients[idUser]);
+      handleProtocol.console(`¡Has recuperado ${cantMana} puntos de maná!`, 'white', 0, 0, vars.clients[idUser]);
+      if (user.maxMana == user.mana) {
+        user.meditar = false;
+        handleProtocol.console('Terminas de meditar.', 'white', 0, 0, vars.clients[idUser]);
+        this.loopArea(vars.clients[idUser] as any, (client: any) => {
+          if (!client.isNpc) handleProtocol.animFX(idUser, 0, vars.clients[client.id]);
+        });
+      }
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  closeForce(idUser: string) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const socket = getSocket();
+      handleProtocol.closeForce(idUser);
+      socket.close(vars.clients[idUser]);
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  calcularExp(idUser: string, idNpc: string, dmg: number) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[idUser] as any;
+      const npc = vars.npcs[idNpc] as any;
+      if (dmg < 0) dmg = 0;
+      if (dmg > npc.maxHp) dmg = npc.maxHp;
+      let exp = parseInt(String(dmg * (npc.exp / npc.maxHp) * vars.multiplicadorExp));
+      if (!exp) return;
+      if (vars.dobleExp) exp *= 2;
+      user.exp += exp;
+      if (user.level >= 50) user.exp = 0;
+      handleProtocol.console(`¡Has ganado ${exp} puntos de experiencia!`, 'red', 1, 0, vars.clients[idUser]);
+      this.checkUserLevel(idUser);
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  navegar(idUser: string) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[idUser] as any;
+      if (user.navegando) {
+        const canLand = this.legalPos(user.pos.x-1,user.pos.y,user.map,false)||this.legalPos(user.pos.x,user.pos.y-1,user.map,false)||this.legalPos(user.pos.x+1,user.pos.y,user.map,false)||this.legalPos(user.pos.x,user.pos.y+1,user.map,false);
+        if (canLand) {
+          if (user.dead) { user.idBody = 8; user.idHead = 500; } else { user.idBody = user.idLastBody; user.idHead = user.idLastHead; }
+          user.idWeapon = user.idLastWeapon; user.idHelmet = user.idLastHelmet; user.idShield = user.idLastShield;
+          user.navegando = 0;
+          handleProtocol.navegando(idUser, vars.clients[idUser]);
+          this.loopArea(vars.clients[idUser] as any, (client: any) => { if (!client.isNpc) handleProtocol.changeBody(idUser, vars.clients[client.id]); });
+        } else {
+          handleProtocol.console('¡Debes aproximarte a la costa para poder bajar del barco!', 'white', 0, 0, vars.clients[idUser]);
+        }
+      } else {
+        const canSail = this.legalPos(user.pos.x-1,user.pos.y,user.map,true)||this.legalPos(user.pos.x,user.pos.y-1,user.map,true)||this.legalPos(user.pos.x+1,user.pos.y,user.map,true)||this.legalPos(user.pos.x,user.pos.y+1,user.map,true);
+        if (canSail) {
+          if (user.idHead != 500) user.idLastHead = JSON.parse(user.idHead);
+          if (user.idBody != 8) user.idLastBody = JSON.parse(user.idBody);
+          user.idLastHelmet = JSON.parse(user.idHelmet);
+          user.idLastWeapon = JSON.parse(user.idWeapon);
+          user.idLastShield = JSON.parse(user.idShield);
+          if (user.dead) { user.idBody = 87; } else { user.idBody = 84; }
+          user.idHead = 0; user.idWeapon = 0; user.idHelmet = 0; user.idShield = 0;
+          user.navegando = 1;
+          handleProtocol.navegando(idUser, vars.clients[idUser]);
+          this.loopArea(vars.clients[idUser] as any, (client: any) => { if (!client.isNpc) handleProtocol.changeBody(idUser, vars.clients[client.id]); });
+        } else {
+          handleProtocol.console('¡Debes aproximarte al agua para usar el barco!', 'white', 0, 0, vars.clients[idUser]);
+        }
+      }
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  deleteUserToAllNpcs(idUser: string) {
+    try {
+      this.loopArea(vars.clients[idUser] as any, (target: any) => {
+        if (target.isNpc && vars.areaNpc[target.id]) {
+          const index = vars.areaNpc[target.id].indexOf(idUser);
+          if (index > -1) vars.areaNpc[target.id].splice(index, 1);
+        }
+      });
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  hacerCriminal(idUser: string) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[idUser] as any;
+      user.criminal = 1; user.color = 'red';
+      this.loopArea(vars.clients[idUser] as any, (client: any) => {
+        if (!client.isNpc) handleProtocol.actColorName(idUser, 'red', vars.clients[client.id]);
+      });
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  isRazaEnana(idRaza: number): boolean {
+    const v = vars as any;
+    return idRaza == v.razas.gnomo || idRaza == v.razas.enano;
+  }
+}
+
+const game = new Game();
+export default game;
+module.exports = game;

@@ -1,0 +1,14 @@
+{
+  "name": "ao-monorepo",
+  "private": true,
+  "scripts": {
+    "dev:servidor": "pnpm --filter @ao/servidor dev",
+    "dev:cliente": "pnpm --filter @ao/cliente dev",
+    "dev": "pnpm run dev:servidor & pnpm run dev:cliente",
+    "build:protocol": "pnpm --filter @ao/protocol build"
+  },
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=9"
+  }
+}

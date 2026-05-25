@@ -1,0 +1,325 @@
+import { useGameStore } from '../store/gameStore';
+import type { GrhFrame, MapTile, MapDataCell, BodyData, CascoData, ObjData, FxData, Personaje } from './types';
+
+// Re-exported types for consumers
+export type { GrhFrame, MapTile, MapDataCell, BodyData, CascoData, ObjData, FxData };
+
+export class Inits {
+  preCacheGraphics: Record<number, HTMLImageElement> = {};
+  graphics: Record<number, GrhFrame> = {};
+  heads: Record<number, Record<number, number>> = {};
+  bodies: Record<number, BodyData> = {};
+  armas: Record<number, Record<number, number>> = {};
+  escudos: Record<number, Record<number, number>> = {};
+  cascos: Record<number, CascoData> = {};
+  objs: Record<number, ObjData> = {};
+  fxs: Record<number, FxData> = {};
+  mapData: Record<number, MapDataCell[][]> = {};
+  mapa: Record<number, MapTile[][]> = {};
+
+  mapasCargados: number = 0;
+  mapAdjacency: Record<number, number[]> = {};
+  loaded: boolean = false;
+
+  initialize = async (): Promise<void> => {
+    if (!this.loaded) {
+      await Promise.all([
+        this.loadCascos(),
+        this.loadHeads(),
+        this.loadArmas(),
+        this.loadEscudos(),
+        this.loadBodies(),
+        this.loadGraphics(),
+      ]);
+      this.loaded = true;
+    }
+    console.log('Loaded', this.loaded);
+  };
+
+  loadMaps = async (): Promise<void> => {
+    const CONCURRENCY = 20;
+    this.mapasCargados = 0;
+
+    useGameStore.getState().setLoadingProgress(290, 0);
+
+    const failed: unknown[] = [];
+    for (let i = 1; i <= 290; i += CONCURRENCY) {
+      const batch = [];
+      for (let j = i; j < i + CONCURRENCY && j <= 290; j++) {
+        batch.push(this.loadMap(j));
+      }
+      const results = await Promise.allSettled(batch);
+      results.filter(r => r.status === 'rejected').forEach(r => failed.push((r as PromiseRejectedResult).reason));
+    }
+
+    if (failed.length > 0) {
+      console.error(`[Inits] ${failed.length} mapas fallaron al cargar:`, failed);
+    }
+
+    await this.buildMapAdjacency();
+  };
+
+  buildMapAdjacency = async (): Promise<void> => {
+    this.mapAdjacency = {};
+    const mapNums = Object.keys(this.mapa);
+    for (let mi = 0; mi < mapNums.length; mi++) {
+      const mapNum = mapNums[mi];
+      const tiles = this.mapa[mapNum as unknown as number];
+      if (!tiles) continue;
+      const adj = new Set<number>();
+      for (let y = 1; y <= 100; y++) {
+        if (!tiles[y]) continue;
+        for (let x = 1; x <= 100; x++) {
+          const tile = tiles[y][x];
+          if (tile && tile.tileExit && tile.tileExit.map) {
+            adj.add(tile.tileExit.map);
+          }
+        }
+      }
+      this.mapAdjacency[mapNum as unknown as number] = [...adj];
+      // yield to main thread every 10 maps
+      if (mi % 10 === 9) await new Promise(res => setTimeout(res, 0));
+    }
+  };
+
+  loadMap = async (map: number): Promise<void> => {
+    let response: Response;
+    try {
+      response = await fetch('/static/mapas/mapa_' + map + '.map');
+    } catch (e) {
+      await new Promise(res => setTimeout(res, 500));
+      response = await fetch('/static/mapas/mapa_' + map + '.map');
+    }
+
+    if (!response.ok) {
+      throw new Error(`mapa_${map}: HTTP ${response.status}`);
+    }
+
+    const result = await response.json();
+    this.mapa[map] = result[map];
+    // Only initialize mapData if not already created — avoids a race condition where
+    // setNewAreas NPC packets arrive while loadMaps() is in flight and createMapData
+    // would wipe those entity positions back to 0.
+    if (!this.mapData[map]) {
+      this.createMapData(map);
+    }
+
+    this.mapasCargados++;
+    useGameStore.getState().setMapasCargados(this.mapasCargados);
+  };
+
+  createMapData = (idMap: number): void => {
+    this.mapData[idMap] = [];
+
+    for (let y = 1; y <= 100; y++) {
+      this.mapData[idMap][y] = [];
+      for (let x = 1; x <= 100; x++) {
+        this.mapData[idMap][y][x] = { id: 0 };
+      }
+    }
+  };
+
+  loadImage = (numFile: number): Promise<boolean> => {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.src = '/static/graficos/' + numFile + '.png';
+      image.onload = () => {
+        this.preCacheGraphics[numFile] = image;
+        resolve(true);
+      };
+      image.onerror = () => {
+        reject(true);
+      };
+    });
+  };
+
+  loadObjs = async (): Promise<void> => {
+    const response = await fetch('/static/init/objs.json');
+    this.objs = await response.json();
+  };
+
+  loadHeads = async (): Promise<void> => {
+    const response = await fetch('/static/init/heads.json');
+    this.heads = await response.json();
+  };
+
+  loadBodies = async (): Promise<void> => {
+    const response = await fetch('/static/init/bodies.json');
+    this.bodies = await response.json();
+  };
+
+  loadGraphics = async (): Promise<void> => {
+    const response = await fetch('/static/init/graficos.json');
+    this.graphics = await response.json();
+  };
+
+  loadArmas = async (): Promise<void> => {
+    const response = await fetch('/static/init/armas.json');
+    this.armas = await response.json();
+  };
+
+  loadEscudos = async (): Promise<void> => {
+    const response = await fetch('/static/init/escudos.json');
+    this.escudos = await response.json();
+  };
+
+  loadCascos = async (): Promise<void> => {
+    const response = await fetch('/static/init/cascos.json');
+    this.cascos = await response.json();
+  };
+
+  loadFxs = async (): Promise<void> => {
+    const response = await fetch('/static/init/fxs.json');
+    this.fxs = await response.json();
+  };
+
+  preloadMapGraphics = async (mapNum: number): Promise<void> => {
+    if (!this.mapa[mapNum]) return;
+
+    const toLoad = new Set<number>();
+
+    const addGrh = (grhIdx: number | undefined) => {
+      if (!grhIdx) return;
+      const grh = this.graphics[grhIdx];
+      if (!grh) return;
+      if (grh.numFrames === 1) {
+        if (grh.numFile && !this.preCacheGraphics[grh.numFile]) {
+          toLoad.add(grh.numFile);
+        }
+      } else if (grh.frames) {
+        for (let f = 1; f <= (grh.numFrames ?? 0); f++) {
+          const fg = this.graphics[grh.frames[f]];
+          if (fg && fg.numFile && !this.preCacheGraphics[fg.numFile]) {
+            toLoad.add(fg.numFile);
+          }
+        }
+      }
+    };
+
+    for (let y = 1; y <= 100; y++) {
+      for (let x = 1; x <= 100; x++) {
+        const tile = this.mapa[mapNum][y][x];
+        if (!tile) continue;
+        if (tile.g) {
+          addGrh(tile.g[1]);
+          addGrh(tile.g[2]);
+          addGrh(tile.g[3]);
+        }
+        if (tile.o && this.objs[tile.o.oi]) {
+          const objGrh = this.graphics[this.objs[tile.o.oi].grhIndex];
+          if (objGrh && objGrh.numFrames === 1 && objGrh.frames) {
+            const frameGrh = this.graphics[objGrh.frames[1]];
+            if (frameGrh && frameGrh.numFile && !this.preCacheGraphics[frameGrh.numFile]) {
+              toLoad.add(frameGrh.numFile);
+            }
+          }
+        }
+      }
+    }
+
+    if (toLoad.size > 0) {
+      await Promise.allSettled([...toLoad].map(numFile => this.loadImage(numFile)));
+    }
+  };
+
+  preloadCharGraphics = (personaje: Partial<Personaje>): void => {
+    const toLoad = new Set<number>();
+
+    const addGrh = (grhIdx: number | undefined) => {
+      if (!grhIdx) return;
+      const grh = this.graphics[grhIdx];
+      if (!grh) return;
+      if (grh.numFrames === 1) {
+        if (grh.numFile && !this.preCacheGraphics[grh.numFile]) toLoad.add(grh.numFile);
+      } else if (grh.frames) {
+        for (let f = 1; f <= (grh.numFrames ?? 0); f++) {
+          const fg = this.graphics[grh.frames[f]];
+          if (fg && fg.numFile && !this.preCacheGraphics[fg.numFile]) toLoad.add(fg.numFile);
+        }
+      }
+    };
+
+    for (let h = 1; h <= 4; h++) {
+      if (personaje.idBody && this.bodies[personaje.idBody]) {
+        addGrh(this.bodies[personaje.idBody][h]);
+      }
+      if (personaje.idHead && this.heads[personaje.idHead]) {
+        const hGrh = this.heads[personaje.idHead][h];
+        if (hGrh) {
+          const g = this.graphics[hGrh];
+          if (g && g.numFile && !this.preCacheGraphics[g.numFile]) toLoad.add(g.numFile);
+        }
+      }
+      if (personaje.idWeapon && this.armas[personaje.idWeapon]) {
+        addGrh(this.armas[personaje.idWeapon][h]);
+      }
+      if (personaje.idShield && this.escudos[personaje.idShield]) {
+        addGrh(this.escudos[personaje.idShield][h]);
+      }
+      if (personaje.idHelmet && this.cascos[personaje.idHelmet]) {
+        const cGrh = this.cascos[personaje.idHelmet][h];
+        if (cGrh) {
+          const g = this.graphics[cGrh];
+          if (g && g.numFile && !this.preCacheGraphics[g.numFile]) toLoad.add(g.numFile);
+        }
+      }
+    }
+
+    if (toLoad.size > 0) {
+      Promise.allSettled([...toLoad].map(n => this.loadImage(n))).catch(() => {});
+    }
+  };
+
+  preloadAdjacentMaps = (mapNum: number): void => {
+    const adjacent = this.mapAdjacency[mapNum] || [];
+    adjacent.forEach(adj => {
+      if (!this.mapa[adj]) return;
+      this.preloadMapGraphics(adj).catch(() => {});
+    });
+  };
+
+  /** Returns all map numbers reachable via tileExit from mapNum (must already be loaded). */
+  private getExitMaps = (mapNum: number): number[] => {
+    const tiles = this.mapa[mapNum];
+    if (!tiles) return [];
+    const exits = new Set<number>();
+    for (let y = 1; y <= 100; y++) {
+      if (!tiles[y]) continue;
+      for (let x = 1; x <= 100; x++) {
+        const exit = tiles[y]?.[x]?.tileExit?.map;
+        if (exit && exit !== mapNum) exits.add(exit);
+      }
+    }
+    return [...exits];
+  };
+
+  /**
+   * Background-loads all directly adjacent maps (via tileExit) + one hop for dungeons.
+   * Non-blocking — safe to call without await.
+   */
+  loadAdjacentMaps = (mapNum: number): void => {
+    const depth1 = this.getExitMaps(mapNum);
+    for (const adjMap of depth1) {
+      (async () => {
+        try {
+          if (!this.mapa[adjMap]) await this.loadMap(adjMap);
+          await this.preloadMapGraphics(adjMap);
+          // Depth-2: dungeons/interiors linked from the neighbour
+          const depth2 = this.getExitMaps(adjMap).filter(m => m !== mapNum && !depth1.includes(m));
+          for (const innerMap of depth2) {
+            if (!this.mapa[innerMap]) {
+              this.loadMap(innerMap)
+                .then(() => this.preloadMapGraphics(innerMap))
+                .catch(() => {});
+            }
+          }
+        } catch {
+          // background load — swallow silently
+        }
+      })();
+    }
+  };
+}
+
+const inits = new Inits();
+export default inits;

@@ -1,0 +1,41 @@
+{
+  "name": "@ao/servidor",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@ao/protocol": "workspace:*",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/express-session": "^1.19.0",
+    "@types/passport": "^1.0.17",
+    "@types/passport-local": "^1.0.38",
+    "bcryptjs": "^2.4.3",
+    "bytebuffer": "^5.0.1",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-session": "^1.19.0",
+    "lodash": "^4.17.21",
+    "mongoose": "^8.0.0",
+    "node-fetch": "^3.3.0",
+    "passport": "^0.7.0",
+    "passport-local": "^1.0.0",
+    "pathfinding": "^0.4.17",
+    "ws": "^8.21.0"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/bytebuffer": "^5.0.49",
+    "@types/lodash": "^4.17.0",
+    "@types/node": "^20.19.41",
+    "@types/ws": "^8.5.12",
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.0"
+  }
+}

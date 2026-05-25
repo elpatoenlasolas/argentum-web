@@ -1,0 +1,1391 @@
+import React, {
+  useRef,
+  useEffect,
+  useState,
+  useCallback,
+} from 'react';
+import s from './PlayPage.module.css';
+import { useGameStore } from '../../store/gameStore';
+import { createEngine } from '../../engine';
+import { FiMessageSquare, FiSettings, FiLock, FiAlertTriangle } from 'react-icons/fi';
+import { GiCoins, GiLockedChest, GiKnapsack } from 'react-icons/gi';
+import { GmPanel } from './GmPanel';
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+interface Macro {
+  key: number;
+  spellId: number | null;
+  itemId: number | null;
+  itemName: string;
+}
+
+type KeyCodeDefault = Record<number, number>;
+
+interface BóvedaState {
+  idPosBoveda: number;
+  oroUser: number;
+  oroBoveda: number;
+  oroAmount: string;
+  idPosInv: number;
+  titleItem: string;
+  infoItem: string;
+  imgItem: string;
+  depositAmount: number | string;
+  retirarAmount: number | string;
+  itemsBoveda: Record<number, any>;
+  itemsUser: Record<number, any>;
+}
+
+interface TradeStateLocal {
+  idPosTrade: number | null;
+  idPosInv: number;
+  titleItem: string;
+  infoItem: string;
+  imgItem: string;
+  goldItem: string;
+  itemsTrade: Record<number, any>;
+  itemsUser: Record<number, any>;
+}
+
+// ─── Key name map ─────────────────────────────────────────────────────────────
+
+const NAME_KEY_CODE = {
+  flechaArriba: 0,
+  flechaAbajo: 1,
+  flechaIzquierda: 2,
+  flechaDerecha: 3,
+  usar: 4,
+  atacar: 5,
+  agarrar: 6,
+  tirar: 7,
+  equipar: 8,
+  robar: 10,
+  seguro: 11,
+  meditar: 12,
+} as const;
+
+const DEFAULT_KEYS: KeyCodeDefault = {
+  [NAME_KEY_CODE.flechaArriba]: 87,
+  [NAME_KEY_CODE.flechaAbajo]: 83,
+  [NAME_KEY_CODE.flechaIzquierda]: 65,
+  [NAME_KEY_CODE.flechaDerecha]: 68,
+  [NAME_KEY_CODE.usar]: 85,
+  [NAME_KEY_CODE.atacar]: 17,
+  [NAME_KEY_CODE.agarrar]: 71,
+  [NAME_KEY_CODE.tirar]: 84,
+  [NAME_KEY_CODE.equipar]: 69,
+  [NAME_KEY_CODE.robar]: 82,
+  [NAME_KEY_CODE.seguro]: 70,
+  [NAME_KEY_CODE.meditar]: 77,
+};
+
+const DEFAULT_MACROS: Macro[] = [
+  { key: 112, spellId: null, itemId: null, itemName: '' },
+  { key: 113, spellId: null, itemId: null, itemName: '' },
+  { key: 114, spellId: null, itemId: null, itemName: '' },
+  { key: 115, spellId: null, itemId: null, itemName: '' },
+  { key: 116, spellId: null, itemId: null, itemName: '' },
+  { key: 117, spellId: null, itemId: null, itemName: '' },
+  { key: 118, spellId: null, itemId: null, itemName: '' },
+  { key: 119, spellId: null, itemId: null, itemName: '' },
+];
+
+// ─── Component ────────────────────────────────────────────────────────────────
+
+export default function PlayPage() {
+  // Canvas refs
+  const backgroundRef = useRef<HTMLCanvasElement>(null);
+  const foregroundRef = useRef<HTMLCanvasElement>(null);
+  const itemsRef = useRef<HTMLCanvasElement>(null);
+  const techosRef = useRef<HTMLCanvasElement>(null);
+  const textosRef = useRef<HTMLCanvasElement>(null);
+  const inputChatRef = useRef<HTMLInputElement>(null);
+  const consoleRef = useRef<HTMLDivElement>(null);
+
+  // Engine instance (mutable, not reactive)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const engineRef = useRef<any>(null);
+  const clickUseRef = useRef(0);
+  const lastClickIdItemRef = useRef(0);
+
+  // Zustand store
+  const {
+    loading,
+    mapasToLoad,
+    mapasCargados,
+    user,
+    showConsole,
+    messagesConsole,
+    crosshair,
+    nameMap,
+    showInputText,
+    textDialog,
+    showModalTrade,
+    cantTrade,
+    showModalBoveda,
+    showModalTirar,
+    tirarItemSlot,
+    tirarAmount,
+    keyCodeDefault,
+    selectItem,
+    selectedSpell,
+    buffTick,
+  } = useGameStore();
+  // buffTick subscription forces re-render each second so buff countdown display stays accurate
+  void buffTick;
+
+  // Cast loosely-typed store values
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const trade = useGameStore(s => s.trade) as any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const boveda = useGameStore(s => s.boveda) as any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const macros = useGameStore(s => s.macros) as Macro[];
+
+  // Local UI state (not in global store)
+  const [showInventary, setShowInventary] = useState(true);
+  const [showModalControlPanel, setShowModalControlPanel] = useState(false);
+  const [tmpKeyCodeDefault, setTmpKeyCodeDefault] = useState<KeyCodeDefault>(() => ({ ...DEFAULT_KEYS }));
+  const [charKeyCodeDefault, setCharKeyCodeDefault] = useState<Record<number, string>>({});
+  const [gameToast, setGameToast] = useState<string | null>(null);
+  const [editingMacroIdx, setEditingMacroIdx] = useState<number | null>(null);
+  const [castBtnHover, setCastBtnHover] = useState(false);
+  const [castBtnActive, setCastBtnActive] = useState(false);
+  const [gmPanel, setGmPanel] = useState<{ x: number; y: number } | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const buffTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // ── helpers ──────────────────────────────────────────────────────────────────
+
+  const showToast = useCallback((message: string, duration = 2500) => {
+    setGameToast(message);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setGameToast(null), duration);
+  }, []);
+
+  const buildCharKeyCodeDefault = useCallback((kcd: KeyCodeDefault) => {
+    const eng = engineRef.current;
+    const kmap = eng?.engine && (eng as any).config?.keyCodeMap;
+    const result: Record<number, string> = {};
+    Object.keys(kcd).forEach(k => {
+      const keyCode = kcd[Number(k)];
+      let fromChar = String.fromCharCode(keyCode);
+      if (kmap?.[keyCode]) fromChar = kmap[keyCode];
+      result[Number(k)] = fromChar;
+    });
+    setCharKeyCodeDefault(result);
+  }, []);
+
+  // ── Mount: init engine ────────────────────────────────────────────────────────
+
+  useEffect(() => {
+    if (
+      !backgroundRef.current || !foregroundRef.current ||
+      !itemsRef.current || !techosRef.current || !textosRef.current
+    ) return;
+
+    // Load persisted keys
+    const savedKeys = window.localStorage.getItem('defaultKeys');
+    let initialKeys: KeyCodeDefault = { ...DEFAULT_KEYS };
+    if (savedKeys) {
+      try { initialKeys = { ...JSON.parse(savedKeys) }; } catch {}
+    }
+    useGameStore.getState().setKeyCodeDefault(initialKeys);
+    setTmpKeyCodeDefault({ ...initialKeys });
+
+    // Load persisted macros
+    const idCharacter = window.localStorage.getItem('idCharacter');
+    const macroKey = idCharacter ? `macros_${idCharacter}` : 'macros';
+    const savedMacros = window.localStorage.getItem(macroKey);
+    if (savedMacros) {
+      try { useGameStore.getState().setMacros(JSON.parse(savedMacros)); } catch {}
+    } else {
+      useGameStore.getState().setMacros([...DEFAULT_MACROS]);
+    }
+
+    const instances = createEngine({
+      background: backgroundRef.current!,
+      techos: techosRef.current!,
+      foreground: foregroundRef.current!,
+      items: itemsRef.current!,
+      textos: textosRef.current!,
+    });
+    engineRef.current = instances;
+
+    buildCharKeyCodeDefault(initialKeys);
+
+    (async () => {
+      await instances.engine.initCanvas();
+      instances.connection.startWebSocket();
+      instances.engine.loop();
+      instances.config.engineStart = true;
+    })();
+
+    buffTimerRef.current = setInterval(() => {
+      useGameStore.getState().tickBuff();
+    }, 1000);
+
+    document.oncontextmenu = e => {
+      e.stopPropagation();
+      return false;
+    };
+
+    return () => {
+      if (buffTimerRef.current) clearInterval(buffTimerRef.current);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      document.oncontextmenu = null;
+      // Close WebSocket on unmount to prevent StrictMode double-connect issues
+      const eng = engineRef.current as any;
+      if (eng?.config?.ws) {
+        eng.config.ws.onclose = null;
+        eng.config.ws.close();
+        eng.config.ws = null;
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ── Keyboard handler ──────────────────────────────────────────────────────────
+
+  useEffect(() => {
+    if (consoleRef.current) {
+      consoleRef.current.scrollTop = consoleRef.current.scrollHeight;
+    }
+  }, [messagesConsole]);
+
+  useEffect(() => {
+    const handleKeyUp = (e: KeyboardEvent) => {
+      const { selectItem, showInputText, textDialog, keyCodeDefault, macros } = useGameStore.getState();
+      const instances = engineRef.current;
+      if (!instances) return;
+      const { engine, pkg, game, general, config } = instances as any;
+      const keyCode = e.keyCode;
+
+      // Usar
+      if (keyCode === keyCodeDefault[NAME_KEY_CODE.usar] && !showInputText) {
+        if (selectItem) game.useItem(selectItem);
+      }
+
+      // Equipar
+      if (keyCode === keyCodeDefault[NAME_KEY_CODE.equipar] && !showInputText) {
+        const item = selectItem != null ? (instances as any).user.items?.[selectItem] : null;
+        if (selectItem && item) game.equiparItem(selectItem, item.idItem);
+      }
+
+      // Agarrar
+      if (keyCode === keyCodeDefault[NAME_KEY_CODE.agarrar] && !showInputText) {
+        pkg.setPackageID(pkg.serverPacketID.agarrarItem);
+        config.ws?.send(pkg.dataSend());
+      }
+
+      // Tirar
+      if (keyCode === keyCodeDefault[NAME_KEY_CODE.tirar] && !showInputText) {
+        if (selectItem) {
+          useGameStore.getState().setShowModalTirar(true);
+          useGameStore.getState().setTirarItemSlot(selectItem);
+          useGameStore.getState().setTirarAmount(1);
+        }
+      }
+
+      // Enter / Numpad Enter
+      if (keyCode === 13 || keyCode === 108) {
+        if (showInputText) {
+          if (textDialog.trim()) general.sendDialog(textDialog);
+          useGameStore.getState().setTextDialog('');
+          useGameStore.getState().setShowInputText(false);
+        } else {
+          useGameStore.getState().setShowConsole(true);
+          useGameStore.getState().setShowInputText(true);
+          requestAnimationFrame(() => inputChatRef.current?.focus());
+        }
+      }
+
+      // ESC
+      if (keyCode === 27 && showInputText) {
+        useGameStore.getState().setShowInputText(false);
+      }
+
+      // Meditar
+      if (keyCode === keyCodeDefault[NAME_KEY_CODE.meditar] && !showInputText) {
+        general.sendDialog('/meditar');
+      }
+
+      // Macros
+      if (!showInputText) {
+        const storeMacros = useGameStore.getState().macros as Macro[];
+        const hit = storeMacros.find((m: Macro) => m.key === keyCode);
+        if (hit) {
+          const { user: storeUser } = useGameStore.getState();
+          if (hit.spellId) {
+            if ((instances as any).user.maxMana > 0) {
+              config.hechizoSelected = hit.spellId;
+              useGameStore.getState().setCrosshair(true);
+              game.writeConsole('Haz click sobre el objetivo...', 'gray');
+            }
+          } else if (hit.itemId) {
+            const items = storeUser.items as any;
+            const slot = Object.keys(items || {}).find(k => items[k] && items[k].idItem === hit.itemId);
+            if (slot) game.useItem(Number(slot));
+          }
+        }
+      }
+
+      // Seguro
+      if (keyCode === keyCodeDefault[NAME_KEY_CODE.seguro] && !showInputText) {
+        config.seguroActivado = !config.seguroActivado;
+        pkg.setPackageID(pkg.serverPacketID.changeSeguro);
+        config.ws?.send(pkg.dataSend());
+      }
+
+      // Atacar
+      if (keyCode === keyCodeDefault[NAME_KEY_CODE.atacar]) {
+        if (+Date.now() - config.timeHitStart > config.intervalHit) {
+          engine.hit();
+        }
+      }
+
+      // Prevent ctrl+S/W/D from leaving page
+      if (e.ctrlKey) {
+        const c = e.which || keyCode;
+        if ([83, 87, 68].includes(c)) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }
+    };
+
+    document.addEventListener('keyup', handleKeyUp);
+    return () => document.removeEventListener('keyup', handleKeyUp);
+  }, []);
+
+  // ── Canvas click ──────────────────────────────────────────────────────────────
+
+  const handleClickCanvas = useCallback((e: React.MouseEvent<HTMLCanvasElement>) => {
+    const el = e.target as HTMLCanvasElement;
+    const scaleX = el.clientWidth / 800;
+    const scaleY = el.clientHeight / 800;
+    const xCanvas = e.nativeEvent.offsetX / scaleX;
+    const yCanvas = e.nativeEvent.offsetY / scaleY;
+    const usr = engineRef.current ? (engineRef.current as any).user : null;
+    if (!usr) return;
+    const posX = Math.round(usr.pos.x + xCanvas / 32 - 800 / 64);
+    const posY = Math.round(usr.pos.y + yCanvas / 32 - 800 / 64);
+    engineRef.current?.engine.clickCanvas({ x: posX, y: posY });
+  }, []);
+
+  // ── Item selection ────────────────────────────────────────────────────────────
+
+  const handleSelectItem = useCallback((i: number) => {
+    useGameStore.getState().setSelectItem(i);
+    useGameStore.getState().setSelectedSpell(null);
+    if (clickUseRef.current > 1 && lastClickIdItemRef.current === i) {
+      clickUseRef.current = 0;
+      engineRef.current && (engineRef.current as any).game.useItem(i);
+    }
+    clickUseRef.current++;
+    lastClickIdItemRef.current = i;
+  }, []);
+
+  // ── Trade ─────────────────────────────────────────────────────────────────────
+
+  const closeModalTrade = () => useGameStore.getState().setShowModalTrade(false);
+  const closeModalBoveda = () => useGameStore.getState().setShowModalBoveda(false);
+
+  const selectItemUserTrade = (i: number) => {
+    const t = useGameStore.getState().trade as any;
+    const item = t.itemsUser[i];
+    useGameStore.getState().setTrade({
+      ...t,
+      idPosInv: i,
+      titleItem: item?.name || '',
+      infoItem: item?.info || '',
+      imgItem: item?.imgItem || '',
+      goldItem: item?.gold || '',
+    } as any);
+  };
+
+  const selectItemTrade = (i: number) => {
+    const t = useGameStore.getState().trade as any;
+    const item = t.itemsTrade[i];
+    useGameStore.getState().setTrade({
+      ...t,
+      idPosTrade: i,
+      titleItem: item?.name || '',
+      infoItem: item?.info || '',
+      imgItem: item?.imgItem || '',
+      goldItem: item?.gold || '',
+    } as any);
+  };
+
+  const buyTrade = () => {
+    const { trade: t, cantTrade: qty } = useGameStore.getState();
+    const instances = engineRef.current as any;
+    if (!instances || t.idPosTrade === null || t.idPosTrade === undefined) return;
+    instances.pkg.setPackageID(instances.pkg.serverPacketID.buyItem);
+    instances.pkg.writeByte(t.idPosTrade);
+    instances.pkg.writeShort(qty);
+    instances.config.ws?.send(instances.pkg.dataSend());
+    useGameStore.getState().setCantTrade(1);
+  };
+
+  const sellTrade = () => {
+    const { trade: t, cantTrade: qty } = useGameStore.getState();
+    const instances = engineRef.current as any;
+    if (!instances || !t.idPosInv) return;
+    instances.pkg.setPackageID(instances.pkg.serverPacketID.sellItem);
+    instances.pkg.writeByte(t.idPosInv);
+    instances.pkg.writeShort(qty);
+    instances.config.ws?.send(instances.pkg.dataSend());
+    useGameStore.getState().setCantTrade(1);
+  };
+
+  // ── Bóveda ────────────────────────────────────────────────────────────────────
+
+  const selectItemBoveda = (i: number) => {
+    const b = useGameStore.getState().boveda as any;
+    const item = b.itemsBoveda[i];
+    useGameStore.getState().setBoveda({
+      ...b,
+      idPosBoveda: i,
+      titleItem: item?.name || '',
+      infoItem: item?.info || '',
+      imgItem: item?.imgItem || '',
+      retirarAmount: item?.cant || 1,
+    } as any);
+  };
+
+  const selectItemInvBoveda = (i: number) => {
+    const b = useGameStore.getState().boveda as any;
+    const item = b.itemsUser[i];
+    useGameStore.getState().setBoveda({
+      ...b,
+      idPosInv: i,
+      titleItem: item?.name || '',
+      infoItem: item?.info || '',
+      imgItem: item?.imgItem || '',
+      depositAmount: item?.cant || 1,
+    } as any);
+  };
+
+  const depositarBoveda = () => {
+    const b = useGameStore.getState().boveda as any;
+    const instances = engineRef.current as any;
+    if (!instances || !b.idPosInv) return;
+    const maxCant = b.itemsUser[b.idPosInv]?.cant || 1;
+    const qty = Math.max(1, Math.min(parseInt(String(b.depositAmount)) || maxCant, maxCant));
+    instances.pkg.setPackageID(instances.pkg.serverPacketID.depositBoveda);
+    instances.pkg.writeByte(b.idPosInv);
+    instances.pkg.writeShort(qty);
+    instances.config.ws?.send(instances.pkg.dataSend());
+  };
+
+  const retirarBoveda = () => {
+    const b = useGameStore.getState().boveda as any;
+    const instances = engineRef.current as any;
+    if (!instances || !b.idPosBoveda) return;
+    const maxCant = b.itemsBoveda[b.idPosBoveda]?.cant || 1;
+    const qty = Math.max(1, Math.min(parseInt(String(b.retirarAmount)) || maxCant, maxCant));
+    instances.pkg.setPackageID(instances.pkg.serverPacketID.retirarBoveda);
+    instances.pkg.writeByte(b.idPosBoveda);
+    instances.pkg.writeShort(qty);
+    instances.config.ws?.send(instances.pkg.dataSend());
+  };
+
+  const depositarBovedaOro = () => {
+    const b = useGameStore.getState().boveda as any;
+    const instances = engineRef.current as any;
+    if (!instances) return;
+    const amount = parseInt(String(b.oroAmount));
+    if (!amount || amount <= 0 || amount > b.oroUser) return;
+    instances.pkg.setPackageID(instances.pkg.serverPacketID.depositBovedaOro);
+    instances.pkg.writeInt(amount);
+    instances.config.ws?.send(instances.pkg.dataSend());
+  };
+
+  const retirarBovedaOro = () => {
+    const b = useGameStore.getState().boveda as any;
+    const instances = engineRef.current as any;
+    if (!instances) return;
+    const amount = parseInt(String(b.oroAmount));
+    if (!amount || amount <= 0 || amount > b.oroBoveda) return;
+    instances.pkg.setPackageID(instances.pkg.serverPacketID.retirarBovedaOro);
+    instances.pkg.writeInt(amount);
+    instances.config.ws?.send(instances.pkg.dataSend());
+  };
+
+  // ── Tirar ─────────────────────────────────────────────────────────────────────
+
+  const confirmarTirar = () => {
+    const { tirarItemSlot: slot, tirarAmount: amt } = useGameStore.getState();
+    const instances = engineRef.current as any;
+    if (!instances || !slot || amt < 1) return;
+    instances.pkg.setPackageID(instances.pkg.serverPacketID.tirarItem);
+    instances.pkg.writeInt(slot);
+    instances.pkg.writeInt(Number(amt));
+    instances.config.ws?.send(instances.pkg.dataSend());
+    useGameStore.getState().setShowModalTirar(false);
+    useGameStore.getState().setTirarItemSlot(0);
+    useGameStore.getState().setTirarAmount(1);
+  };
+
+  const tirarTodo = () => {
+    const { tirarItemSlot: slot } = useGameStore.getState();
+    const instances = engineRef.current as any;
+    if (!instances || !slot) return;
+    instances.pkg.setPackageID(instances.pkg.serverPacketID.tirarItem);
+    instances.pkg.writeInt(slot);
+    instances.pkg.writeInt(10000);
+    instances.config.ws?.send(instances.pkg.dataSend());
+    useGameStore.getState().setShowModalTirar(false);
+    useGameStore.getState().setTirarItemSlot(0);
+    useGameStore.getState().setTirarAmount(1);
+  };
+
+  // ── Spells ────────────────────────────────────────────────────────────────────
+
+  const castSelectedSpell = () => {
+    const { selectedSpell: sp } = useGameStore.getState();
+    if (!sp) return;
+    const instances = engineRef.current as any;
+    if (!instances || !instances.user.maxMana) return;
+    instances.config.hechizoSelected = sp;
+    useGameStore.getState().setCrosshair(true);
+    instances.game.writeConsole('Haz click sobre el objetivo...', 'gray');
+  };
+
+  const moveSpell = (e: React.MouseEvent, idPos: number, direction: 'up' | 'down') => {
+    e.stopPropagation();
+    const instances = engineRef.current as any;
+    if (!instances) return;
+    const spells = instances.user.spells as Record<number, any>;
+    const sortedKeys = Object.keys(spells).map(Number).sort((a, b) => a - b);
+    const currentIndex = sortedKeys.indexOf(idPos);
+    const targetIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
+    if (targetIndex < 0 || targetIndex >= sortedKeys.length) return;
+    const targetPos = sortedKeys[targetIndex];
+    const newSpells = { ...spells };
+    const temp = newSpells[idPos];
+    newSpells[idPos] = newSpells[targetPos];
+    newSpells[targetPos] = temp;
+    instances.user.spells = newSpells;
+
+    instances.pkg.setPackageID(instances.pkg.serverPacketID.moveSpell);
+    instances.pkg.writeByte(idPos);
+    instances.pkg.writeByte(direction === 'up' ? 0 : 1);
+    instances.config.ws?.send(instances.pkg.dataSend());
+
+    // Sync to store and follow the moved spell
+    const su = useGameStore.getState().user;
+    useGameStore.getState().setUser({ ...su, spells: newSpells });
+    useGameStore.getState().setSelectedSpell(targetPos);
+  };
+
+  // ── Keys config ───────────────────────────────────────────────────────────────
+
+  const handleKeyDefault = (e: React.KeyboardEvent<HTMLInputElement>, keyType: number) => {
+    const keyCode = e.keyCode;
+    if (Object.values(tmpKeyCodeDefault).indexOf(keyCode) > -1) {
+      showToast('La tecla ya está asignada');
+    } else {
+      const instances = engineRef.current as any;
+      let fromChar = String.fromCharCode(keyCode);
+      if (instances?.config?.keyCodeMap?.[keyCode]) fromChar = instances.config.keyCodeMap[keyCode];
+      setTmpKeyCodeDefault(prev => ({ ...prev, [keyType]: keyCode }));
+      setCharKeyCodeDefault(prev => ({ ...prev, [keyType]: fromChar }));
+    }
+  };
+
+  const restoreDefaultKeys = () => {
+    window.localStorage.setItem('defaultKeys', JSON.stringify(DEFAULT_KEYS));
+    useGameStore.getState().setKeyCodeDefault({ ...DEFAULT_KEYS });
+    setTmpKeyCodeDefault({ ...DEFAULT_KEYS });
+    buildCharKeyCodeDefault({ ...DEFAULT_KEYS });
+  };
+
+  const saveChangesKeys = () => {
+    window.localStorage.setItem('defaultKeys', JSON.stringify(tmpKeyCodeDefault));
+    useGameStore.getState().setKeyCodeDefault({ ...tmpKeyCodeDefault });
+    showToast('Teclas guardadas.');
+  };
+
+  const saveMacro = (i: number, patch: Partial<Macro>) => {
+    const currentMacros = useGameStore.getState().macros as Macro[];
+    const next: Macro[] = currentMacros.map((m: Macro, j: number) => j === i ? { ...m, ...patch } : m);
+    const idCharacter = window.localStorage.getItem('idCharacter');
+    const macroKey = idCharacter ? `macros_${idCharacter}` : 'macros';
+    window.localStorage.setItem(macroKey, JSON.stringify(next));
+    useGameStore.getState().setMacros(next);
+    setEditingMacroIdx(null);
+  };
+
+  // ── Render helpers ────────────────────────────────────────────────────────────
+
+  const renderBoxItems = () => {
+    const items = user.items || {};
+    const initsRef = engineRef.current ? (engineRef.current as any).inits : null;
+    const html = [];
+    for (let i = 1; i < 25; i++) {
+      const item = (items as any)[i];
+      const grhNumFile = item && initsRef ? initsRef.graphics[item.grhIndex]?.numFile : null;
+      html.push(
+        <div
+          key={i}
+          className={`${s.itemCell} ${selectItem === i ? s.itemCellSelected : ''}`}
+          style={{ opacity: item && !item.validUser ? 0.5 : 1 }}
+          onClick={() => handleSelectItem(i)}
+          onDoubleClick={() => { if (item) (engineRef.current as any)?.game.equiparItem(i, item.idItem); }}
+        >
+          {grhNumFile && (
+            <div className={s.itemGraphic} style={{ backgroundImage: `url("/static/graficos/${grhNumFile}.png")` }} />
+          )}
+          {item?.cant > 1 && (
+            <span className={s.itemCount}>{item.cant}</span>
+          )}
+          {!!item?.equipped && (
+            <span className={s.itemEquipped}>E</span>
+          )}
+        </div>
+      );
+    }
+    return html;
+  };
+
+  const renderBoxSpells = () => {
+    const spells = user.spells || {};
+    const sortedKeys = Object.keys(spells).map(Number).sort((a, b) => a - b);
+    return sortedKeys.map((idPos, index) => {
+      const spell = (spells as any)[idPos];
+      if (!spell) return null;
+      return (
+        <div
+          key={idPos}
+          className={`${s.spellItem} ${selectedSpell === idPos ? s.spellItemSelected : ''}`}
+          onClick={() => { useGameStore.getState().setSelectedSpell(idPos); useGameStore.getState().setSelectItem(null); }}
+          onDoubleClick={() => {
+            useGameStore.getState().setSelectedSpell(idPos);
+            const instances = engineRef.current as any;
+            if (instances?.user.maxMana > 0) {
+              instances.config.hechizoSelected = idPos;
+              useGameStore.getState().setCrosshair(true);
+              instances.game.writeConsole('Haz click sobre el objetivo...', 'gray');
+            }
+          }}
+        >
+          <span className={`${s.spellName} ${selectedSpell === idPos ? s.spellNameSelected : ''}`}>{spell.name}</span>
+        </div>
+      );
+    });
+  };
+
+  const renderBoxItemsTrade = () => {
+    const html = [];
+    for (let i = 0; i < 25; i++) {
+      const item = trade.itemsTrade[i];
+      html.push(
+        <div
+          key={i}
+          onClick={() => selectItemTrade(i)}
+          style={{
+            width: 40, height: 40, border: trade.idPosTrade === i ? '1px solid #d4a84b' : '1px solid #333',
+            backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center',
+            backgroundImage: item ? `url("${item.imgItem}")` : 'none',
+            cursor: 'pointer', backgroundColor: '#1a1a1a',
+            opacity: item && !item.validUser ? 0.5 : 1,
+          }}
+        />
+      );
+    }
+    return html;
+  };
+
+  const renderBoxItemsUserTrade = () => {
+    const html = [];
+    for (let i = 1; i < 26; i++) {
+      const item = trade.itemsUser[i];
+      html.push(
+        <div
+          key={i}
+          onClick={() => selectItemUserTrade(i)}
+          style={{
+            width: 40, height: 40, position: 'relative',
+            border: trade.idPosInv === i ? '1px solid #d4a84b' : '1px solid #333',
+            backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center',
+            backgroundImage: item ? `url("${item.imgItem}")` : 'none',
+            cursor: 'pointer', backgroundColor: '#1a1a1a',
+            opacity: item && !item.validUser ? 0.5 : 1,
+          }}
+        >
+          {item?.cant > 1 && <span style={{ position: 'absolute', bottom: 0, right: 1, fontSize: 9, color: '#fff' }}>{item.cant}</span>}
+          {!!item?.equipped && <span style={{ position: 'absolute', top: 0, left: 1, fontSize: 9, color: '#d4a84b' }}>E</span>}
+        </div>
+      );
+    }
+    return html;
+  };
+
+  const renderBoxItemsBoveda = () => {
+    const slots = [];
+    for (let i = 1; i <= 20; i++) {
+      const item = boveda.itemsBoveda[i];
+      slots.push(
+        <div
+          key={i}
+          onClick={() => selectItemBoveda(i)}
+          style={{
+            width: 36, height: 36, border: boveda.idPosBoveda === i ? '1px solid #d4a84b' : '1px solid #333',
+            backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center',
+            backgroundImage: item ? `url("${item.imgItem}")` : 'none',
+            cursor: 'pointer', backgroundColor: '#1a1a1a', position: 'relative',
+          }}
+        >
+          {item?.cant > 1 && <span style={{ position: 'absolute', bottom: 0, right: 1, fontSize: 9, color: '#fff' }}>{item.cant}</span>}
+        </div>
+      );
+    }
+    return slots;
+  };
+
+  const renderBoxInvBoveda = () => {
+    const slots = [];
+    for (let i = 1; i <= 24; i++) {
+      const item = boveda.itemsUser[i];
+      slots.push(
+        <div
+          key={i}
+          onClick={() => selectItemInvBoveda(i)}
+          style={{
+            width: 36, height: 36, border: boveda.idPosInv === i ? '1px solid #d4a84b' : '1px solid #333',
+            backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center',
+            backgroundImage: item ? `url("${item.imgItem}")` : 'none',
+            cursor: 'pointer', backgroundColor: '#1a1a1a', position: 'relative',
+          }}
+        >
+          {item?.cant > 1 && <span style={{ position: 'absolute', bottom: 0, right: 1, fontSize: 9, color: '#fff' }}>{item.cant}</span>}
+          {!!item?.equipped && <span style={{ position: 'absolute', top: 0, left: 1, fontSize: 9, color: '#d4a84b' }}>E</span>}
+        </div>
+      );
+    }
+    return slots;
+  };
+
+  // ── derived values ────────────────────────────────────────────────────────────
+
+  const config = engineRef.current ? (engineRef.current as any).config : null;
+  const mapNumber = config?.mapNumber || 0;
+  const now = Date.now();
+  const fuerzaBuffed = (user as any).buffFuerzaExpiry > now;
+  const agilidadBuffed = (user as any).buffAgilidadExpiry > now;
+  const fuerzaSecsLeft = fuerzaBuffed ? Math.ceil(((user as any).buffFuerzaExpiry - now) / 1000) : 0;
+  const agilidadSecsLeft = agilidadBuffed ? Math.ceil(((user as any).buffAgilidadExpiry - now) / 1000) : 0;
+
+  const tirarItem = tirarItemSlot ? (user.items as any)?.[tirarItemSlot] : null;
+  const initsObj = engineRef.current ? (engineRef.current as any).inits : null;
+
+  const selectedItem = selectItem && user.items ? (user.items as any)[selectItem] : null;
+  const selectedSpellData = selectedSpell && user.spells ? (user.spells as any)[selectedSpell] : null;
+
+  // ─────────────────────────────────────────────────────────────────────────────
+
+  return (
+    <>
+      {/* Loading screen */}
+      {loading && (
+        <div className={s.loadingScreen}>
+          <div className={s.loadingText}>
+            {mapasToLoad > 0
+              ? `Cargando mapas... ${mapasCargados} / ${mapasToLoad}`
+              : 'Conectando...'}
+          </div>
+          <div className={s.loadingBarTrack}>
+            <div
+              className={s.loadingBarFill}
+              style={{ width: mapasToLoad > 0 ? `${(mapasCargados / mapasToLoad) * 100}%` : '5%' }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Control Panel Modal */}
+      {showModalControlPanel && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.6)' }} onClick={() => setShowModalControlPanel(false)} />
+          <div style={{
+            position: 'relative', background: '#141414', border: '1px solid #333', borderRadius: 6,
+            padding: 24, minWidth: 320, zIndex: 1,
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
+              <span style={{ color: '#d4a84b', fontWeight: 700, letterSpacing: 2 }}>OPCIONES</span>
+              <span style={{ cursor: 'pointer', color: '#888' }} onClick={() => setShowModalControlPanel(false)}>✕</span>
+            </div>
+            <div style={{ color: '#888', fontSize: 11, marginBottom: 8, letterSpacing: 1 }}>TECLAS</div>
+            {[
+              { label: 'Arriba', key: NAME_KEY_CODE.flechaArriba },
+              { label: 'Abajo', key: NAME_KEY_CODE.flechaAbajo },
+              { label: 'Izquierda', key: NAME_KEY_CODE.flechaIzquierda },
+              { label: 'Derecha', key: NAME_KEY_CODE.flechaDerecha },
+              { label: 'Usar', key: NAME_KEY_CODE.usar },
+              { label: 'Atacar', key: NAME_KEY_CODE.atacar },
+              { label: 'Agarrar', key: NAME_KEY_CODE.agarrar },
+              { label: 'Tirar', key: NAME_KEY_CODE.tirar },
+              { label: 'Equipar', key: NAME_KEY_CODE.equipar },
+              { label: 'Seguro', key: NAME_KEY_CODE.seguro },
+              { label: 'Meditar', key: NAME_KEY_CODE.meditar },
+            ].map(({ label, key }) => (
+              <div key={key} style={{ display: 'flex', alignItems: 'center', marginBottom: 6 }}>
+                <span style={{ width: 90, color: '#c9b99a', fontSize: 12 }}>{label}</span>
+                <input
+                  type="text"
+                  readOnly
+                  value={charKeyCodeDefault[key] || ''}
+                  onKeyUp={e => handleKeyDefault(e, key)}
+                  style={{ width: 60, background: '#1a1a1a', border: '1px solid #444', color: '#fff', textAlign: 'center', padding: '2px 4px', cursor: 'pointer' }}
+                />
+              </div>
+            ))}
+            <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
+              <button onClick={restoreDefaultKeys} style={{ flex: 1, padding: '6px 0', background: '#222', border: '1px solid #555', color: '#aaa', cursor: 'pointer' }}>RESTAURAR</button>
+              <button onClick={saveChangesKeys} style={{ flex: 1, padding: '6px 0', background: '#222', border: '1px solid #555', color: '#aaa', cursor: 'pointer' }}>GUARDAR</button>
+              <button
+                onClick={() => {
+                  if (config?.ws) { config.ws.onclose = () => {}; config.ws.close(); }
+                  window.location.href = '/home';
+                }}
+                style={{ flex: 1, padding: '6px 0', background: '#2a0a0a', border: '1px solid #800', color: '#f88', cursor: 'pointer' }}
+              >SALIR</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Trade Modal */}
+      {showModalTrade && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.6)' }} onClick={closeModalTrade} />
+          <div style={{ position: 'relative', background: '#141414', border: '1px solid #333', borderRadius: 6, width: 540, zIndex: 1 }}>
+            {/* Header */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderBottom: '1px solid #2a2a2a' }}>
+              <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                {trade.imgItem && <div style={{ width: 36, height: 36, backgroundImage: `url("${trade.imgItem}")`, backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center' }} />}
+                <div>
+                  <div style={{ color: '#d4a84b', fontWeight: 700, fontSize: 13 }}>{trade.titleItem || '—'}</div>
+                  {trade.infoItem && <div style={{ color: '#888', fontSize: 11 }}>{trade.infoItem}</div>}
+                  {trade.goldItem && <div style={{ color: '#d4a84b', fontSize: 11, display: 'flex', alignItems: 'center', gap: 4 }}><GiCoins size={12} />{trade.goldItem}</div>}
+                </div>
+              </div>
+              <span style={{ cursor: 'pointer', color: '#888' }} onClick={closeModalTrade}>✕</span>
+            </div>
+            {/* Body */}
+            <div style={{ display: 'flex', gap: 12, padding: 14 }}>
+              <div>
+                <div style={{ color: '#888', fontSize: 10, marginBottom: 6, letterSpacing: 1 }}>TIENDA</div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 40px)', gap: 2 }}>{renderBoxItemsTrade()}</div>
+              </div>
+              <div>
+                <div style={{ color: '#888', fontSize: 10, marginBottom: 6, letterSpacing: 1 }}>INVENTARIO</div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 40px)', gap: 2 }}>{renderBoxItemsUserTrade()}</div>
+              </div>
+            </div>
+            {/* Footer */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', borderTop: '1px solid #2a2a2a' }}>
+              <button onClick={buyTrade} style={{ padding: '6px 14px', background: '#1a3a1a', border: '1px solid #3a6a3a', color: '#8f8', cursor: 'pointer' }}>COMPRAR</button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <button onClick={() => useGameStore.getState().setCantTrade(Math.max(1, Number(cantTrade) - 1))} style={{ padding: '4px 8px', cursor: 'pointer', background: '#222', border: '1px solid #444', color: '#ccc' }}>−</button>
+                <input
+                  type="text"
+                  value={cantTrade}
+                  onChange={e => useGameStore.getState().setCantTrade(Number(e.target.value) || 1)}
+                  style={{ width: 40, textAlign: 'center', background: '#1a1a1a', border: '1px solid #444', color: '#fff', padding: '4px' }}
+                />
+                <button onClick={() => useGameStore.getState().setCantTrade(Number(cantTrade) + 1)} style={{ padding: '4px 8px', cursor: 'pointer', background: '#222', border: '1px solid #444', color: '#ccc' }}>+</button>
+              </div>
+              <button onClick={sellTrade} style={{ padding: '6px 14px', background: '#3a1a1a', border: '1px solid #6a3a3a', color: '#f88', cursor: 'pointer' }}>VENDER</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Bóveda Modal */}
+      {showModalBoveda && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.6)' }} onClick={closeModalBoveda} />
+          <div style={{ position: 'relative', background: '#141414', border: '1px solid #333', borderRadius: 6, width: 560, zIndex: 1 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderBottom: '1px solid #2a2a2a' }}>
+              <span style={{ color: '#d4a84b', fontWeight: 700, letterSpacing: 2, display: 'flex', alignItems: 'center', gap: 8 }}><GiLockedChest size={20} />BÓVEDA</span>
+              <span style={{ cursor: 'pointer', color: '#888' }} onClick={closeModalBoveda}>✕</span>
+            </div>
+            <div style={{ display: 'flex', gap: 12, padding: 14 }}>
+              {/* Vault panel */}
+              <div style={{ flex: 1 }}>
+                <div style={{ color: '#888', fontSize: 10, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 4 }}><FiLock size={12} />BÓVEDA</div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 36px)', gap: 2 }}>{renderBoxItemsBoveda()}</div>
+                <div style={{ marginTop: 8, color: '#d4a84b', fontSize: 11, display: 'flex', alignItems: 'center', gap: 4 }}><GiCoins size={13} />Oro: {(boveda.oroBoveda || 0).toLocaleString('es-AR')}</div>
+              </div>
+              {/* Inv panel */}
+              <div style={{ flex: 1 }}>
+                <div style={{ color: '#888', fontSize: 10, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 4 }}><GiKnapsack size={14} />INVENTARIO</div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 36px)', gap: 2 }}>{renderBoxInvBoveda()}</div>
+                <div style={{ marginTop: 8, color: '#d4a84b', fontSize: 11, display: 'flex', alignItems: 'center', gap: 4 }}><GiCoins size={13} />Oro: {(boveda.oroUser || 0).toLocaleString('es-AR')}</div>
+              </div>
+            </div>
+            <div style={{ padding: '0 14px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <span style={{ color: '#888', fontSize: 11, flexShrink: 0, minWidth: 56 }}>Depositar:</span>
+                <button onClick={() => useGameStore.getState().setBoveda({ ...boveda, depositAmount: Math.max(1, Number(boveda.depositAmount) - 1) })} style={{ width: 22, height: 22, background: '#1a1a1a', border: '1px solid #444', color: '#ccc', cursor: 'pointer', padding: 0 }}>−</button>
+                <input type="number" min="1" value={boveda.depositAmount || 1} onChange={e => useGameStore.getState().setBoveda({ ...boveda, depositAmount: Math.max(1, parseInt(e.target.value) || 1) })} style={{ width: 50, textAlign: 'center', background: '#1a1a1a', border: '1px solid #444', color: '#fff', padding: '2px 4px' }} />
+                <button onClick={() => useGameStore.getState().setBoveda({ ...boveda, depositAmount: Number(boveda.depositAmount) + 1 })} style={{ width: 22, height: 22, background: '#1a1a1a', border: '1px solid #444', color: '#ccc', cursor: 'pointer', padding: 0 }}>+</button>
+                <button onClick={depositarBoveda} style={{ flex: 1, padding: '4px 0', background: '#1a3a1a', border: '1px solid #3a6a3a', color: '#8f8', cursor: 'pointer' }}>↑ DEP.</button>
+              </div>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <span style={{ color: '#888', fontSize: 11, flexShrink: 0, minWidth: 56 }}>Retirar:</span>
+                <button onClick={() => useGameStore.getState().setBoveda({ ...boveda, retirarAmount: Math.max(1, Number(boveda.retirarAmount) - 1) })} style={{ width: 22, height: 22, background: '#1a1a1a', border: '1px solid #444', color: '#ccc', cursor: 'pointer', padding: 0 }}>−</button>
+                <input type="number" min="1" value={boveda.retirarAmount || 1} onChange={e => useGameStore.getState().setBoveda({ ...boveda, retirarAmount: Math.max(1, parseInt(e.target.value) || 1) })} style={{ width: 50, textAlign: 'center', background: '#1a1a1a', border: '1px solid #444', color: '#fff', padding: '2px 4px' }} />
+                <button onClick={() => useGameStore.getState().setBoveda({ ...boveda, retirarAmount: Number(boveda.retirarAmount) + 1 })} style={{ width: 22, height: 22, background: '#1a1a1a', border: '1px solid #444', color: '#ccc', cursor: 'pointer', padding: 0 }}>+</button>
+                <button onClick={retirarBoveda} style={{ flex: 1, padding: '4px 0', background: '#1a2a3a', border: '1px solid #3a5a6a', color: '#8cf', cursor: 'pointer' }}>↓ RET.</button>
+              </div>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input
+                  type="number"
+                  min="1"
+                  placeholder="Cantidad de oro"
+                  value={boveda.oroAmount || ''}
+                  onChange={e => useGameStore.getState().setBoveda({ ...boveda, oroAmount: e.target.value })}
+                  style={{ flex: 1, background: '#1a1a1a', border: '1px solid #444', color: '#fff', padding: '4px 8px' }}
+                />
+                <button onClick={retirarBovedaOro} style={{ padding: '4px 10px', background: '#1a2a3a', border: '1px solid #3a5a6a', color: '#8cf', cursor: 'pointer' }}>↓ ORO</button>
+                <button onClick={depositarBovedaOro} style={{ padding: '4px 10px', background: '#1a3a1a', border: '1px solid #3a6a3a', color: '#8f8', cursor: 'pointer' }}>↑ ORO</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tirar Modal */}
+      {showModalTirar && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.6)' }} onClick={() => useGameStore.getState().setShowModalTirar(false)} />
+          <div style={{ position: 'relative', background: '#141414', border: '1px solid #333', borderRadius: 6, width: 320, zIndex: 1 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderBottom: '1px solid #2a2a2a' }}>
+              <span style={{ color: '#f84', fontWeight: 700, letterSpacing: 1, display: 'flex', alignItems: 'center', gap: 6 }}><FiAlertTriangle size={16} />DESECHAR OBJETO</span>
+              <span style={{ cursor: 'pointer', color: '#888' }} onClick={() => useGameStore.getState().setShowModalTirar(false)}>✕</span>
+            </div>
+            <div style={{ padding: 14 }}>
+              <div style={{ display: 'flex', gap: 10, marginBottom: 12 }}>
+                {tirarItem && initsObj && (
+                  <div style={{
+                    width: 40, height: 40, flexShrink: 0,
+                    backgroundImage: tirarItem.grhIndex ? `url("/static/graficos/${initsObj.graphics[tirarItem.grhIndex]?.numFile}.png")` : 'none',
+                    backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center',
+                  }} />
+                )}
+                <div>
+                  <div style={{ color: '#c9b99a', fontWeight: 700 }}>{tirarItem?.nameItem || `Slot #${tirarItemSlot}`}</div>
+                  <div style={{ color: '#888', fontSize: 11 }}>Cantidad disponible: {tirarItem?.cant || 0}</div>
+                </div>
+              </div>
+              <div style={{ color: '#888', fontSize: 12, marginBottom: 6 }}>¿Cuántos querés tirar?</div>
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 14 }}>
+                <button onClick={() => useGameStore.getState().setTirarAmount(Math.max(1, Number(tirarAmount) - 1))} style={{ padding: '4px 8px', cursor: 'pointer', background: '#222', border: '1px solid #444', color: '#ccc' }}>−</button>
+                <input
+                  type="number"
+                  min="1"
+                  max={Math.min(tirarItem?.cant || 1, 10000)}
+                  value={tirarAmount}
+                  onChange={e => useGameStore.getState().setTirarAmount(Math.max(1, Math.min(Math.min(tirarItem?.cant || 1, 10000), Number(e.target.value))))}
+                  style={{ width: 60, textAlign: 'center', background: '#1a1a1a', border: '1px solid #444', color: '#fff', padding: '4px' }}
+                />
+                <button onClick={() => useGameStore.getState().setTirarAmount(Math.min(Math.min(tirarItem?.cant || 1, 10000), Number(tirarAmount) + 1))} style={{ padding: '4px 8px', cursor: 'pointer', background: '#222', border: '1px solid #444', color: '#ccc' }}>+</button>
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: 8, padding: '0 14px 14px' }}>
+              <button onClick={tirarTodo} style={{ flex: 1, padding: '6px 0', background: '#2a0a0a', border: '1px solid #800', color: '#f88', cursor: 'pointer' }}>TIRAR TODO</button>
+              <button onClick={confirmarTirar} style={{ flex: 1, padding: '6px 0', background: '#3a2a0a', border: '1px solid #6a4a00', color: '#ffa040', cursor: 'pointer' }}>CONFIRMAR</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Main game layout */}
+      <div className={s.gameRoot} style={{ display: loading ? 'none' : undefined }}>
+        <div className={s.gameRow}>
+
+          {/* Left: canvas + console overlay */}
+          <div className={s.leftCol}>
+            <div className={s.canvasWrapper}>
+              <canvas ref={backgroundRef} width={800} height={800} id="background" style={{ position: 'absolute', top: 0, left: 0 }} />
+              <canvas ref={foregroundRef} width={800} height={800} id="foreground" style={{ position: 'absolute', top: 0, left: 0 }} />
+              <canvas ref={itemsRef} width={800} height={800} id="items" style={{ position: 'absolute', top: 0, left: 0 }} />
+              <canvas ref={techosRef} width={800} height={800} id="techos" style={{ position: 'absolute', top: 0, left: 0 }} />
+              <canvas ref={textosRef} width={800} height={800} id="textos" style={{ position: 'absolute', top: 0, left: 0 }} />
+              <canvas
+                width={800}
+                height={800}
+                id="mouseEvent"
+                onClick={handleClickCanvas}
+                onContextMenu={e => {
+                  e.preventDefault();
+                  const usr = engineRef.current ? (engineRef.current as any).user : null;
+                  if (usr && (usr.privileges === 1 || usr.privileges === 2)) {
+                    setGmPanel({ x: e.clientX, y: e.clientY });
+                  }
+                }}
+                style={{ position: 'absolute', top: 0, left: 0, cursor: crosshair ? 'crosshair' : 'default' }}
+              />
+              {(user as any).cegado && (
+                <div style={{ position: 'absolute', inset: 0, background: 'black', opacity: 0.95, pointerEvents: 'none' }} />
+              )}
+
+              {/* Console overlay */}
+              <div className={s.consoleOverlay}>
+                {showConsole && (
+                  <div ref={consoleRef} className={s.consoleMessages}>
+                    {[...messagesConsole].reverse()}
+                  </div>
+                )}
+                <div className={s.consoleBar}>
+                  {showInputText && (
+                    <input
+                      ref={inputChatRef}
+                      type="text"
+                      className={s.consoleChatInput}
+                      value={textDialog}
+                      onChange={e => useGameStore.getState().setTextDialog(e.target.value)}
+                    />
+                  )}
+                  <button
+                    onClick={() => useGameStore.getState().setShowConsole(!showConsole)}
+                    title="Abrir o cerrar consola"
+                    className={s.consoleToggleBtn}
+                    style={{ color: showConsole ? '#d4a84b' : 'rgba(255,255,255,0.4)' }}
+                  ><FiMessageSquare size={16} /></button>
+                </div>
+              </div>
+            </div>
+
+            {/* Hotbar */}
+            <div className={s.hotbar}>
+              {(macros as Macro[]).map((macro: Macro, i: number) => {
+                const keyLabel = config?.keyCodeMap ? (config.keyCodeMap[macro.key] || String.fromCharCode(macro.key)) : `F${i + 1}`;
+                const items = user.items || {};
+                const spells = user.spells || {};
+                const spellName = macro.spellId && (spells as any)[macro.spellId] ? (spells as any)[macro.spellId].name : null;
+                const itemInInv = macro.itemId ? Object.values(items as any).some((it: any) => it && it.idItem === macro.itemId) : true;
+                const label = spellName || macro.itemName || '—';
+                const isEditing = editingMacroIdx === i;
+                const isMissing = macro.itemId && !itemInInv;
+                return (
+                  <div
+                    key={i}
+                    className={s.macroCell}
+                    style={{
+                      background: macro.spellId ? '#1a2535' : '#161e27',
+                      border: `1px solid ${isMissing ? '#800' : isEditing ? '#d4a84b' : '#1e2d3d'}`,
+                      opacity: isMissing ? 0.6 : 1,
+                    }}
+                    onContextMenu={e => { e.preventDefault(); setEditingMacroIdx(isEditing ? null : i); }}
+                    onClick={() => {
+                      if (isEditing) return;
+                      if (macro.spellId) {
+                        const instances = engineRef.current as any;
+                        if (instances?.user.maxMana > 0) {
+                          instances.config.hechizoSelected = macro.spellId;
+                          useGameStore.getState().setCrosshair(true);
+                          instances.game.writeConsole('Haz click sobre el objetivo...', 'gray');
+                        }
+                      } else if (macro.itemId) {
+                        const slot = Object.keys(items as any).find(k => (items as any)[k] && (items as any)[k].idItem === macro.itemId);
+                        if (slot) (engineRef.current as any)?.game.useItem(Number(slot));
+                      }
+                    }}
+                  >
+                    <span className={s.macroCellLabel}>{label}</span>
+                    <span className={s.macroCellKey}>{keyLabel}</span>
+                    {isEditing && (
+                      <div
+                        className={s.macroPopup}
+                        onClick={e => e.stopPropagation()}
+                        onContextMenu={e => e.stopPropagation()}
+                      >
+                        <div className={s.macroPopupField}>
+                          <span className={s.macroPopupLabel}>Tecla</span>
+                          <input
+                            readOnly
+                            value={keyLabel}
+                            title="Presioná la tecla"
+                            className={s.macroPopupKeyInput}
+                            onKeyUp={e => { e.preventDefault(); saveMacro(i, { key: (e as any).keyCode }); setTimeout(() => setEditingMacroIdx(i), 0); }}
+                          />
+                        </div>
+                        <div className={s.macroPopupField}>
+                          <span className={s.macroPopupLabel}>Ítem</span>
+                          <select
+                            value={macro.itemId || ''}
+                            className={s.macroPopupSelect}
+                            onChange={e => {
+                              if (e.target.value) {
+                                const found = Object.values(items as any).find((it: any) => it && it.idItem === Number(e.target.value)) as any;
+                                if (found) saveMacro(i, { itemId: found.idItem, itemName: found.nameItem, spellId: null });
+                              } else {
+                                saveMacro(i, { itemId: null, itemName: '' });
+                              }
+                              setTimeout(() => setEditingMacroIdx(i), 0);
+                            }}
+                          >
+                            <option value="">— ninguno —</option>
+                            {Object.entries(items as any).filter(([, it]) => it).map(([slot, it]: any) => (
+                              <option key={slot} value={it.idItem}>{it.nameItem}</option>
+                            ))}
+                          </select>
+                        </div>
+                        {Object.keys(spells as any).length > 0 && (
+                          <div className={s.macroPopupField}>
+                            <span className={s.macroPopupLabel}>Hechizo</span>
+                            <select
+                              value={macro.spellId || ''}
+                              className={s.macroPopupSelect}
+                              onChange={e => {
+                                const val = e.target.value ? Number(e.target.value) : null;
+                                saveMacro(i, { spellId: val, itemId: val ? null : macro.itemId, itemName: val ? '' : macro.itemName });
+                                setTimeout(() => setEditingMacroIdx(i), 0);
+                              }}
+                            >
+                              <option value="">— ninguno —</option>
+                              {Object.entries(spells as any).map(([id, sp]: any) => (
+                                <option key={id} value={id}>{sp.name}</option>
+                              ))}
+                            </select>
+                          </div>
+                        )}
+                        <div className={s.macroPopupClose}>
+                          <button className={s.macroPopupCloseBtn} onClick={() => setEditingMacroIdx(null)}>✕</button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right: char card + stats */}
+          <div className={s.rightPanel}>
+
+            {/* Char card */}
+            <div className={s.charCard}>
+              {/* Header */}
+              <div className={s.charHeader}>
+                <div className={s.levelBadge}>
+                  {user.level || 1}
+                </div>
+                <div className={s.charNameBlock}>
+                  <div className={s.charSubLabel}>PERSONAJE</div>
+                  <div className={s.charName}>{user.name || ''}</div>
+                </div>
+                <div
+                  className={s.settingsBtn}
+                  onClick={() => { setShowModalControlPanel(true); buildCharKeyCodeDefault(keyCodeDefault); }}
+                ><FiSettings size={18} /></div>
+              </div>
+
+              {/* EXP bar */}
+              <div className={s.expSection}>
+                <div className={s.expLabelRow}>
+                  <span className={s.expLabelText}>EXPERIENCIA</span>
+                  <span className={s.expLabelText}>{user.exp || 0} / {user.expSig || 0}</span>
+                </div>
+                <div className={s.expBarTrack}>
+                  <div className={s.expBarFill} style={{ width: `${Math.min(100, ((user.exp || 0) * 100) / (user.expSig || 1))}%` }} />
+                </div>
+              </div>
+
+              {/* Tabs */}
+              <div className={s.tabs}>
+                <div
+                  onClick={() => setShowInventary(true)}
+                  className={`${s.tab} ${showInventary ? s.tabActive : ''}`}
+                >Inventario</div>
+                <div
+                  onClick={() => setShowInventary(false)}
+                  className={`${s.tab} ${!showInventary ? s.tabActive : ''}`}
+                >Hechizos</div>
+              </div>
+
+              {/* Body */}
+              <div className={s.cardBody}>
+                <div className={s.spellScrollWrap}>
+                  <div className={s.scrollArea}>
+                    {showInventary ? (
+                      <div className={s.itemsGrid}>
+                        {renderBoxItems()}
+                      </div>
+                    ) : (
+                      <div className={s.spellList}>
+                        {renderBoxSpells()}
+                      </div>
+                    )}
+                  </div>
+                  {!showInventary && (() => {
+                    const _spells = user.spells || {};
+                    const _keys = Object.keys(_spells).map(Number).sort((a, b) => a - b);
+                    const _idx = selectedSpell !== null ? _keys.indexOf(selectedSpell as number) : -1;
+                    return (
+                      <div className={s.spellArrowCol}>
+                        <button
+                          className={s.spellArrowColBtn}
+                          disabled={_idx <= 0}
+                          onClick={(e) => selectedSpell !== null && moveSpell(e as any, selectedSpell, 'up')}
+                        >▲</button>
+                        <button
+                          className={s.spellArrowColBtn}
+                          disabled={_idx < 0 || _idx >= _keys.length - 1}
+                          onClick={(e) => selectedSpell !== null && moveSpell(e as any, selectedSpell, 'down')}
+                        >▼</button>
+                      </div>
+                    );
+                  })()}
+                </div>
+                {!showInventary && (
+                  <div
+                    onClick={castSelectedSpell}
+                    onMouseEnter={() => setCastBtnHover(true)}
+                    onMouseLeave={() => { setCastBtnHover(false); setCastBtnActive(false); }}
+                    onMouseDown={() => setCastBtnActive(true)}
+                    onMouseUp={() => setCastBtnActive(false)}
+                    className={s.castBtn}
+                    style={{
+                      borderTop: '1px solid #1e2d3d',
+                      border: '4px solid rgba(61,57,49,0.486)',
+                      background: castBtnActive ? 'rgba(212,168,75,0.7)' : castBtnHover ? 'rgba(180,138,55,0.65)' : 'rgba(141,109,41,0.486)',
+                      color: castBtnActive || castBtnHover ? '#fff' : '#c9b99a',
+                    }}
+                  >
+                    Lanzar
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Description panel */}
+            <div className={s.descCard}>
+              {selectedSpellData ? (
+                <>
+                  <span className={s.descName}>{selectedSpellData.name}</span>
+                  <span className={s.descInfo}>Maná: {selectedSpellData.manaRequired ?? '?'}</span>
+                  {selectedSpellData.desc && <span className={s.descText}>{selectedSpellData.desc}</span>}
+                </>
+              ) : selectedItem ? (
+                <>
+                  <span className={s.descName}>{selectedItem.nameItem}</span>
+                  {selectedItem.info && <span className={s.descText}>{selectedItem.info}</span>}
+                </>
+              ) : (
+                <span className={s.descPlaceholder}>Seleccioná un hechizo o ítem</span>
+              )}
+            </div>
+
+            {/* Stats card */}
+            <div className={s.statsCard}>
+              {/* Stats bars */}
+              <div className={s.statsTop}>
+                <div className={s.mapNameText}>{nameMap}</div>
+
+                {/* HP bar */}
+                <div className={s.barRow}>
+                  <span className={s.barLabel}>VIDA</span>
+                  <div className={s.barTrack}>
+                    <div className={s.barFill} style={{ background: '#c0392b', width: `${Math.min(100, ((user.hp || 0) * 100) / (user.maxHp || 1))}%` }} />
+                  </div>
+                  <span className={s.barValue}>{user.hp || 0}/{user.maxHp || 0}</span>
+                </div>
+
+                {/* Mana bar */}
+                <div className={s.barRow}>
+                  <span className={s.barLabel}>MANA</span>
+                  <div className={s.barTrack}>
+                    <div className={s.barFill} style={{ background: '#2471a3', width: `${Math.min(100, ((user.mana || 0) * 100) / (user.maxMana || 1))}%` }} />
+                  </div>
+                  <span className={s.barValue}>{user.mana || 0}/{user.maxMana || 0}</span>
+                </div>
+              </div>
+
+              <div className={s.statsMid}>
+                {/* Coords + gold */}
+                <div className={s.coordsGold}>
+                  <div className={s.coordsRow}>
+                    <span className={s.mapLabel}>Mapa {mapNumber}</span>
+                    <span>{user.pos ? `(${user.pos.x}, ${user.pos.y})` : ''}</span>
+                  </div>
+                  <div className={s.goldRow}>
+                    <GiCoins size={16} />
+                    {((user as any).gold || 0).toLocaleString('en-US')}
+                  </div>
+                </div>
+
+                {/* Minimap */}
+                <div
+                  className={s.minimapWrap}
+                  style={{ backgroundImage: user.pos?.mapa ? `url('/static/imgs_mapas/${user.pos.mapa}.png')` : 'none' }}
+                >
+                  {user.pos && user.pos.x > 0 && (
+                    <div
+                      className={s.minimapDot}
+                      style={{
+                        left: `calc(${((user.pos.x - 1) / 99) * 100}% - 3px)`,
+                        top:  `calc(${((user.pos.y - 1) / 99) * 100}% - 3px)`,
+                      }}
+                    />
+                  )}
+                </div>
+              </div>
+
+              {/* Attrs (Fuerza / Agilidad) */}
+              <div className={s.attrsRow}>
+                <div
+                  className={s.attrBox}
+                  style={{ background: fuerzaBuffed ? 'rgba(141,109,41,0.18)' : '#1a2535', border: `1px solid ${fuerzaBuffed ? 'rgba(209,161,58,0.55)' : '#1e2d3d'}` }}
+                >
+                  <span className={s.attrLabel}>FUERZA</span>
+                  <div className={s.attrValBlock}>
+                    <span className={s.attrValue} style={{ color: fuerzaBuffed ? '#d4a94a' : '#c9b99a' }}>{(user as any).fuerza || 0}</span>
+                    {fuerzaBuffed && <span className={s.attrTimer}>{fuerzaSecsLeft}s</span>}
+                  </div>
+                </div>
+                <div
+                  className={s.attrBox}
+                  style={{ background: agilidadBuffed ? 'rgba(141,109,41,0.18)' : '#1a2535', border: `1px solid ${agilidadBuffed ? 'rgba(209,161,58,0.55)' : '#1e2d3d'}` }}
+                >
+                  <span className={s.attrLabel}>AGILIDAD</span>
+                  <div className={s.attrValBlock}>
+                    <span className={s.attrValue} style={{ color: agilidadBuffed ? '#d4a94a' : '#c9b99a' }}>{(user as any).agilidad || 0}</span>
+                    {agilidadBuffed && <span className={s.attrTimer}>{agilidadSecsLeft}s</span>}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      {/* Game Toast */}
+      {gameToast && (
+        <div className={s.toast}>{gameToast}</div>
+      )}
+
+      {/* GM Panel */}
+      {gmPanel && (
+        <GmPanel
+          x={gmPanel.x}
+          y={gmPanel.y}
+          onClose={() => setGmPanel(null)}
+          onSend={cmd => {
+            const general = engineRef.current ? (engineRef.current as any).general : null;
+            if (general) general.sendDialog(cmd);
+            setGmPanel(null);
+          }}
+        />
+      )}
+    </>
+  );
+}

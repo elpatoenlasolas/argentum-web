@@ -1,0 +1,8 @@
+packages:
+  - servidor
+  - cliente
+  - packages/*
+
+onlyBuiltDependencies:
+  - '@parcel/watcher'
+  - esbuild
