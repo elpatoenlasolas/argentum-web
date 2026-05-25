@@ -94,7 +94,7 @@ export interface EngineConfig {
 const config: EngineConfig = {
   ws: null,
   debug: import.meta.env.MODE !== 'production',
-  PROD_SERVER_ENDPOINT: 'wss://webao-server-production.up.railway.app',
+  PROD_SERVER_ENDPOINT: 'wss://argentum-web-production.up.railway.app',
   LOCAL_SERVER_ENDPOINT: 'ws://127.0.0.1:8080',
 
   canvasSize: { width: 800, height: 800 },
