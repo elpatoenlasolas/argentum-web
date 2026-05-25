@@ -8,6 +8,7 @@ import { WebSocketServer } from 'ws';
 import type { WebSocket } from 'ws';
 import express from 'express';
 import session from 'express-session';
+import MongoStore from 'connect-mongo';
 import cors from 'cors';
 import { vars } from './vars';
 import { dumpError, sendTelegramMessage } from './functions';
@@ -43,6 +44,10 @@ app.use(session({
   secret: process.env.SESSION_SECRET ?? 'ao-secret-change-me',
   resave: false,
   saveUninitialized: false,
+  store: MongoStore.create({
+    mongoUrl: process.env.MONGO_URL ?? 'mongodb://localhost:27017/aoweb',
+    ttl: 7 * 24 * 60 * 60, // 7 days
+  }),
   cookie: { secure: false, maxAge: 7 * 24 * 60 * 60 * 1000 },
 }));
 app.use(passportInstance.initialize());
