@@ -38,9 +38,8 @@ const BODY_MAP: Record<number, Record<number, number>> = {
   5: { 1: 222, 2: 260 },
 };
 
-// Available heads per gender (small curated set)
-const HEADS_M = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,70,71,72,73,74,75,76,77,78,79];
-const HEADS_F = [31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,101,102,103,104,105,106,107,108,109,110];
+// Available heads (same pool for both genders — user picks freely)
+const HEADS = Array.from({ length: 51 }, (_, i) => i + 1);
 
 const inits = new Inits();
 
@@ -95,16 +94,6 @@ export default function CreateCharacterPage() {
   }, []);
 
   const idBody = BODY_MAP[idRaza]?.[idGenero] ?? 1;
-  const heads  = idGenero === 1 ? HEADS_M : HEADS_F;
-
-  // Reset head when gender changes (stay in same index if possible)
-  const prevGenero = useRef(idGenero);
-  useEffect(() => {
-    if (prevGenero.current !== idGenero) {
-      prevGenero.current = idGenero;
-      setIdHead(idGenero === 1 ? HEADS_M[0] : HEADS_F[0]);
-    }
-  }, [idGenero]);
 
   // Preview canvas
   useEffect(() => {
@@ -208,7 +197,7 @@ export default function CreateCharacterPage() {
           <div className={styles.field}>
             <label>CABEZA</label>
             <div className={styles.headGrid}>
-              {heads.map(h => (
+              {HEADS.map(h => (
                 <HeadThumb
                   key={h}
                   idHead={h}
