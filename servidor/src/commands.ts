@@ -105,7 +105,7 @@ class Command {
         case '/reset':
           if (v.personajes[ws.id].privileges == 1 && v.personajes[ws.id].nameCharacter == 'Midraks') {
             handleProtocol.consoleToAll('[Servidor] Guardando personajes.', '#E69500', 0, 0);
-            await game.worldSave();
+            await game.worldSave(() => {});
             console.log('[COMANDO] Reset');
           }
           break;
@@ -113,7 +113,7 @@ class Command {
         case '/worldsave':
           if (v.personajes[ws.id].privileges == 1) {
             handleProtocol.consoleToAll('[Servidor] Guardando personajes.', '#E69500', 0, 0);
-            await game.worldSave();
+            await game.worldSave(() => {});
             console.log('[COMANDO] WorldSave');
           }
           break;

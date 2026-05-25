@@ -159,9 +159,6 @@ importers:
       '@types/bytebuffer':
         specifier: ^5.0.49
         version: 5.0.49
-      '@types/connect-mongo':
-        specifier: ^3.1.6
-        version: 3.1.6(express-session@1.19.0)(mongodb@6.20.0)
       '@types/lodash':
         specifier: ^4.17.0
         version: 4.17.24
@@ -954,10 +951,6 @@ packages:
 
   '@types/bytebuffer@5.0.49':
     resolution: {integrity: sha512-lV4YLiolMdD4upDmr4vnfiwV/FN9Jg33eNTSFMkHqyMKqTIAn5TmFTYsARwXwUXeFU7yzRpECmWV1SOhIvdkRQ==}
-
-  '@types/connect-mongo@3.1.6':
-    resolution: {integrity: sha512-g/zB46xByucc4PJEw8zzTMtlQCAJBIOqqYfh3BDgps1xLahQZMa8925XXAhsa6eJ9YSSpE54UZc+34r7PdVRqw==}
-    deprecated: This is a stub types definition. connect-mongo provides its own type definitions, so you do not need this installed.
 
   '@types/connect@3.4.38':
     resolution: {integrity: sha512-K6uROf1LD88uDQqJCktA4yzL1YYAK6NgfsI0v/mTgyPKWsX1CnJ0XPSDhViejru1GcRkLWb8RlzFYJRqGUbaug==}
@@ -2805,14 +2798,6 @@ snapshots:
     dependencies:
       '@types/long': 3.0.32
       '@types/node': 20.19.41
-
-  '@types/connect-mongo@3.1.6(express-session@1.19.0)(mongodb@6.20.0)':
-    dependencies:
-      connect-mongo: 6.0.0(express-session@1.19.0)(mongodb@6.20.0)
-    transitivePeerDependencies:
-      - express-session
-      - mongodb
-      - supports-color
 
   '@types/connect@3.4.38':
     dependencies:
