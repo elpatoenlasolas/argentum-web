@@ -104,7 +104,12 @@ export async function connect(
     if (!personaje.attrCarisma)      personaje.attrCarisma      = 18;
     if (!personaje.minHit) personaje.minHit = 1;
     if (!personaje.maxHit) personaje.maxHit = 3;
-    if (!personaje.maxMana) personaje.maxMana = 100;
+    const clasesMana = [1, 2, 6, 7, 8]; // mago, clerigo, bardo, druida, paladin
+    if (clasesMana.includes(personaje.idClase as number)) {
+      if (!personaje.maxMana) personaje.maxMana = 100;
+    } else {
+      personaje.maxMana = 0; // Non-mage classes have no mana
+    }
     if (!personaje.mana || personaje.mana > personaje.maxMana) personaje.mana = personaje.maxMana;
 
     // Normalizar expNextLevel para chars viejos usando tabla v3

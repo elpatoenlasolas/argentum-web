@@ -168,8 +168,9 @@ class Npcs {
       if (npc.paralizado) npc.paralizado = 0;
       if (npc.inmovilizado) npc.inmovilizado = 0;
 
-      // Spell casting antes de melee
-      if (npc.spells && npc.spells.length > 0 && +Date.now() > npc.cooldownSpell && funct.randomIntFromInterval(1, 100) <= 30) {
+      // Spell casting antes de melee — solo si está a rango (máx 6 tiles)
+      const spellDist = Math.max(Math.abs(user.pos.x - npc.pos.x), Math.abs(user.pos.y - npc.pos.y));
+      if (npc.spells && npc.spells.length > 0 && spellDist <= 6 && +Date.now() > npc.cooldownSpell && funct.randomIntFromInterval(1, 100) <= 30) {
         const spellId = npc.spells[Math.floor(Math.random() * npc.spells.length)];
         npc.cooldownSpell = +Date.now() + v.cooldownSpellNpc;
         this.npcSpellUser(idNpc, idUser, spellId);

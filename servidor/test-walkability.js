@@ -24,7 +24,7 @@
 const fs   = require('fs');
 const path = require('path');
 
-const SERVER_MAPS = path.join(__dirname, '../../servidor/mapas');
+const SERVER_MAPS = path.join(__dirname, 'mapas');
 const CLIENT_MAPS = path.join(__dirname, '../cliente/public/static/mapas');
 
 const WATER_RANGES = [[1505,1520],[5665,5680],[13547,13562]];
@@ -109,6 +109,80 @@ function fixMissingBlocks(n) {
   return fixed;
 }
 
+// ─── Fix TYPE B ───────────────────────────────────────────────────────────────
+function fixFalseBlocks(n, knownWalkable) {
+  const sp = path.join(SERVER_MAPS, 'mapa_'+n+'.json');
+  const cp = path.join(CLIENT_MAPS, 'mapa_'+n+'.map');
+  if (!fs.existsSync(sp)) return 0;
+
+  const sdata = JSON.parse(fs.readFileSync(sp,'utf8'));
+  const cdata = fs.existsSync(cp) ? JSON.parse(fs.readFileSync(cp,'utf8')) : null;
+  const tiles = sdata[n];
+  let fixed = 0;
+
+  for (let y=1;y<=100;y++) for (let x=1;x<=100;x++) {
+    const t = tiles[y] && tiles[y][x];
+    if (!t || !t.graphics) continue;
+    const g = t.graphics;
+    if (!t.blocked || isBorder(x,y) || t.tileExit) continue;
+    if (g[2] || g[3] || g[4]) continue;  // has physical/visual object layers — skip
+    if (g[1] && knownWalkable.has(g[1])) {
+      delete t.blocked;
+      if (cdata && cdata[n] && cdata[n][y] && cdata[n][y][x]) delete cdata[n][y][x].b;
+      fixed++;
+    }
+  }
+  if (fixed > 0) {
+    fs.writeFileSync(sp, JSON.stringify(sdata));
+    if (cdata) fs.writeFileSync(cp, JSON.stringify(cdata));
+  }
+  return fixed;
+}
+
+// ─── Fix CANOPY: large g3 (>32px) + no g2 + blocked=1 → remove blocked ───────
+// Tree canopies (g3 >= 64px) are always overhead decorations drawn over walkable
+// ground. The player walks UNDER the canopy — only the trunk tile (g2 or small g3)
+// should block. Source of truth: GRH width/height > 32px = multi-tile canopy.
+function loadGrhs() {
+  const p = path.join(__dirname, '../cliente/public/static/init/graficos.json');
+  if (!fs.existsSync(p)) { console.error('graficos.json not found at', p); process.exit(1); }
+  return JSON.parse(fs.readFileSync(p, 'utf8'));
+}
+
+function fixCanopyBlocks(n, grhs) {
+  const sp = path.join(SERVER_MAPS, 'mapa_'+n+'.json');
+  const cp = path.join(CLIENT_MAPS, 'mapa_'+n+'.map');
+  if (!fs.existsSync(sp)) return 0;
+
+  const sdata = JSON.parse(fs.readFileSync(sp,'utf8'));
+  const cdata = fs.existsSync(cp) ? JSON.parse(fs.readFileSync(cp,'utf8')) : null;
+  const tiles = sdata[n];
+  let fixed = 0;
+
+  for (let y=1;y<=100;y++) {
+    for (let x=1;x<=100;x++) {
+      const t = tiles[y] && tiles[y][x];
+      if (!t || !t.blocked || !t.graphics) continue;
+      if (isBorder(x,y) || t.tileExit) continue;
+      const g = t.graphics;
+      // Only fix if: has g3, NO g2 (physical wall layer), blocked=1
+      if (!g[3] || g[2]) continue;
+      // g3 must be a large graphic (>32px = multi-tile canopy, can't be a single wall tile)
+      const grh = grhs[g[3]];
+      if (!grh || (grh.width <= 32 && grh.height <= 32)) continue;
+      // Safe to unblock: large g3 canopy with no physical g2
+      delete t.blocked;
+      if (cdata && cdata[n] && cdata[n][y] && cdata[n][y][x]) delete cdata[n][y][x].b;
+      fixed++;
+    }
+  }
+  if (fixed > 0) {
+    fs.writeFileSync(sp, JSON.stringify(sdata));
+    if (cdata) fs.writeFileSync(cp, JSON.stringify(cdata));
+  }
+  return fixed;
+}
+
 // ─── ASCII grid ───────────────────────────────────────────────────────────────
 function printGrid(tiles, typeASet, typeBSet) {
   console.log('\n  · walk  █ blocked  ≈ water  B border  ? missing-block  X suspect-false-block\n');
@@ -132,6 +206,9 @@ function printGrid(tiles, typeASet, typeBSet) {
 // ─── Main ─────────────────────────────────────────────────────────────────────
 const args      = process.argv.slice(2);
 const doFix     = args.includes('--fix');
+const doFixB    = args.includes('--fix-b');
+const doFixAll  = args.includes('--fix-all');
+const doFixCanopy = args.includes('--fix-canopy');
 const showGrid  = args.includes('grid');
 const singleN   = args.find(a => /^\d+$/.test(a));
 const singleMap = singleN ? parseInt(singleN) : null;
@@ -140,7 +217,20 @@ console.log('Building cross-map G1 stats...');
 const knownWalkable = buildG1Stats();
 console.log('  Known walkable G1 IDs (appear walkable in >= 3 maps): '+knownWalkable.size+'\n');
 
-if (doFix) {
+if (doFixCanopy) {
+  console.log('Fixing CANOPY blocks (large g3 graphic + no g2 + blocked=1 → unblock)...\n');
+  const grhs = loadGrhs();
+  let totalFixed = 0;
+  const maps = singleMap ? [singleMap] : Array.from({length:290},(_,i)=>i+1);
+  maps.forEach(n => {
+    const fixed = fixCanopyBlocks(n, grhs);
+    if (fixed > 0) { console.log('  Map '+String(n).padStart(3)+': removed '+fixed+' canopy false blocks'); totalFixed += fixed; }
+  });
+  console.log('\nTotal CANOPY fixed: '+totalFixed+' tiles');
+  process.exit(0);
+}
+
+if (doFix || doFixAll) {
   console.log('Fixing TYPE A (missing blocks — layer3/4 exists but not blocked)...\n');
   let totalFixed = 0;
   const maps = singleMap ? [singleMap] : Array.from({length:290},(_,i)=>i+1);
@@ -148,7 +238,19 @@ if (doFix) {
     const fixed = fixMissingBlocks(n);
     if (fixed > 0) { console.log('  Map '+String(n).padStart(3)+': fixed '+fixed+' tiles'); totalFixed += fixed; }
   });
-  console.log('\nTotal fixed: '+totalFixed+' tiles');
+  console.log('\nTotal TYPE A fixed: '+totalFixed+' tiles\n');
+  if (!doFixAll) { process.exit(0); }
+}
+
+if (doFixB || doFixAll) {
+  console.log('Fixing TYPE B (false blocks — known-walkable g1 + blocked=1, no g2/g3/g4)...\n');
+  let totalFixed = 0;
+  const maps = singleMap ? [singleMap] : Array.from({length:290},(_,i)=>i+1);
+  maps.forEach(n => {
+    const fixed = fixFalseBlocks(n, knownWalkable);
+    if (fixed > 0) { console.log('  Map '+String(n).padStart(3)+': removed '+fixed+' false blocks'); totalFixed += fixed; }
+  });
+  console.log('\nTotal TYPE B fixed: '+totalFixed+' tiles');
   process.exit(0);
 }
 
@@ -166,7 +268,11 @@ if (singleMap) {
   if (typeB.length > 30) console.log('  ... and '+(typeB.length-30)+' more');
 
   if (showGrid) printGrid(tiles, new Set(typeA.map(t=>t.x+','+t.y)), new Set(typeB.map(t=>t.x+','+t.y)));
-  if (typeA.length > 0) console.log('\n  Run with --fix to add blocked=1 to TYPE A tiles');
+  if (typeA.length > 0 || typeB.length > 0) {
+    console.log('\n  Run with --fix    to fix TYPE A (add blocked where g3/g4 visible)');
+    console.log('  Run with --fix-b  to fix TYPE B (remove false blocked on floor-only tiles)');
+    console.log('  Run with --fix-all to fix both A and B');
+  }
 
 } else {
   console.log('Analysing all maps...\n');
@@ -195,7 +301,10 @@ if (singleMap) {
 
   console.log('\n══════════════════════════════════════════════════');
   console.log('Commands:');
-  console.log('  node test-walkability.js <n>        → verbose map N');
-  console.log('  node test-walkability.js <n> grid   → ASCII grid');
-  console.log('  node test-walkability.js --fix      → fix all TYPE A (safe)');
+  console.log('  node test-walkability.js <n>          → verbose map N');
+  console.log('  node test-walkability.js <n> grid     → ASCII grid');
+  console.log('  node test-walkability.js --fix        → fix TYPE A (add missing blocks)');
+  console.log('  node test-walkability.js --fix-b      → fix TYPE B (remove false blocks)');
+  console.log('  node test-walkability.js --fix-all    → fix both A and B');
+  console.log('  node test-walkability.js <n> --fix-b  → fix TYPE B for single map');
 }

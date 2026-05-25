@@ -7,7 +7,7 @@ import React, {
 import s from './PlayPage.module.css';
 import { useGameStore } from '../../store/gameStore';
 import { createEngine } from '../../engine';
-import { FiMessageSquare, FiSettings, FiLock, FiAlertTriangle } from 'react-icons/fi';
+import { FiSettings, FiLock, FiAlertTriangle, FiMaximize2, FiMinimize2 } from 'react-icons/fi';
 import { GiCoins, GiLockedChest, GiKnapsack } from 'react-icons/gi';
 import { GmPanel } from './GmPanel';
 
@@ -89,7 +89,18 @@ const DEFAULT_MACROS: Macro[] = [
   { key: 117, spellId: null, itemId: null, itemName: '' },
   { key: 118, spellId: null, itemId: null, itemName: '' },
   { key: 119, spellId: null, itemId: null, itemName: '' },
+  { key: 9, spellId: null, itemId: null, itemName: '' },
 ];
+
+// ─── Debug types ──────────────────────────────────────────────────────────────
+
+interface DebugCell {
+  rx: number; ry: number; ax: number; ay: number;
+  blocked: boolean;
+  exit: { map: number; x: number; y: number } | null;
+  name: string; isNpc: boolean; isPlayer: boolean; hasObj: boolean;
+}
+interface DebugData { x: number; y: number; map: number; grid: DebugCell[]; }
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -146,11 +157,12 @@ export default function PlayPage() {
   // Game scale to fit viewport
   const [gameScale, setGameScale] = useState(1);
   useEffect(() => {
+    const TOP_H = 120; // top console bar
     const CONTENT_H = 905; // 800 canvas + 105 hotbar
     const CONTENT_W = 800;
     const RIGHT_W = 296; // 280 rightPanel + 16 padding
     const updateScale = () => {
-      const scaleH = window.innerHeight / (CONTENT_H + 10);
+      const scaleH = (window.innerHeight - TOP_H) / (CONTENT_H + 10);
       const scaleW = (window.innerWidth - RIGHT_W) / CONTENT_W;
       setGameScale(Math.min(1, scaleH, scaleW));
     };
@@ -160,11 +172,29 @@ export default function PlayPage() {
   }, []);
 
   // Local UI state (not in global store)
+  const [debugMode, setDebugMode] = useState(false);
+  const debugModeRef = useRef(false);
+  const [debugData, setDebugData] = useState<DebugData | null>(null);
   const [showInventary, setShowInventary] = useState(true);
   const [showModalControlPanel, setShowModalControlPanel] = useState(false);
   const [tmpKeyCodeDefault, setTmpKeyCodeDefault] = useState<KeyCodeDefault>(() => ({ ...DEFAULT_KEYS }));
   const [charKeyCodeDefault, setCharKeyCodeDefault] = useState<Record<number, string>>({});
   const [gameToast, setGameToast] = useState<string | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const handler = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', handler);
+    return () => document.removeEventListener('fullscreenchange', handler);
+  }, []);
+
+  const toggleFullscreen = useCallback(() => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  }, []);
   const [editingMacroIdx, setEditingMacroIdx] = useState<number | null>(null);
   const [castBtnHover, setCastBtnHover] = useState(false);
   const [castBtnActive, setCastBtnActive] = useState(false);
@@ -262,11 +292,49 @@ export default function PlayPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // ── Debug overlay data refresh ────────────────────────────────────────────────
+
+  useEffect(() => {
+    const R = 3;
+    const interval = setInterval(() => {
+      if (!debugModeRef.current) return;
+      const eng = engineRef.current as any;
+      if (!eng) return;
+      const user = eng.user;
+      const map = eng.config.mapNumber;
+      const inits = eng.inits;
+      const engine = eng.engine;
+      if (!user?.pos || !inits?.mapa) return;
+      const { x, y } = user.pos;
+      const grid: DebugCell[] = [];
+      for (let dy = -R; dy <= R; dy++) {
+        for (let dx = -R; dx <= R; dx++) {
+          const ax = x + dx, ay = y + dy;
+          const tile = inits.mapa[map]?.[ay]?.[ax];
+          const cell = inits.mapData[map]?.[ay]?.[ax];
+          const occupantId = cell?.id;
+          const occupant = occupantId ? engine.personajes[occupantId] : null;
+          grid.push({
+            rx: dx, ry: dy, ax, ay,
+            blocked: !!(tile?.b),
+            exit: tile?.tileExit ?? null,
+            name: occupant?.nameCharacter ?? '',
+            isNpc: !!(occupant?.isNpc),
+            isPlayer: !!(occupantId && !occupant?.isNpc),
+            hasObj: !!(tile?.o),
+          });
+        }
+      }
+      setDebugData({ x, y, map, grid });
+    }, 100);
+    return () => clearInterval(interval);
+  }, []);
+
   // ── Keyboard handler ──────────────────────────────────────────────────────────
 
   useEffect(() => {
     if (consoleRef.current) {
-      consoleRef.current.scrollTop = consoleRef.current.scrollHeight;
+      consoleRef.current.scrollTop = 0;
     }
   }, [messagesConsole]);
 
@@ -371,18 +439,33 @@ export default function PlayPage() {
       }
     };
 
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const { showInputText } = useGameStore.getState();
+      // Prevent TAB from moving browser focus while playing
+      if (e.keyCode === 9 && !showInputText) e.preventDefault();
+      // F3 toggles debug overlay
+      if (e.keyCode === 114) {
+        e.preventDefault();
+        debugModeRef.current = !debugModeRef.current;
+        setDebugMode(debugModeRef.current);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
     document.addEventListener('keyup', handleKeyUp);
-    return () => document.removeEventListener('keyup', handleKeyUp);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('keyup', handleKeyUp);
+    };
   }, []);
 
   // ── Canvas click ──────────────────────────────────────────────────────────────
 
   const handleClickCanvas = useCallback((e: React.MouseEvent<HTMLCanvasElement>) => {
     const el = e.target as HTMLCanvasElement;
-    const scaleX = el.clientWidth / 800;
-    const scaleY = el.clientHeight / 800;
-    const xCanvas = e.nativeEvent.offsetX / scaleX;
-    const yCanvas = e.nativeEvent.offsetY / scaleY;
+    const rect = el.getBoundingClientRect();
+    const xCanvas = (e.clientX - rect.left) * (800 / rect.width);
+    const yCanvas = (e.clientY - rect.top) * (800 / rect.height);
     const usr = engineRef.current ? (engineRef.current as any).user : null;
     if (!usr) return;
     const posX = Math.round(usr.pos.x + xCanvas / 32 - 800 / 64);
@@ -528,6 +611,32 @@ export default function PlayPage() {
     instances.pkg.setPackageID(instances.pkg.serverPacketID.retirarBovedaOro);
     instances.pkg.writeInt(amount);
     instances.config.ws?.send(instances.pkg.dataSend());
+  };
+
+  const depositarBovedaTodo = () => {
+    const b = useGameStore.getState().boveda as any;
+    const instances = engineRef.current as any;
+    if (!instances || !b.itemsUser) return;
+    Object.entries(b.itemsUser).forEach(([slot, item]: any) => {
+      if (!item || !item.idItem || item.equipped) return;
+      instances.pkg.setPackageID(instances.pkg.serverPacketID.depositBoveda);
+      instances.pkg.writeByte(Number(slot));
+      instances.pkg.writeShort(item.cant || 1);
+      instances.config.ws?.send(instances.pkg.dataSend());
+    });
+  };
+
+  const retirarBovedaTodo = () => {
+    const b = useGameStore.getState().boveda as any;
+    const instances = engineRef.current as any;
+    if (!instances || !b.itemsBoveda) return;
+    Object.entries(b.itemsBoveda).forEach(([slot, item]: any) => {
+      if (!item || !item.idItem) return;
+      instances.pkg.setPackageID(instances.pkg.serverPacketID.retirarBoveda);
+      instances.pkg.writeByte(Number(slot));
+      instances.pkg.writeShort(item.cant || 1);
+      instances.config.ws?.send(instances.pkg.dataSend());
+    });
   };
 
   // ── Tirar ─────────────────────────────────────────────────────────────────────
@@ -886,7 +995,7 @@ export default function PlayPage() {
                 <div>
                   <div style={{ color: '#d4a84b', fontWeight: 700, fontSize: 13 }}>{trade.titleItem || '—'}</div>
                   {trade.infoItem && <div style={{ color: '#888', fontSize: 11 }}>{trade.infoItem}</div>}
-                  {trade.goldItem && <div style={{ color: '#d4a84b', fontSize: 11, display: 'flex', alignItems: 'center', gap: 4 }}><GiCoins size={12} />{trade.goldItem}</div>}
+                  {trade.goldItem && <div style={{ color: '#d4a84b', fontSize: 11, display: 'flex', alignItems: 'center', gap: 4 }}><GiCoins size={12} />{trade.goldItem}{Number(cantTrade) > 1 && ` (×${cantTrade} = ${Number(trade.goldItem) * Number(cantTrade)})`}</div>}
                 </div>
               </div>
               <span style={{ cursor: 'pointer', color: '#888' }} onClick={closeModalTrade}>✕</span>
@@ -971,6 +1080,10 @@ export default function PlayPage() {
                 <button onClick={retirarBovedaOro} style={{ padding: '4px 10px', background: '#1a2a3a', border: '1px solid #3a5a6a', color: '#8cf', cursor: 'pointer' }}>↓ ORO</button>
                 <button onClick={depositarBovedaOro} style={{ padding: '4px 10px', background: '#1a3a1a', border: '1px solid #3a6a3a', color: '#8f8', cursor: 'pointer' }}>↑ ORO</button>
               </div>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button onClick={retirarBovedaTodo} style={{ flex: 1, padding: '4px 0', background: '#1a2a3a', border: '1px solid #3a5a6a', color: '#8cf', cursor: 'pointer' }}>↓ RETIRAR TODO</button>
+                <button onClick={depositarBovedaTodo} style={{ flex: 1, padding: '4px 0', background: '#1a3a1a', border: '1px solid #3a6a3a', color: '#8f8', cursor: 'pointer' }}>↑ DEPOSITAR TODO</button>
+              </div>
             </div>
           </div>
         </div>
@@ -982,10 +1095,10 @@ export default function PlayPage() {
           <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.6)' }} onClick={() => useGameStore.getState().setShowModalTirar(false)} />
           <div style={{ position: 'relative', background: '#141414', border: '1px solid #333', borderRadius: 6, width: 320, zIndex: 1 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderBottom: '1px solid #2a2a2a' }}>
-              <span style={{ color: '#f84', fontWeight: 700, letterSpacing: 1, display: 'flex', alignItems: 'center', gap: 6 }}><FiAlertTriangle size={16} />DESECHAR OBJETO</span>
+              <span style={{ color: '#f84', fontWeight: 700, letterSpacing: 1, display: 'flex', alignItems: 'center', gap: 6 }}>TIRAR OBJETO</span>
               <span style={{ cursor: 'pointer', color: '#888' }} onClick={() => useGameStore.getState().setShowModalTirar(false)}>✕</span>
             </div>
-            <div style={{ padding: 14 }}>
+            <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>
               <div style={{ display: 'flex', gap: 10, marginBottom: 12 }}>
                 {tirarItem && initsObj && (
                   <div style={{
@@ -994,7 +1107,7 @@ export default function PlayPage() {
                     backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center',
                   }} />
                 )}
-                <div>
+                <div style={{ marginTop: '5px' }}>
                   <div style={{ color: '#c9b99a', fontWeight: 700 }}>{tirarItem?.nameItem || `Slot #${tirarItemSlot}`}</div>
                   <div style={{ color: '#888', fontSize: 11 }}>Cantidad disponible: {tirarItem?.cant || 0}</div>
                 </div>
@@ -1023,9 +1136,28 @@ export default function PlayPage() {
 
       {/* Main game layout */}
       <div className={s.gameRoot} style={{ display: loading ? 'none' : undefined }}>
+        <div className={s.gameWrapper}>
+
+        {/* Top console bar — always visible */}
+        <div className={s.topConsoleBar}>
+          <div className={s.topConsoleLeft}>
+            <div ref={consoleRef} className={s.topConsoleMsgs}>
+              {messagesConsole}
+            </div>
+
+          </div>
+          <div className={s.topConsoleRight}>
+            <div className={s.chatTabLabel}>Chat</div>
+            <button className={s.chatTabBtn} disabled>GLOBAL</button>
+            <button className={s.chatTabBtn} disabled>PARTY</button>
+            <button className={s.chatTabBtn} disabled>CLAN</button>
+            <button className={s.chatTabBtn} disabled>PRIVADOS</button>
+          </div>
+        </div>
+
         <div className={s.gameRow}>
 
-          {/* Left: canvas + console overlay */}
+          {/* Left: canvas + hotbar */}
           <div
             className={s.leftCol}
             style={{ zoom: gameScale }}
@@ -1050,35 +1182,62 @@ export default function PlayPage() {
                 }}
                 style={{ position: 'absolute', top: 0, left: 0, cursor: crosshair ? 'crosshair' : 'default' }}
               />
+
+              {/* ── Chat input overlay — above hotbar ── */}
+              <div className={`${s.chatInputOverlay} ${showInputText ? s.chatInputOverlayActive : ''}`}>
+                <input
+                  ref={inputChatRef}
+                  type="text"
+                  className={s.chatInputField}
+                  value={textDialog}
+                  onChange={e => useGameStore.getState().setTextDialog(e.target.value)}
+                  placeholder="Escribí un mensaje..."
+                />
+              </div>
+
               {(user as any).cegado && (
                 <div style={{ position: 'absolute', inset: 0, background: 'black', opacity: 0.95, pointerEvents: 'none' }} />
               )}
 
-              {/* Console overlay */}
-              <div className={s.consoleOverlay}>
-                {showConsole && (
-                  <div ref={consoleRef} className={s.consoleMessages}>
-                    {[...messagesConsole].reverse()}
+              {/* ── Debug overlay (F3) ── */}
+              {debugMode && debugData && (
+                <div style={{
+                  position: 'absolute', top: 4, left: 4, zIndex: 9999,
+                  background: 'rgba(0,0,0,0.88)', color: '#fff',
+                  padding: '6px 8px', borderRadius: 4, border: '1px solid #555',
+                  fontFamily: 'monospace', fontSize: 11, pointerEvents: 'none',
+                  lineHeight: 1.4,
+                }}>
+                  <div style={{ color: '#0ff', marginBottom: 3, fontWeight: 'bold' }}>🐛 DEBUG  [F3 cerrar]</div>
+                  <div>Tile: ({debugData.x},{debugData.y})  Mapa: {debugData.map}</div>
+                  <div style={{ marginTop: 5, display: 'grid', gridTemplateColumns: 'repeat(7, 18px)', gap: 1 }}>
+                    {debugData.grid.map(c => {
+                      const isCenter = c.rx === 0 && c.ry === 0;
+                      let bg = '#2a2a2a';
+                      let label = '·';
+                      let tooltip = `(${c.ax},${c.ay})`;
+                      if (isCenter) { bg = '#00448a'; label = '@'; tooltip += ' JUGADOR'; }
+                      else if (c.blocked) { bg = '#aa0000'; label = 'B'; tooltip += ' BLOQUEADO'; }
+                      else if (c.exit) { bg = '#cc6600'; label = 'E'; tooltip += ` EXIT→mapa${c.exit.map}(${c.exit.x},${c.exit.y})`; }
+                      else if (c.isNpc) { bg = '#006666'; label = 'N'; tooltip += ` NPC:${c.name}`; }
+                      else if (c.isPlayer) { bg = '#004400'; label = 'P'; tooltip += ` PJ:${c.name}`; }
+                      else if (c.hasObj) { bg = '#440044'; label = 'O'; tooltip += ' OBJ'; }
+                      return (
+                        <div key={`${c.rx},${c.ry}`} title={tooltip} style={{
+                          width: 18, height: 18, background: bg,
+                          border: isCenter ? '2px solid #fff' : '1px solid #444',
+                          display: 'flex', alignItems: 'center', justifyContent: 'center',
+                          fontSize: 8, fontWeight: 'bold', color: '#fff',
+                          boxSizing: 'border-box',
+                        }}>{label}</div>
+                      );
+                    })}
                   </div>
-                )}
-                <div className={s.consoleBar}>
-                  {showInputText && (
-                    <input
-                      ref={inputChatRef}
-                      type="text"
-                      className={s.consoleChatInput}
-                      value={textDialog}
-                      onChange={e => useGameStore.getState().setTextDialog(e.target.value)}
-                    />
-                  )}
-                  <button
-                    onClick={() => useGameStore.getState().setShowConsole(!showConsole)}
-                    title="Abrir o cerrar consola"
-                    className={s.consoleToggleBtn}
-                    style={{ color: showConsole ? '#d4a84b' : 'rgba(255,255,255,0.4)' }}
-                  ><FiMessageSquare size={16} /></button>
+                  <div style={{ marginTop: 4, fontSize: 9, color: '#888' }}>
+                    @ jugador  B bloqueado  E exit  N npc  P player  O obj
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
 
             {/* Hotbar */}
@@ -1200,10 +1359,17 @@ export default function PlayPage() {
                   <div className={s.charSubLabel}>PERSONAJE</div>
                   <div className={s.charName}>{user.name || ''}</div>
                 </div>
-                <div
-                  className={s.settingsBtn}
-                  onClick={() => { setShowModalControlPanel(true); buildCharKeyCodeDefault(keyCodeDefault); }}
-                ><FiSettings size={18} /></div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <div
+                    className={s.settingsBtn}
+                    onClick={toggleFullscreen}
+                    title={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
+                  >{isFullscreen ? <FiMinimize2 size={18} /> : <FiMaximize2 size={18} />}</div>
+                  <div
+                    className={s.settingsBtn}
+                    onClick={() => { setShowModalControlPanel(true); buildCharKeyCodeDefault(keyCodeDefault); }}
+                  ><FiSettings size={18} /></div>
+                </div>
               </div>
 
               {/* EXP bar */}
@@ -1282,24 +1448,6 @@ export default function PlayPage() {
                   </div>
                 )}
               </div>
-            </div>
-
-            {/* Description panel */}
-            <div className={s.descCard}>
-              {selectedSpellData ? (
-                <>
-                  <span className={s.descName}>{selectedSpellData.name}</span>
-                  <span className={s.descInfo}>Maná: {selectedSpellData.manaRequired ?? '?'}</span>
-                  {selectedSpellData.desc && <span className={s.descText}>{selectedSpellData.desc}</span>}
-                </>
-              ) : selectedItem ? (
-                <>
-                  <span className={s.descName}>{selectedItem.nameItem}</span>
-                  {selectedItem.info && <span className={s.descText}>{selectedItem.info}</span>}
-                </>
-              ) : (
-                <span className={s.descPlaceholder}>Seleccioná un hechizo o ítem</span>
-              )}
             </div>
 
             {/* Stats card */}
@@ -1382,9 +1530,20 @@ export default function PlayPage() {
               </div>
             </div>
 
+            {/* Cambiar personaje */}
+            <button
+              className={s.changeCharBtn}
+              onClick={() => {
+                const cfg = engineRef.current ? (engineRef.current as any).config : null;
+                if (cfg?.ws) cfg.ws.close();
+                window.location.href = '/';
+              }}
+            >Cambiar Personaje</button>
+
           </div>
         </div>
 
+        </div>{/* end gameWrapper */}
       </div>
 
       {/* Game Toast */}

@@ -205,10 +205,6 @@ function eventClick(ws: any) {
         let msg = `Ves a ${pjSelected.nameCharacter} [${v.nameClases[pjSelected.idClase]}] [Nivel: ${pjSelected.level}]`;
         let color = '#3333ff';
         if (pjSelected.criminal) { msg += ' - Criminal'; color = 'red'; } else { msg += ' - Ciudadano'; }
-        if (v.personajes[ws.id].privileges == 1) {
-          const pct = pjSelected.spellsAcertados * 100 / (pjSelected.spellsErrados + pjSelected.spellsAcertados);
-          msg += ` - [Aciertos: ${pjSelected.spellsAcertados} | Errados: ${pjSelected.spellsErrados} | Porcentaje: ${pct}%]`;
-        }
         handleProtocol.console(msg, color, 1, 0, ws);
       }
     }
@@ -422,26 +418,79 @@ function position(ws: any) {
       handleProtocol.console('[Servidor] El proceso de salida fue cancelado.', '#FF4444', 0, 0, ws);
     }
 
+    // Check tileExit on the destination tile (same logic as aoweb)
     const tileExit = (v.mapa[user.map]?.[posY]?.[posX] as any)?.tileExit;
+
+    // Temporary diagnostic log
+    if (posY <= 10 || posY >= 91 || posX <= 10 || posX >= 91) {
+      console.log(`[POS-DBG] map=${user.map} pos=(${posX},${posY}) tileExit=${JSON.stringify(tileExit)} mapaLoaded=${!!v.mapa[user.map]}`);
+    }
+
     if (typeof tileExit !== 'undefined') {
       if (!v.mapa[tileExit.map]) {
         handleProtocol.console(`[Servidor] El mapa ${tileExit.map} no está cargado.`, '#FF4444', 0, 0, ws);
         return;
       }
+      if (user.debug) handleProtocol.console(`[DBG] EXIT mapa${user.map} → mapa${tileExit.map} (${tileExit.x},${tileExit.y})`, '#ff9900', 0, 0, ws);
       npcs.deleteUserToAllNpcs(ws.id);
       game.telep(ws, tileExit.map, tileExit.x, tileExit.y);
       return;
     }
 
     if (!game.legalPos(posX, posY, user.map, user.navegando)) {
-      const tile = v.mapa[user.map]?.[posY]?.[posX];
-      const tileData = v.mapData[user.map]?.[posY]?.[posX];
-      const blockReason = tile?.blocked ? 'tile-blocked' : tileData?.id ? `occupied-by:${tileData.id}(${(v.personajes[tileData.id] || v.npcs[tileData.id])?.nameCharacter ?? '?'})` : 'unknown';
-      console.log(`[DBG|MOVE] ${user.nameCharacter} rejected (${posX},${posY}) map:${user.map} reason:${blockReason} snap-to:(${user.pos.x},${user.pos.y})`);
-      handleProtocol.actPositionServer(user.pos, user.heading, ws);
-      return;
+      // Auto-open unlocked doors when walking into them
+      if (game.hayObj(user.map, { x: posX, y: posY })) {
+        const objMap = game.objMap(user.map, { x: posX, y: posY });
+        const obj = (v.datObj as any)[objMap.objIndex];
+        if (obj?.objType === v.objType.puerta && !obj.llave) {
+          game.openDoor(ws.id, { x: posX, y: posY }, objMap, obj);
+          if (game.legalPos(posX, posY, user.map, user.navegando)) {
+            // Door was opened, allow movement
+          } else {
+            handleProtocol.actPositionServer(user.pos, user.heading, ws);
+            user.stuckCounter = (user.stuckCounter ?? 0) + 1;
+            if (user.stuckCounter >= 5) {
+              user.stuckCounter = 0;
+              const freePos = game.getFreeSpace(ws, user.map, user.pos.x, user.pos.y);
+              if (freePos) game.telep(ws, user.map, freePos.x, freePos.y);
+            }
+            return;
+          }
+        } else {
+          const tile = v.mapa[user.map]?.[posY]?.[posX];
+          const tileData = v.mapData[user.map]?.[posY]?.[posX];
+          const npcOccupant = tileData?.id ? v.npcs[tileData.id] : null;
+          const pjOccupant = tileData?.id ? v.personajes[tileData.id] : null;
+          const blockReason = tile?.blocked ? 'tile-blocked' : pjOccupant ? `pj:${pjOccupant.nameCharacter}` : npcOccupant ? `npc:${npcOccupant.nameCharacter}` : 'unknown';
+          if (user.debug) handleProtocol.console(`[DBG] BLOQUEADO (${posX},${posY}): ${blockReason}`, '#ff4444', 0, 0, ws);
+          handleProtocol.actPositionServer(user.pos, user.heading, ws);
+          user.stuckCounter = (user.stuckCounter ?? 0) + 1;
+          if (user.stuckCounter >= 5) {
+            user.stuckCounter = 0;
+            const freePos = game.getFreeSpace(ws, user.map, user.pos.x, user.pos.y);
+            if (freePos) game.telep(ws, user.map, freePos.x, freePos.y);
+          }
+          return;
+        }
+      } else {
+        const tile = v.mapa[user.map]?.[posY]?.[posX];
+        const tileData = v.mapData[user.map]?.[posY]?.[posX];
+        const npcOccupant = tileData?.id ? v.npcs[tileData.id] : null;
+        const pjOccupant = tileData?.id ? v.personajes[tileData.id] : null;
+        const blockReason = tile?.blocked ? 'tile-blocked' : pjOccupant ? `pj:${pjOccupant.nameCharacter}` : npcOccupant ? `npc:${npcOccupant.nameCharacter}` : 'unknown';
+        if (user.debug) handleProtocol.console(`[DBG] BLOQUEADO (${posX},${posY}): ${blockReason}`, '#ff4444', 0, 0, ws);
+        handleProtocol.actPositionServer(user.pos, user.heading, ws);
+        user.stuckCounter = (user.stuckCounter ?? 0) + 1;
+        if (user.stuckCounter >= 5) {
+          user.stuckCounter = 0;
+          const freePos = game.getFreeSpace(ws, user.map, user.pos.x, user.pos.y);
+          if (freePos) game.telep(ws, user.map, freePos.x, freePos.y);
+        }
+        return;
+      }
     }
 
+    user.stuckCounter = 0;
     v.mapData[user.map][oldY][oldX].id = 0;
     v.mapData[user.map][posY][posX].id = ws.id;
     user.pos.x = posX;

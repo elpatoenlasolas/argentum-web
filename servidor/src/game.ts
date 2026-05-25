@@ -35,7 +35,9 @@ class Game {
       if (x >= 1 && y >= 1 && x <= 100 && y <= 100) {
         let ret = true;
         if (!vars.mapa[idMapa][y][x].blocked) {
-          ret = !(vars.mapData[idMapa][y][x].id);
+          const occupantId = vars.mapData[idMapa][y][x].id;
+          // Block if occupied by any character (player or NPC)
+          ret = !occupantId;
         } else {
           ret = false;
         }
@@ -134,7 +136,11 @@ class Game {
             }
             this.quitarUserInvItem(ws.id, idPos, 1);
           } else if (obj.tipoPocion == (vars as any).typePociones.mana) {
-            if (user.mana < user.maxMana) {
+            if (user.maxMana === 0) {
+              handleProtocol.console('Tu clase no usa maná.', 'white', 0, 0, ws);
+            } else if (user.mana >= user.maxMana) {
+              handleProtocol.console('Ya tienes el maná al máximo.', 'white', 0, 0, ws);
+            } else {
               user.mana += parseInt(String(user.maxMana * 0.04 + user.level / 2 + 40 / user.level));
               if (user.mana > user.maxMana) user.mana = user.maxMana;
               handleProtocol.updateMana(user.mana, ws);
@@ -484,33 +490,38 @@ class Game {
     } catch (err) { funct.dumpError(err); }
   }
 
-  telep(ws: WebSocket & { id: string }, numMap: number, posX: number, posY: number) {
+  telep(ws: WebSocket & { id: string }, numMap: number, posX: number, posY: number, _hops = 0) {
     try {
       const handleProtocol = getHandleProtocol();
       const user = vars.personajes[ws.id] as any;
-      vars.mapData[user.map][user.pos.y][user.pos.x].id = 0;
+      if (_hops > 0) {}
+      if (_hops === 0) {
+        vars.mapData[user.map][user.pos.y][user.pos.x].id = 0;
 
-      this.loopArea(ws, (target: any) => {
-        if (!target.isNpc && target.id != ws.id) {
-          handleProtocol.deleteCharacter(target.id, ws);
-          handleProtocol.deleteCharacter(ws.id, vars.clients[target.id]);
-        } else if (target.isNpc && vars.areaNpc[target.id]) {
-          const index = vars.areaNpc[target.id].indexOf(ws.id);
-          if (index > -1) vars.areaNpc[target.id].splice(index, 1);
-        }
-        if (target.isNpc) handleProtocol.deleteCharacter(target.id, ws);
-      });
+        this.loopArea(ws, (target: any) => {
+          if (!target.isNpc && target.id != ws.id) {
+            handleProtocol.deleteCharacter(target.id, ws);
+            handleProtocol.deleteCharacter(ws.id, vars.clients[target.id]);
+          } else if (target.isNpc && vars.areaNpc[target.id]) {
+            const index = vars.areaNpc[target.id].indexOf(ws.id);
+            if (index > -1) vars.areaNpc[target.id].splice(index, 1);
+          }
+          if (target.isNpc) handleProtocol.deleteCharacter(target.id, ws);
+        });
+      }
 
       const tileExit = vars.mapa[numMap]?.[posY]?.[posX]?.tileExit as any;
-      if (typeof tileExit !== 'undefined') {
+      if (typeof tileExit !== 'undefined' && _hops < 5) {
         this.deleteUserToAllNpcs(ws.id);
-        this.telep(ws, tileExit.map, tileExit.x, tileExit.y);
+        this.telep(ws, tileExit.map, tileExit.x, tileExit.y, _hops + 1);
         return;
+      } else if (typeof tileExit !== 'undefined' && _hops >= 5) {
+        // hop limit reached, land here
       }
 
       const tmpPos = { x: posX, y: posY };
       let count = 0, level = 1;
-      while (!this.legalPos(tmpPos.x, tmpPos.y, numMap, false) && !user.navegando && user.privileges !== 1) {
+      while (!this.legalPos(tmpPos.x, tmpPos.y, numMap, user.navegando)) {
         if (count === 0) { tmpPos.x = posX - level; tmpPos.y = posY - level; } else { tmpPos.x++; }
         const filas = 3 * level - (level - 1);
         if (count % filas === 0 && count !== 0) { tmpPos.y++; tmpPos.x = posX - level; }
@@ -540,7 +551,7 @@ class Game {
       const user = vars.personajes[ws.id] as any;
       const tmpPos = { x: posX, y: posY };
       let count = 0, level = 1;
-      while (!this.legalPos(tmpPos.x, tmpPos.y, numMap, false) && !user.navegando) {
+      while (!this.legalPos(tmpPos.x, tmpPos.y, numMap, user.navegando)) {
         if (count === 0) { tmpPos.x = posX - level; tmpPos.y = posY - level; } else { tmpPos.x++; }
         const filas = 3 * level - (level - 1);
         if (count % filas === 0 && count !== 0) { tmpPos.y++; tmpPos.x = posX - level; }
@@ -1224,10 +1235,12 @@ class Game {
         vars.mapa[user.map][pos.y][pos.x].objInfo!.objIndex = obj.indexAbierta;
         this.blockMap(user.map, pos, 0);
         this.blockMap(user.map, { x: pos.x - 1, y: pos.y }, 0);
+        handleProtocol.console('Abres la puerta.', 'white', 1, 0, vars.clients[idUser]);
       } else {
         vars.mapa[user.map][pos.y][pos.x].objInfo!.objIndex = obj.indexCerrada;
         this.blockMap(user.map, pos, 1);
         this.blockMap(user.map, { x: pos.x - 1, y: pos.y }, 1);
+        handleProtocol.console('Cierras la puerta.', 'white', 1, 0, vars.clients[idUser]);
       }
       this.changeObjIndex(user.map, pos, vars.mapa[user.map][pos.y][pos.x].objInfo!.objIndex);
     } catch (err) { funct.dumpError(err); }

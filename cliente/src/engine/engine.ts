@@ -951,15 +951,15 @@ export class Engine {
 
         const w = graphicCurrentGrh.width, h = graphicCurrentGrh.height;
 
-        sX += fxData.offsetX;
-        sY += fxData.offsetY;
+        const fxSX = sX + fxData.offsetX - Math.floor((w * 16) / 32) + 16;
+        const fxSY = sY + fxData.offsetY - Math.floor((h * 32) / 32) + 32;
 
         if (alpha) this.canvas.foreground.ctx.globalAlpha = 0.6;
 
         if (this.inits.preCacheGraphics[graphicCurrentGrh.numFile]) {
           this.canvas.foreground.ctx.drawImage(
             this.inits.preCacheGraphics[graphicCurrentGrh.numFile],
-            graphicCurrentGrh.sX, graphicCurrentGrh.sY, w, h, sX, sY, w, h,
+            graphicCurrentGrh.sX, graphicCurrentGrh.sY, w, h, fxSX, fxSY, w, h,
           );
         } else {
           this.inits.loadImage(graphicCurrentGrh.numFile);
@@ -1132,12 +1132,16 @@ export class Engine {
       const tX = this.user.pos.x + x;
       const tY = this.user.pos.y + y;
 
-      if (this.legalPos(tX, tY, this.user.navegando)) {
-        this.user.addtoUserPos.x = x;
-        this.user.pos.x = tX;
-        this.user.addtoUserPos.y = y;
-        this.user.pos.y = tY;
-        this.user.moving = true;
+      const hasBorderExit = !this.legalPos(tX, tY, this.user.navegando) && this.getBorderExit(tX, tY, x, y) !== null;
+
+      if (this.legalPos(tX, tY, this.user.navegando) || hasBorderExit) {
+        if (!hasBorderExit) {
+          this.user.addtoUserPos.x = x;
+          this.user.pos.x = tX;
+          this.user.addtoUserPos.y = y;
+          this.user.pos.y = tY;
+          this.user.moving = true;
+        }
 
         this.moveCharByHead(this.user.id, direccion, dontSend);
       } else {
@@ -1146,6 +1150,14 @@ export class Engine {
           pj.heading = direccion;
           this.pkg.setPackageID(this.pkg.serverPacketID.changeHeading);
           this.pkg.writeByte(direccion);
+          this.config.ws!.send(this.pkg.dataSend());
+        }
+        // Auto-interact: if the blocked tile has an object (e.g. a door), send a click so server can open it
+        const blockedTile = this.inits.mapa[this.config.mapNumber]?.[tY]?.[tX];
+        if (blockedTile?.b && blockedTile?.o?.oi) {
+          this.pkg.setPackageID(this.pkg.serverPacketID.click);
+          this.pkg.writeByte(tX);
+          this.pkg.writeByte(tY);
           this.config.ws!.send(this.pkg.dataSend());
         }
       }
@@ -1160,15 +1172,38 @@ export class Engine {
     }
   };
 
+  /** Scans up to 4 tiles ahead in direction (dx,dy) for a tileExit behind a solid border wall.
+   *  Only fires near map edges (first/last 20 tiles). Returns the tileExit or null. */
+  getBorderExit = (startX: number, startY: number, dx: number, dy: number): any => {
+    const playerX = this.user.pos.x, playerY = this.user.pos.y;
+    const nearEdge = playerX <= 20 || playerX >= 81 || playerY <= 20 || playerY >= 81;
+    if (!nearEdge) return null;
+    const map = this.inits.mapa[this.config.mapNumber];
+    for (let i = 1; i <= 4; i++) {
+      const lx = startX + dx * i;
+      const ly = startY + dy * i;
+      if (lx < 1 || lx > 100 || ly < 1 || ly > 100) break;
+      const tile = map?.[ly]?.[lx];
+      if (tile?.tileExit) return tile.tileExit;
+      if (!tile?.b) break; // hit a non-blocked, non-exit tile — not a border wall
+    }
+    return null;
+  };
+
   legalPos = (tX: number, tY: number, aguaValida: number): boolean => {
     if (tX >= 1 && tY >= 1 && tX <= 100 && tY <= 100) {
       let ret = true;
       const tile = this.inits.mapa[this.config.mapNumber]?.[tY]?.[tX];
       if (!tile?.b) {
-        ret = !this.inits.mapData[this.config.mapNumber]?.[tY]?.[tX]?.id;
+        const occupantId = this.inits.mapData[this.config.mapNumber]?.[tY]?.[tX]?.id;
+        // Block if occupied by any character (player or NPC)
+        ret = !occupantId;
       } else {
         ret = false;
       }
+
+      // Exit tiles are always passable (server handles teleport before legalPos check)
+      if (!ret && tile?.tileExit) return true;
 
       if (this.hayAgua(tX, tY)) {
         if (aguaValida && !this.inits.mapData[this.config.mapNumber]?.[tY]?.[tX]?.id) {
@@ -1306,6 +1341,13 @@ export class Engine {
       if (!this.inits.mapa[numMap]) {
         await this.inits.loadMap(numMap);
       }
+
+      // Reset movement animation state on any teleport
+      this.user.addtoUserPos.x = 0;
+      this.user.addtoUserPos.y = 0;
+      this.offsetCounterX = 0;
+      this.offsetCounterY = 0;
+      this.user.moving = false;
 
       if (this.config.mapNumber !== numMap) {
         this.inits.mapData[this.config.mapNumber] = [];

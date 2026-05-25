@@ -379,6 +379,27 @@ class Command {
           }
           break;
 
+        case '/pm': {
+          const spaceIdx = nextText.indexOf(' ');
+          const pmTarget = spaceIdx < 0 ? nextText.trim() : nextText.slice(0, spaceIdx).trim();
+          const pmMsg = spaceIdx < 0 ? '' : nextText.slice(spaceIdx + 1).trim();
+          if (!pmTarget || !pmMsg) {
+            handleProtocol.console('[PM] Sintaxis: /pm NICK mensaje', '#FF4444', 0, 0, ws);
+            break;
+          }
+          const targetId = Object.keys(v.personajes).find((id: string) =>
+            v.personajes[id].nombre?.toLowerCase() === pmTarget.toLowerCase()
+          );
+          if (!targetId) {
+            handleProtocol.console(`[PM] ${pmTarget} no está conectado.`, '#FF4444', 0, 0, ws);
+            break;
+          }
+          const senderName = v.personajes[ws.id].nombre;
+          handleProtocol.console(`[PM de ${senderName}]: ${pmMsg}`, '#CC99FF', 1, 1, v.clients[targetId]);
+          handleProtocol.console(`[PM a ${pmTarget}]: ${pmMsg}`, '#CC99FF', 1, 1, ws);
+          break;
+        }
+
         case '/spawn':
           if (v.personajes[ws.id].privileges == 1) {
             const npcId = parseInt(nextText.trim());
@@ -390,6 +411,13 @@ class Command {
             spawnNpcAt(npcId, spawnPj.map, spawnPj.pos.x, spawnPj.pos.y);
           }
           break;
+
+        case '/debug': {
+          const pjDbg = v.personajes[ws.id];
+          pjDbg.debug = !pjDbg.debug;
+          handleProtocol.console(`[DBG] Debug de colisiones ${pjDbg.debug ? 'ACTIVADO' : 'DESACTIVADO'}. Usa F3 en el cliente para el overlay visual.`, '#00ffff', 0, 0, ws);
+          break;
+        }
       }
     } catch (err) { funct.dumpError(err); }
   }
