@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://argentum-web-production.up.railway.app/api/:path*"
+    }
+  ]
+}
