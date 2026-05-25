@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import PlayPage from './pages/play/PlayPage';
 import HomePage from './pages/home/HomePage';
 import RegisterPage from './pages/register/RegisterPage';
+import CreateCharacterPage from './pages/createCharacter/CreateCharacterPage';
 
 function Placeholder({ name }: { name: string }) {
   return (
@@ -25,7 +26,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Route path="/play" element={<PlayPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/ranking" element={<Placeholder name="Ranking" />} />
-        <Route path="/create-character" element={<Placeholder name="Create Character" />} />
+        <Route path="/create-character" element={<CreateCharacterPage />} />
       </Routes>
     </BrowserRouter>
   </React.StrictMode>
