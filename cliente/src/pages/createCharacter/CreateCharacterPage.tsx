@@ -9,9 +9,9 @@ import styles from './CreateCharacterPage.module.css';
 const RAZAS = [
   { id: 1, name: 'Humano' },
   { id: 2, name: 'Elfo' },
-  { id: 3, name: 'Enano' },
-  { id: 4, name: 'Gnomo' },
-  { id: 5, name: 'Elfo Oscuro' },
+  { id: 3, name: 'Elfo Oscuro' },
+  { id: 4, name: 'Enano' },
+  { id: 5, name: 'Gnomo' },
 ];
 
 const CLASES = [
@@ -28,14 +28,13 @@ const CLASES = [
   { id: 11, name: 'Pirata' },
 ];
 
-// Body defaults per race/gender (for preview and submission)
-// Races 4 and 5 are overridden server-side anyway
+// Body defaults per race/gender — must match server-side game.ts respawn body assignments
 const BODY_MAP: Record<number, Record<number, number>> = {
-  1: { 1: 1,   2: 2   },
-  2: { 1: 3,   2: 4   },
-  3: { 1: 5,   2: 6   },
-  4: { 1: 53,  2: 60  },
-  5: { 1: 222, 2: 260 },
+  1: { 1: 21,  2: 39  }, // Humano
+  2: { 1: 210, 2: 259 }, // Elfo
+  3: { 1: 32,  2: 40  }, // Elfo Oscuro
+  4: { 1: 53,  2: 60  }, // Enano (also overridden server-side)
+  5: { 1: 222, 2: 260 }, // Gnomo  (also overridden server-side)
 };
 
 // Available heads (same pool for both genders — user picks freely)

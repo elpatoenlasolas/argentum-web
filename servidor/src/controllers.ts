@@ -144,7 +144,13 @@ export async function createCharacter(req: Request, res: Response) {
   const maxHp   = (razaHPBase[razaNum] ?? 100) + hpMana.hpBonus;
   const maxMana = hpMana.manaBase;
 
-  const BODY_MAP: Record<number, Record<number, number>> = { 4: { 1: 53, 2: 60 }, 5: { 1: 222, 2: 260 } };
+  const BODY_MAP: Record<number, Record<number, number>> = {
+    1: { 1: 21,  2: 39  }, // Humano
+    2: { 1: 210, 2: 259 }, // Elfo
+    3: { 1: 32,  2: 40  }, // Elfo Oscuro
+    4: { 1: 53,  2: 60  }, // Enano
+    5: { 1: 222, 2: 260 }, // Gnomo
+  };
   const computedBody = BODY_MAP[razaNum]?.[generoNum] ?? Number(idBody);
   const isSmallRace  = razaNum === 4 || razaNum === 5;
   const clasesMana   = [1, 2, 6, 7, 8];
