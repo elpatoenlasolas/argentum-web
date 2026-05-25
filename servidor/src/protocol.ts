@@ -598,7 +598,6 @@ function attackMele(ws: any) {
 
     const pjSelected = v.personajes[recibe] || v.npcs[recibe];
     if (!pjSelected) return;
-    if (user.idClase == v.clases.arquero) { handleProtocol.console('Los arqueros no pueden atacar cuerpo a cuerpo.', 'white', 0, 0, ws); return; }
     if (pjSelected.dead) { handleProtocol.console('No puedes atacar a un usuario muerto.', 'white', 0, 0, ws); return; }
     if (!pjSelected.isNpc && pjSelected.invisible) { handleProtocol.console('No puedes atacar a un personaje invisible.', 'white', 0, 0, ws); return; }
     if (pjSelected.isNpc && v.npcs[pjSelected.id]?.movement !== 3) { handleProtocol.console('No puedes atacar a este personaje.', 'white', 0, 0, ws); return; }

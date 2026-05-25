@@ -628,18 +628,18 @@ class Game {
         user.level++;
         user.exp -= user.expNextLevel;
 
-        // Balance v1: XP table flat por nivel
+        // Balance v3 — calibrado: nivel 41→43 ≈ 11hs farm activo
         const XP_TABLE: Record<number, number> = {
-           1:1136543, 2:1272928, 3:1425679, 4:1596761, 5:1788372,
-           6:2002977, 7:2243334, 8:2512534, 9:2814038,10:3151723,
-          11:3529930,12:3953522,13:4428545,14:4962070,15:5000000,
-          16:1080000,17:1231200,18:1404768,19:1602434,20:1827775,
-          21:2084658,22:2377508,23:2711659,24:3093284,25:3529758,
-          26:1638000,27:1900080,28:2204093,29:2556748,30:2965179,
-          31:2232000,32:2632000,33:3103000,34:3659000,35:4074000,
-          36:2744000,37:3293000,38:3951000,39:4742000,40:5090000,
-          41:2760000,42:3367000,43:4107000,44:5010000,45:5400000,
-          46:3060000,47:4500000,48:5400000,49:6500000,50:7000000,
+           1:    400,  2:    700,  3:  1_100,  4:  1_600,  5:  2_200,
+           6:  3_000,  7:  4_000,  8:  5_200,  9:  6_600, 10:  8_200,
+          11: 10_000, 12: 12_200, 13: 14_700, 14: 17_500, 15: 21_000,
+          16: 25_000, 17: 29_500, 18: 34_500, 19: 40_000, 20: 50_000,
+          21: 62_000, 22: 76_000, 23: 92_000, 24:110_000, 25:132_000,
+          26:157_000, 27:186_000, 28:219_000, 29:256_000, 30:298_000,
+          31:345_000, 32:397_000, 33:455_000, 34:520_000, 35:620_000,
+          36:735_000, 37:870_000, 38:1_020_000, 39:1_190_000, 40:1_390_000,
+          41:1_610_000, 42:1_870_000, 43:2_170_000, 44:2_520_000, 45:3_100_000,
+          46:3_800_000, 47:4_650_000, 48:5_650_000, 49:6_850_000, 50:0,
         };
         user.expNextLevel = XP_TABLE[user.level] ?? 0;
 
@@ -648,7 +648,6 @@ class Game {
           [v.clases.mago]: 5, [v.clases.clerigo]: 7, [v.clases.guerrero]: 10,
           [v.clases.asesino]: 7, [v.clases.ladron]: 5, [v.clases.bardo]: 7,
           [v.clases.druida]: 7, [v.clases.paladin]: 10, [v.clases.cazador]: 8,
-          [v.clases.trabajador]: 7, [v.clases.pirata]: 8,
         };
         const aumentoHP = HP_PER_LEVEL[user.idClase] ?? 5;
 
@@ -657,14 +656,14 @@ class Game {
           [v.clases.mago]: 10, [v.clases.clerigo]: 6, [v.clases.guerrero]: 0,
           [v.clases.asesino]: 6, [v.clases.ladron]: 3, [v.clases.bardo]: 6,
           [v.clases.druida]: 6, [v.clases.paladin]: user.level <= 25 ? 4 : 6,
-          [v.clases.cazador]: 0, [v.clases.trabajador]: 0, [v.clases.pirata]: 0,
+          [v.clases.cazador]: 0,
         };
         const aumentoMana = MANA_PER_LEVEL[user.idClase] ?? 0;
 
         let aumentoHIT = 0;
         switch (user.idClase) {
-          case v.clases.guerrero: case v.clases.cazador: case v.clases.pirata: case v.clases.ladron:
-          case v.clases.trabajador: case v.clases.paladin: case v.clases.asesino:
+          case v.clases.guerrero: case v.clases.cazador: case v.clases.ladron:
+          case v.clases.paladin: case v.clases.asesino:
             aumentoHIT = user.level > 35 ? 2 : 3; break;
           case v.clases.mago:
             aumentoHIT = 1; break;

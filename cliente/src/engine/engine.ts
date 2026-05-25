@@ -64,6 +64,7 @@ export class Engine {
 
   canvas: Record<CanvasLayer, CanvasLayerData> = {} as Record<CanvasLayer, CanvasLayerData>;
   private keydown: Record<number, boolean> = {};
+  private directionQueue: number[] = [];
 
   constructor(inits: Inits, user: User, pkg: Package, config: EngineConfig, game: Game, refCanvas: RefCanvas) {
     this.inits = inits;
@@ -75,7 +76,13 @@ export class Engine {
 
     document.addEventListener('keydown', e => {
       const keys = useGameStore.getState().keyCodeDefault;
-      if ([0, 1, 2, 3, 4].map(i => keys[i]).includes(e.keyCode)) {
+      const dirKeys = [0, 1, 2, 3].map(i => keys[i]);
+      if (dirKeys.includes(e.keyCode)) {
+        this.keydown[e.keyCode] = true;
+        if (!this.directionQueue.includes(e.keyCode)) {
+          this.directionQueue.push(e.keyCode);
+        }
+      } else if (keys[4] === e.keyCode) {
         this.keydown[e.keyCode] = true;
       }
     });
@@ -84,6 +91,7 @@ export class Engine {
       const keys = useGameStore.getState().keyCodeDefault;
       if ([0, 1, 2, 3, 4].map(i => keys[i]).includes(e.keyCode)) {
         this.keydown[e.keyCode] = false;
+        this.directionQueue = this.directionQueue.filter(k => k !== e.keyCode);
       }
     });
   }
@@ -268,14 +276,19 @@ export class Engine {
 
     if (!this.user.moving && this.user.pos.x > 0 && this.user.pos.y > 0 && !showInputText) {
       const kc = this.config.nameKeyCode;
-      if (this.keydown[keyCodeDefault[kc.flechaIzquierda]]) {
-        this.moveTo(this.user.id, this.config.direcciones.left);
-      } else if (this.keydown[keyCodeDefault[kc.flechaDerecha]]) {
-        this.moveTo(this.user.id, this.config.direcciones.right);
-      } else if (this.keydown[keyCodeDefault[kc.flechaArriba]]) {
-        this.moveTo(this.user.id, this.config.direcciones.up);
-      } else if (this.keydown[keyCodeDefault[kc.flechaAbajo]]) {
-        this.moveTo(this.user.id, this.config.direcciones.down);
+      const dirMap: Array<[number, number]> = [
+        [keyCodeDefault[kc.flechaIzquierda], this.config.direcciones.left],
+        [keyCodeDefault[kc.flechaDerecha],   this.config.direcciones.right],
+        [keyCodeDefault[kc.flechaArriba],    this.config.direcciones.up],
+        [keyCodeDefault[kc.flechaAbajo],     this.config.direcciones.down],
+      ];
+      for (let i = this.directionQueue.length - 1; i >= 0; i--) {
+        const key = this.directionQueue[i];
+        const entry = dirMap.find(([k]) => k === key);
+        if (entry && this.keydown[key]) {
+          this.moveTo(this.user.id, entry[1]);
+          break;
+        }
       }
     }
   };

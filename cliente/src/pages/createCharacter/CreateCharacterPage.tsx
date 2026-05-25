@@ -24,8 +24,7 @@ const CLASES = [
   { id: 7,  name: 'Druida' },
   { id: 8,  name: 'Paladín' },
   { id: 9,  name: 'Cazador' },
-  { id: 10, name: 'Trabajador' },
-  { id: 11, name: 'Pirata' },
+
 ];
 
 // Body defaults per race/gender — must match server-side game.ts respawn body assignments

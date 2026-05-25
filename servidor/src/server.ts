@@ -37,6 +37,9 @@ const packageBuffer = require('./packageBuffer') as {
 
 const app = express();
 
+const isProd = process.env.NODE_ENV === 'production';
+
+app.set('trust proxy', 1);
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -48,7 +51,11 @@ app.use(session({
     mongoUrl: process.env.MONGO_URL ?? 'mongodb://localhost:27017/aoweb',
     ttl: 7 * 24 * 60 * 60, // 7 days
   }),
-  cookie: { secure: false, maxAge: 7 * 24 * 60 * 60 * 1000 },
+  cookie: {
+    secure: isProd,
+    sameSite: isProd ? 'none' : 'lax',
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  },
 }));
 app.use(passportInstance.initialize());
 app.use(passportInstance.session());

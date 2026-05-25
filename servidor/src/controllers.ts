@@ -122,8 +122,6 @@ export async function createCharacter(req: Request, res: Response) {
     7:  { minHit: 1, maxHit: 2, hpBonus: 12, manaBase: 50 }, // Druida
     8:  { minHit: 2, maxHit: 4, hpBonus: 22, manaBase:  0 }, // Paladin (mana from level-up)
     9:  { minHit: 2, maxHit: 4, hpBonus: 12, manaBase:  0 }, // Cazador
-    10: { minHit: 1, maxHit: 3, hpBonus: 10, manaBase:  0 }, // Trabajador
-    11: { minHit: 2, maxHit: 4, hpBonus: 15, manaBase:  0 }, // Pirata
   };
 
   const claseNum  = Number(idClase);
@@ -184,7 +182,7 @@ export async function createCharacter(req: Request, res: Response) {
       hp: maxHp, maxHp, mana: maxMana, maxMana,
       minHit: hpMana.minHit, maxHit: hpMana.maxHit,
       ...finalAttrs,
-      level: 1, exp: 0, expNextLevel: 1136543, privileges: 0,
+      level: 1, exp: 0, expNextLevel: 400, privileges: 0,
       criminal: false, dead: false, navegando: false, connected: false,
       countKilled: 0, countDie: 0, npcMatados: 0,
       ciudadanosMatados: 0, criminalesMatados: 0, fianza: 0,
