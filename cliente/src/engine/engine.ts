@@ -515,8 +515,8 @@ export class Engine {
             const frameObj = (Math.floor(Date.now() / grhObj.speed) % grhObj.numFrames!) + 1;
             grhObj = this.inits.graphics[grhObj.frames[frameObj]];
             if (grhObj) {
-              PixelOffsetXTemp -= Math.floor((grhObj.width * 16) / 32) - 48;
-              PixelOffsetYTemp -= Math.floor((grhObj.height * 16) / 16) - 64;
+              PixelOffsetXTemp -= Math.floor((grhObj.width - 32) / 2);
+              PixelOffsetYTemp -= (grhObj.height - 32);
               this.drawGrhCapa('foreground', grhObj, PixelOffsetXTemp, PixelOffsetYTemp);
             }
           }
