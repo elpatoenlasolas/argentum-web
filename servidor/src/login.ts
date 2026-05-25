@@ -5,8 +5,13 @@
 import cloneDeep from 'lodash/cloneDeep.js';
 import type { WebSocket } from 'ws';
 import { vars } from './vars';
-import { fetchUrl, dumpError, sendTelegramMessage } from './functions';
+import { dumpError, sendTelegramMessage } from './functions';
+import { AccountService } from './db/AccountService';
+import { CharacterService } from './db/CharacterService';
 import type { Personaje } from './serverTypes';
+
+const accountService = new AccountService();
+const characterService = new CharacterService();
 
 // Lazy imports para evitar circulares
 function getGame() {
@@ -50,14 +55,10 @@ export async function connect(
   try {
     if (!idAccount || !email) return;
 
-    const result = await fetchUrl(
-      `/character?idAccount=${idAccount}&idCharacter=${idCharacter}&email=${email}`,
-      { headers: { Authorization: vars.tokenAuth } },
-    ) as { account: { _id: string }; character: Record<string, unknown> };
+    const account = await accountService.findById(idAccount) as { _id: string } | null;
+    const character = idCharacter ? await characterService.getById(idCharacter) as Record<string, unknown> | null : null;
 
-    const { account, character } = result;
-
-    if (!account._id || (typeGame === 1 && !(character as { _id?: string })._id)) {
+    if (!account?._id || (typeGame === 1 && !(character as { _id?: string } | null)?._id)) {
       ws.close();
       return;
     }
@@ -206,11 +207,7 @@ export async function connect(
 
     personaje.ip = socket.getIp(ws as WebSocket);
 
-    await fetchUrl(`/character_save/${(personaje as unknown as { _id: string })._id}`, {
-      method: 'PUT',
-      body: JSON.stringify({ ip: personaje.ip, updatedAt: new Date() }),
-      headers: { 'Content-Type': 'application/json', Authorization: vars.tokenAuth },
-    });
+    await characterService.update(String((personaje as unknown as { _id: string })._id), { ip: personaje.ip, updatedAt: new Date() });
 
     const personajeWS = vars.personajes[ws.id];
 

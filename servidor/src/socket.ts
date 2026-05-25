@@ -4,7 +4,10 @@
  */
 import type { WebSocket } from 'ws';
 import { vars } from './vars';
-import { fetchUrl, dumpError, sendTelegramMessage } from './functions';
+import { dumpError, sendTelegramMessage } from './functions';
+import { CharacterService } from './db/CharacterService';
+
+const characterService = new CharacterService();
 import type { Personaje, Npc } from './serverTypes';
 
 // Lazy imports para evitar circulares
@@ -190,11 +193,7 @@ export const closePj = async (ws: WebSocket & { id?: string }): Promise<void> =>
         updatedAt: new Date(),
       };
 
-      await fetchUrl(`/character_save/${(personajeWS as unknown as { _id: string })._id}`, {
-        method: 'PUT',
-        body: JSON.stringify(saveBody),
-        headers: { 'Content-Type': 'application/json', Authorization: vars.tokenAuth },
-      });
+      await characterService.update(String((personajeWS as unknown as { _id: string })._id), saveBody);
 
       sendTelegramMessage(`[Servidor] Usuario ${personajeWS.nameCharacter} desconectado.`);
       vars.usuariosOnline--;

@@ -4,7 +4,10 @@
  */
 import { vars } from './vars';
 import * as funct from './functions';
+import { CharacterService } from './db/CharacterService';
 import type WebSocket from 'ws';
+
+const characterService = new CharacterService();
 
 // Lazy requires para evitar dependencias circulares
 function getSocket() { return require('./socket'); }
@@ -178,11 +181,7 @@ class Game {
             while (occupiedSpells.has(idPosFinalSpell)) idPosFinalSpell++;
             user.spells[idPosFinalSpell] = { idSpell: obj.spellIndex };
             const tmpSpells = Object.keys(user.spells).map(p => ({ idPos: p, idSpell: user.spells[p].idSpell }));
-            await funct.fetchUrl(`/character_save/${user._id}`, {
-              method: 'PUT',
-              body: JSON.stringify({ spells: tmpSpells, updatedAt: new Date() }),
-              headers: { 'Content-Type': 'application/json', Authorization: vars.tokenAuth }
-            });
+            await characterService.update(String(user._id), { spells: tmpSpells, updatedAt: new Date() });
             handleProtocol.aprenderSpell(ws.id, idPosFinalSpell);
             this.quitarUserInvItem(ws.id, idPos, 1);
           }
@@ -372,10 +371,7 @@ class Game {
           attrConstitucion: user.attrConstitucion, attrCarisma: user.attrCarisma,
           spells: tmpSpells, items: tmpItems, vault: tmpVault, updatedAt: new Date()
         };
-        await funct.fetchUrl(`/character_save/${user._id}`, {
-          method: 'PUT', body: JSON.stringify(saveBody),
-          headers: { 'Content-Type': 'application/json', Authorization: vars.tokenAuth }
-        });
+        await characterService.update(String(user._id), saveBody);
       }
       callback(true);
     } catch (err) { funct.dumpError(err); }
@@ -718,10 +714,7 @@ class Game {
       user.spells[idPos] = user.spells[targetPos];
       user.spells[targetPos] = temp;
       const tmpSpells = Object.keys(user.spells).map(pos => ({ idPos: pos, idSpell: user.spells[pos].idSpell }));
-      await funct.fetchUrl(`/character_save/${user._id}`, {
-        method: 'PUT', body: JSON.stringify({ spells: tmpSpells, updatedAt: new Date() }),
-        headers: { 'Content-Type': 'application/json', Authorization: vars.tokenAuth }
-      });
+      await characterService.update(String(user._id), { spells: tmpSpells, updatedAt: new Date() });
     } catch (err) { funct.dumpError(err); }
   };
 

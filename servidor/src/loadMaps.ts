@@ -22,8 +22,8 @@ export class LoadMaps {
   }
 
   async readMap(mapNum: number): Promise<number> {
-    const mapPath = path.join(__dirname, `../../../servidor/mapas/mapa_${mapNum}.json`);
-    const datPath = path.join(__dirname, `../../../servidor/mapas/dats/mapa_${mapNum}.json`);
+    const mapPath = path.join(__dirname, `../mapas/mapa_${mapNum}.json`);
+    const datPath = path.join(__dirname, `../mapas/dats/mapa_${mapNum}.json`);
 
     const [rawMap, rawDat] = await Promise.all([
       fs.promises.readFile(mapPath, 'utf8'),

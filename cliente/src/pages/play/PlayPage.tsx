@@ -143,6 +143,22 @@ export default function PlayPage() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const macros = useGameStore(s => s.macros) as Macro[];
 
+  // Game scale to fit viewport
+  const [gameScale, setGameScale] = useState(1);
+  useEffect(() => {
+    const CONTENT_H = 905; // 800 canvas + 105 hotbar
+    const CONTENT_W = 800;
+    const RIGHT_W = 296; // 280 rightPanel + 16 padding
+    const updateScale = () => {
+      const scaleH = window.innerHeight / (CONTENT_H + 10);
+      const scaleW = (window.innerWidth - RIGHT_W) / CONTENT_W;
+      setGameScale(Math.min(1, scaleH, scaleW));
+    };
+    updateScale();
+    window.addEventListener('resize', updateScale);
+    return () => window.removeEventListener('resize', updateScale);
+  }, []);
+
   // Local UI state (not in global store)
   const [showInventary, setShowInventary] = useState(true);
   const [showModalControlPanel, setShowModalControlPanel] = useState(false);
@@ -1010,7 +1026,10 @@ export default function PlayPage() {
         <div className={s.gameRow}>
 
           {/* Left: canvas + console overlay */}
-          <div className={s.leftCol}>
+          <div
+            className={s.leftCol}
+            style={{ zoom: gameScale }}
+          >
             <div className={s.canvasWrapper}>
               <canvas ref={backgroundRef} width={800} height={800} id="background" style={{ position: 'absolute', top: 0, left: 0 }} />
               <canvas ref={foregroundRef} width={800} height={800} id="foreground" style={{ position: 'absolute', top: 0, left: 0 }} />
