@@ -31,13 +31,13 @@ export class LoadNpcs {
       vars.datNpc = jsonNpcs as Record<string, unknown>;
 
       (npcsInMap as Array<{ x: number; y: number; mapNum: number; npcIndex: number }>)
-        .forEach((npc) => this.createNpcInMap(npc));
+        .forEach((npc) => this.spawnNpc(npc));
 
       resolve();
     });
   }
 
-  private createNpcInMap(npcData: { x: number; y: number; mapNum: number; npcIndex: number }): void {
+  spawnNpc(npcData: { x: number; y: number; mapNum: number; npcIndex: number }): void {
     const { x, y, mapNum, npcIndex } = npcData;
 
     if (!vars.mapData[mapNum]) return;
@@ -101,4 +101,10 @@ export class LoadNpcs {
       vars.mapData[mapNum][tmpNPC.pos.y][tmpNPC.pos.x].id = tmpNPC.id as unknown as number;
     }
   }
+}
+
+/** Spawns a single NPC by npcIndex at the given map coordinates. */
+export function spawnNpcAt(npcIndex: number, mapNum: number, x: number, y: number): void {
+  const loader = new LoadNpcs();
+  loader.spawnNpc({ npcIndex, mapNum, x, y });
 }

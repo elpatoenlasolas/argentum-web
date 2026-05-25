@@ -4,15 +4,13 @@
  */
 import { vars } from './vars';
 import * as funct from './functions';
-
-function getGame() { return require('./game'); }
-function getHandleProtocol() { return require('./handleProtocol'); }
+import { spawnNpcAt } from './loadNpcs';
+import game from './game';
+import handleProtocol from './handleProtocol';
 
 class Command {
   async msg(msg: string, ws: any) {
     try {
-      const game = getGame();
-      const handleProtocol = getHandleProtocol();
       const v = vars as any;
 
       const searchSpace = msg.indexOf(' ');
@@ -138,7 +136,15 @@ class Command {
           break;
 
         case '/mute':
-          // Reservado para futura implementación con base de datos
+          if (v.personajes[ws.id].privileges == 1 || v.personajes[ws.id].privileges == 2) {
+            const MUTE_DURATION_MS = 10 * 60 * 1000;
+            const muteName = nextText.trim().toLowerCase();
+            if (!muteName) { handleProtocol.console('[GM] Sintaxis: /mute NICK', '#FF4444', 0, 0, ws); break; }
+            const muteId = Object.keys(v.personajes).find(i => !v.personajes[i].isNpc && v.personajes[i].nameCharacter?.toLowerCase() === muteName);
+            if (!muteId) { handleProtocol.console('[GM] Jugador no encontrado.', '#FF4444', 0, 0, ws); break; }
+            v.personajes[muteId].muted = new Date(Date.now() + MUTE_DURATION_MS);
+            handleProtocol.console(`[GM] ${v.personajes[muteId].nameCharacter} ha sido silenciado por 10 minutos.`, '#E69500', 0, 0, ws);
+          }
           break;
 
         case '/resetaciertos':
@@ -201,6 +207,187 @@ class Command {
                 break;
               }
             }
+          }
+          break;
+
+        case '/ira':
+          if (v.personajes[ws.id].privileges == 1 || v.personajes[ws.id].privileges == 2) {
+            const iraName = nextText.trim().toLowerCase();
+            if (!iraName) { handleProtocol.console('[GM] Sintaxis: /ira NICK', '#FF4444', 0, 0, ws); break; }
+            const iraId = Object.keys(v.personajes).find(i => !v.personajes[i].isNpc && v.personajes[i].nameCharacter?.toLowerCase() === iraName);
+            if (!iraId) { handleProtocol.console('[GM] Jugador no encontrado.', '#FF4444', 0, 0, ws); break; }
+            const iraTarget = v.personajes[iraId];
+            game.telep(ws, iraTarget.map, iraTarget.pos.x, iraTarget.pos.y);
+          }
+          break;
+
+        case '/summon':
+          if (v.personajes[ws.id].privileges == 1 || v.personajes[ws.id].privileges == 2) {
+            const summonName = nextText.trim().toLowerCase();
+            if (!summonName) { handleProtocol.console('[GM] Sintaxis: /summon NICK', '#FF4444', 0, 0, ws); break; }
+            const summonId = Object.keys(v.personajes).find(i => !v.personajes[i].isNpc && v.personajes[i].nameCharacter?.toLowerCase() === summonName);
+            if (!summonId) { handleProtocol.console('[GM] Jugador no encontrado.', '#FF4444', 0, 0, ws); break; }
+            const gmPj = v.personajes[ws.id];
+            game.telep(v.clients[summonId], gmPj.map, gmPj.pos.x, gmPj.pos.y);
+          }
+          break;
+
+        case '/where':
+          if (v.personajes[ws.id].privileges == 1 || v.personajes[ws.id].privileges == 2) {
+            const whereName = nextText.trim().toLowerCase();
+            if (!whereName) { handleProtocol.console('[GM] Sintaxis: /where NICK', '#FF4444', 0, 0, ws); break; }
+            const whereId = Object.keys(v.personajes).find(i => !v.personajes[i].isNpc && v.personajes[i].nameCharacter?.toLowerCase() === whereName);
+            if (!whereId) { handleProtocol.console('[GM] Jugador no encontrado.', '#FF4444', 0, 0, ws); break; }
+            const whereTarget = v.personajes[whereId];
+            handleProtocol.console(
+              `[GM] ${whereTarget.nameCharacter} → Mapa: ${whereTarget.map}  X: ${whereTarget.pos.x}  Y: ${whereTarget.pos.y}`,
+              '#E69500', 0, 0, ws
+            );
+          }
+          break;
+
+        case '/ip':
+          if (v.personajes[ws.id].privileges == 1) {
+            const ipName = nextText.trim().toLowerCase();
+            if (!ipName) { handleProtocol.console('[GM] Sintaxis: /ip NICK', '#FF4444', 0, 0, ws); break; }
+            const ipId = Object.keys(v.personajes).find(i => !v.personajes[i].isNpc && v.personajes[i].nameCharacter?.toLowerCase() === ipName);
+            if (!ipId) { handleProtocol.console('[GM] Jugador no encontrado.', '#FF4444', 0, 0, ws); break; }
+            const ip = v.clients[ipId]?._socket?.remoteAddress ?? 'desconocida';
+            handleProtocol.console(`[GM] IP de ${v.personajes[ipId].nameCharacter}: ${ip}`, '#E69500', 0, 0, ws);
+          }
+          break;
+
+        case '/revive':
+          if (v.personajes[ws.id].privileges == 1 || v.personajes[ws.id].privileges == 2) {
+            const reviveName = nextText.trim().toLowerCase();
+            if (!reviveName) { handleProtocol.console('[GM] Sintaxis: /revive NICK', '#FF4444', 0, 0, ws); break; }
+            const reviveId = Object.keys(v.personajes).find(i => !v.personajes[i].isNpc && v.personajes[i].nameCharacter?.toLowerCase() === reviveName);
+            if (!reviveId) { handleProtocol.console('[GM] Jugador no encontrado.', '#FF4444', 0, 0, ws); break; }
+            game.revivirUsuario(reviveId);
+          }
+          break;
+
+        case '/kill':
+          if (v.personajes[ws.id].privileges == 1 || v.personajes[ws.id].privileges == 2) {
+            const killName = nextText.trim().toLowerCase();
+            if (!killName) { handleProtocol.console('[GM] Sintaxis: /kill NICK', '#FF4444', 0, 0, ws); break; }
+            const killId = Object.keys(v.personajes).find(i => !v.personajes[i].isNpc && v.personajes[i].nameCharacter?.toLowerCase() === killName);
+            if (!killId) { handleProtocol.console('[GM] Jugador no encontrado.', '#FF4444', 0, 0, ws); break; }
+            game.putBodyAndHeadDead(killId);
+          }
+          break;
+
+        case '/jail': {
+          const JAIL_MAP = 34;
+          const JAIL_X = 50;
+          const JAIL_Y = 50;
+          if (v.personajes[ws.id].privileges == 1 || v.personajes[ws.id].privileges == 2) {
+            const jailName = nextText.trim().toLowerCase();
+            if (!jailName) { handleProtocol.console('[GM] Sintaxis: /jail NICK', '#FF4444', 0, 0, ws); break; }
+            const jailId = Object.keys(v.personajes).find(i => !v.personajes[i].isNpc && v.personajes[i].nameCharacter?.toLowerCase() === jailName);
+            if (!jailId) { handleProtocol.console('[GM] Jugador no encontrado.', '#FF4444', 0, 0, ws); break; }
+            game.telep(v.clients[jailId], JAIL_MAP, JAIL_X, JAIL_Y);
+          }
+          break;
+        }
+
+        case '/unmute':
+          if (v.personajes[ws.id].privileges == 1 || v.personajes[ws.id].privileges == 2) {
+            const unmuteName = nextText.trim().toLowerCase();
+            if (!unmuteName) { handleProtocol.console('[GM] Sintaxis: /unmute NICK', '#FF4444', 0, 0, ws); break; }
+            const unmuteId = Object.keys(v.personajes).find(i => !v.personajes[i].isNpc && v.personajes[i].nameCharacter?.toLowerCase() === unmuteName);
+            if (!unmuteId) { handleProtocol.console('[GM] Jugador no encontrado.', '#FF4444', 0, 0, ws); break; }
+            v.personajes[unmuteId].muted = new Date(0);
+            handleProtocol.console(`[GM] ${v.personajes[unmuteId].nameCharacter} ya puede hablar nuevamente.`, '#E69500', 0, 0, ws);
+          }
+          break;
+
+        case '/ban':
+          if (v.personajes[ws.id].privileges == 1) {
+            const banName = nextText.trim().toLowerCase();
+            if (!banName) { handleProtocol.console('[GM] Sintaxis: /ban NICK', '#FF4444', 0, 0, ws); break; }
+            let banFound = false;
+            for (const i in v.personajes) {
+              if (!v.personajes[i].isNpc && v.personajes[i].nameCharacter?.toLowerCase() === banName) {
+                handleProtocol.error('Has sido baneado del servidor.', v.clients[i]);
+                handleProtocol.console(`[GM] ${v.personajes[i].nameCharacter} ha sido baneado.`, '#E69500', 0, 0, ws);
+                banFound = true;
+                break;
+              }
+            }
+            if (!banFound) handleProtocol.console('[GM] Jugador no encontrado.', '#FF4444', 0, 0, ws);
+          }
+          break;
+
+        case '/gmsg':
+          if (v.personajes[ws.id].privileges == 1 || v.personajes[ws.id].privileges == 2) {
+            if (nextText.trim()) {
+              handleProtocol.consoleToAll(`[GM] ${nextText}`, '#419900', 1, 0);
+            }
+          }
+          break;
+
+        case '/alert':
+          if (v.personajes[ws.id].privileges == 1 || v.personajes[ws.id].privileges == 2) {
+            if (nextText.trim()) {
+              handleProtocol.consoleToAll(`⚠ ${nextText}`, '#FF4444', 1, 0);
+            }
+          }
+          break;
+
+        case '/invisible':
+          if (v.personajes[ws.id].privileges == 1 || v.personajes[ws.id].privileges == 2) {
+            v.personajes[ws.id].invisible = 1;
+            handleProtocol.invisible(1, ws);
+          }
+          break;
+
+        case '/visible':
+          if (v.personajes[ws.id].privileges == 1 || v.personajes[ws.id].privileges == 2) {
+            v.personajes[ws.id].invisible = 0;
+            handleProtocol.invisible(0, ws);
+          }
+          break;
+
+        case '/oro':
+          if (v.personajes[ws.id].privileges == 1) {
+            const oroParts = nextText.split(' ');
+            const oroNick = oroParts[0]?.trim();
+            const oroCant = parseInt(oroParts[1] ?? '');
+            if (!oroNick || isNaN(oroCant) || oroCant <= 0) {
+              handleProtocol.console('[GM] Sintaxis: /oro NICK CANTIDAD', '#FF4444', 0, 0, ws);
+              break;
+            }
+            const oroId = Object.keys(v.personajes).find(i => !v.personajes[i].isNpc && v.personajes[i].nameCharacter?.toLowerCase() === oroNick.toLowerCase());
+            if (!oroId) { handleProtocol.console('[GM] Jugador no encontrado.', '#FF4444', 0, 0, ws); break; }
+            v.personajes[oroId].gold += oroCant;
+            handleProtocol.actGold(v.personajes[oroId].gold, v.clients[oroId]);
+            handleProtocol.console(`[GM] ${oroCant} de oro entregado a ${oroNick}.`, '#E69500', 0, 0, ws);
+          }
+          break;
+
+        case '/item':
+          if (v.personajes[ws.id].privileges == 1) {
+            const itemParts = nextText.split(' ');
+            const itemId = parseInt(itemParts[0] ?? '');
+            const itemCant = parseInt(itemParts[1] ?? '1');
+            if (isNaN(itemId) || itemId <= 0) {
+              handleProtocol.console('[GM] Sintaxis: /item ITEM_ID [CANTIDAD]', '#FF4444', 0, 0, ws);
+              break;
+            }
+            game.putItemToInv(ws.id, itemId, isNaN(itemCant) || itemCant <= 0 ? 1 : itemCant);
+          }
+          break;
+
+        case '/spawn':
+          if (v.personajes[ws.id].privileges == 1) {
+            const npcId = parseInt(nextText.trim());
+            if (isNaN(npcId) || npcId <= 0) {
+              handleProtocol.console('[GM] Sintaxis: /spawn NPC_ID', '#FF4444', 0, 0, ws);
+              break;
+            }
+            const spawnPj = v.personajes[ws.id];
+            spawnNpcAt(npcId, spawnPj.map, spawnPj.pos.x, spawnPj.pos.y);
           }
           break;
       }
