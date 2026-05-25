@@ -39,11 +39,11 @@ const BODY_MAP: Record<number, Record<number, number>> = {
 
 // Head ID ranges per race (1=M, 2=F) — match heads.json valid ranges
 const HEAD_MAP: Record<number, Record<number, { min: number; max: number }>> = {
-  1: { 1: { min: 1,   max: 51  }, 2: { min: 101, max: 122 } }, // Humano
-  2: { 1: { min: 201, max: 221 }, 2: { min: 270, max: 288 } }, // Elfo
-  3: { 1: { min: 301, max: 319 }, 2: { min: 370, max: 385 } }, // Elfo Oscuro
-  4: { 1: { min: 401, max: 418 }, 2: { min: 470, max: 486 } }, // Enano
-  5: { 1: { min: 70,  max: 89  }, 2: { min: 170, max: 188 } }, // Gnomo
+  1: { 1: { min: 1,   max: 51  }, 2: { min: 70,  max: 89  } }, // Humano/a
+  2: { 1: { min: 101, max: 122 }, 2: { min: 170, max: 188 } }, // Elfo/a
+  3: { 1: { min: 201, max: 221 }, 2: { min: 270, max: 288 } }, // Elfo/a Oscuro/a
+  4: { 1: { min: 301, max: 319 }, 2: { min: 370, max: 385 } }, // Enano/a
+  5: { 1: { min: 401, max: 418 }, 2: { min: 470, max: 486 } }, // Gnomo/a
 };
 
 function getHeads(idRaza: number, idGenero: number): number[] {
