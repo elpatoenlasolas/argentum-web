@@ -337,24 +337,47 @@ class Game {
         item.equipped = 0;
       }
 
-      const tmpPos = { x: user.pos.x, y: user.pos.y };
-      let count = 0, level = 1;
-      while (this.hayObjAndBlock(user.map, tmpPos)) {
-        if (count === 0) { tmpPos.x = user.pos.x - level; tmpPos.y = user.pos.y - level; } else { tmpPos.x++; }
-        const filas = 3 * level - (level - 1);
-        if (count % filas === 0 && count !== 0) { tmpPos.y++; tmpPos.x = user.pos.x - level; }
-        count++;
-        if (count == filas * filas) { count = 0; level++; }
-        if (count > 10000) {
-          handleProtocol.console('No hay lugar en el piso.', 'white', 0, 0, ws);
-          return;
+      // Find a free adjacent tile (never drop directly under the user — would hide the sprite).
+      // Try the 4 cardinal neighbors first (front/back/sides), then expand outward.
+      const neighbors = [
+        { x: user.pos.x,     y: user.pos.y + 1 }, // south
+        { x: user.pos.x,     y: user.pos.y - 1 }, // north
+        { x: user.pos.x + 1, y: user.pos.y     }, // east
+        { x: user.pos.x - 1, y: user.pos.y     }, // west
+        { x: user.pos.x + 1, y: user.pos.y + 1 },
+        { x: user.pos.x - 1, y: user.pos.y + 1 },
+        { x: user.pos.x + 1, y: user.pos.y - 1 },
+        { x: user.pos.x - 1, y: user.pos.y - 1 },
+      ];
+      let tmpPos: { x: number; y: number } | null = null;
+      for (const p of neighbors) {
+        if (p.x >= 1 && p.x <= 100 && p.y >= 1 && p.y <= 100 && !this.hayObjAndBlock(user.map, p)) {
+          tmpPos = p; break;
         }
+      }
+      // Fallback: spiral outward up to radius 5 if all 8 neighbors are occupied.
+      if (!tmpPos) {
+        outer: for (let level = 2; level <= 5; level++) {
+          for (let dy = -level; dy <= level; dy++) {
+            for (let dx = -level; dx <= level; dx++) {
+              if (Math.abs(dx) !== level && Math.abs(dy) !== level) continue;
+              const p = { x: user.pos.x + dx, y: user.pos.y + dy };
+              if (p.x >= 1 && p.x <= 100 && p.y >= 1 && p.y <= 100 && !this.hayObjAndBlock(user.map, p)) {
+                tmpPos = p; break outer;
+              }
+            }
+          }
+        }
+      }
+      if (!tmpPos) {
+        handleProtocol.console('No hay lugar en el piso.', 'white', 0, 0, ws);
+        return;
       }
 
       this.quitarUserInvItem(ws.id, idPos, cant);
       vars.mapa[user.map][tmpPos.y][tmpPos.x].objInfo = { objIndex: idItem, amount: cant };
       this.loopAreaPos(user.map, tmpPos, (target: any) => {
-        handleProtocol.renderItem(idItem, user.map, tmpPos, vars.clients[target.id]);
+        handleProtocol.renderItem(idItem, user.map, tmpPos!, vars.clients[target.id]);
       });
     } catch (err) { funct.dumpError(err); }
   }
