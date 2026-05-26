@@ -387,7 +387,8 @@
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  padding: 0 8px 7px;
+  padding-bottom: 7px;
+  padding-left: 6px;
   gap: 6px;
   background: var(--pp-bg-panel);
   box-sizing: border-box;
