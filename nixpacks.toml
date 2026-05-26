@@ -1,0 +1,11 @@
+[phases.install]
+cmds = ["pnpm install --frozen-lockfile --prod=false"]
+
+[phases.build]
+cmds = ["pnpm run build:servidor"]
+
+[start]
+cmd = "pnpm --filter @ao/servidor start"
+
+[variables]
+NPM_CONFIG_PRODUCTION = "false"
