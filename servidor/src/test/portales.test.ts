@@ -59,21 +59,21 @@ describe('Bug 1 — Distinción portal vs borde mediante objInfo', () => {
     expect(borderTiles).toBeGreaterThan(portalTiles * 10);
   });
 
-  it('los tiles con tileExit y objInfo deben apuntar a objetos con grhIndex de portal (669) u otros objetos válidos', () => {
-    const objs = JSON.parse(fs.readFileSync(OBJS_PATH, 'utf8'));
-    const tiles = loadServerMap(34); // mapa 34 tiene portal conocido en x=55, y=79
-
-    const tile = tiles[79]?.[55];
-    expect(tile).toBeDefined();
-    expect(tile.tileExit).toBeDefined();
-    expect(tile.objInfo).toBeDefined();
-
-    const obj = objs[tile.objInfo.objIndex];
-    expect(obj).toBeDefined();
-    expect(Number(obj.grhIndex)).toBe(PORTAL_GRH_INDEX);
+  it('los tiles con tileExit en mapas 1, 34, 139 NO deben tener objInfo (portales eliminados de entradas a catacumbas)', () => {
+    [1, 34, 139].forEach(mapNum => {
+      const tiles = loadServerMap(mapNum);
+      for (let y = 1; y <= 100; y++) {
+        for (let x = 1; x <= 100; x++) {
+          const t = tiles[y]?.[x];
+          if (t?.tileExit) {
+            expect(t.objInfo).toBeUndefined();
+          }
+        }
+      }
+    });
   });
 
-  it('el mapa 1 tiene tiles de borde (sin objInfo) y exactamente 1 portal (con objInfo)', () => {
+  it('el mapa 1 tiene tiles de borde (sin objInfo) y cero portales (todos eliminados)', () => {
     const tiles = loadServerMap(1);
     let borderTiles = 0;
     let portalTiles = 0;
@@ -88,7 +88,7 @@ describe('Bug 1 — Distinción portal vs borde mediante objInfo', () => {
     }
 
     expect(borderTiles).toBeGreaterThan(50); // mapa 1 tiene ~306 tiles de borde
-    expect(portalTiles).toBe(1);             // exactamente 1 portal conocido (x=82, y=27)
+    expect(portalTiles).toBe(0);             // portales de catacumbas eliminados
   });
 });
 
@@ -105,19 +105,15 @@ describe('Bug 2 — all-maps.json fusiona objInfo en campo `o`', () => {
     expect(count).toBe(290);
   });
 
-  it('el tile portal en mapa 34 (x=55, y=79) debe tener campo `o` en all-maps.json', () => {
+  it('el tile en mapa 34 (x=55, y=79) NO debe tener campo `o` en all-maps.json (portal eliminado)', () => {
     allMaps = allMaps ?? JSON.parse(fs.readFileSync(ALL_MAPS_PATH, 'utf8'));
     const map34 = allMaps[34] ?? allMaps['34'];
     expect(map34).toBeDefined();
     const tile = map34[79]?.[55];
-    expect(tile).toBeDefined();
-    expect(tile.o).toBeDefined();
-    expect(tile.o.oi).toBeDefined();
-
-    // Verificar que el objeto apunta a un portal (grhIndex=669)
-    const objs = JSON.parse(fs.readFileSync(OBJS_PATH, 'utf8'));
-    const obj = objs[tile.o.oi];
-    expect(Number(obj.grhIndex)).toBe(PORTAL_GRH_INDEX);
+    // El tile puede existir con tileExit pero NO debe tener campo `o` (portal eliminado)
+    if (tile) {
+      expect(tile.o).toBeUndefined();
+    }
   });
 
   it('tiles de borde en mapa 1 con SOLO tileExit NO deben tener `o` en all-maps.json', () => {
