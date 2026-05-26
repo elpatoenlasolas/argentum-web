@@ -301,9 +301,41 @@ class Game {
       if (cant < 1 || !item) return;
 
       const idItem = item.idItem;
-      if (item.equipped) { handleProtocol.console('Debes desequipar el item para poder tirarlo.', 'white', 0, 0, ws); return; }
       if ((vars.datObj[idItem] as any).newbie) { handleProtocol.console('No puedes tirar este item.', 'white', 0, 0, ws); return; }
       if (cant > item.cant) cant = item.cant;
+
+      // If equipped, unequip first so visuals/stats reset before dropping
+      if (item.equipped) {
+        const obj = vars.datObj[idItem] as any;
+        const v: any = vars as any;
+        switch (obj?.objType) {
+          case v.objType.armaduras:
+            user.idBody = this.bodyNaked(ws.id);
+            user.idItemBody = 0;
+            this.loopArea(ws, (target: any) => { if (!target.isNpc) handleProtocol.changeRopa(ws.id, user.idBody, 0, vars.clients[target.id]); });
+            break;
+          case v.objType.armas:
+            user.idWeapon = 0;
+            user.idItemWeapon = 0;
+            this.loopArea(ws, (target: any) => { if (!target.isNpc) handleProtocol.changeWeapon(ws.id, 0, 0, vars.clients[target.id]); });
+            break;
+          case v.objType.flechas:
+            user.idItemArrow = 0;
+            this.loopArea(ws, (target: any) => { if (!target.isNpc) handleProtocol.changeArrow(ws.id, 0, vars.clients[target.id]); });
+            break;
+          case v.objType.escudos:
+            user.idShield = 0;
+            user.idItemShield = 0;
+            this.loopArea(ws, (target: any) => { if (!target.isNpc) handleProtocol.changeShield(ws.id, 0, 0, vars.clients[target.id]); });
+            break;
+          case v.objType.cascos:
+            user.idHelmet = 0;
+            user.idItemHelmet = 0;
+            this.loopArea(ws, (target: any) => { if (!target.isNpc) handleProtocol.changeHelmet(ws.id, 0, 0, vars.clients[target.id]); });
+            break;
+        }
+        item.equipped = 0;
+      }
 
       const tmpPos = { x: user.pos.x, y: user.pos.y };
       let count = 0, level = 1;

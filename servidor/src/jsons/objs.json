@@ -45,7 +45,13 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -74,7 +80,14 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 4, 2],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            4,
+            2
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -248,7 +261,14 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 4, 2],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            4,
+            2
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -538,7 +558,14 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 4, 2],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            4,
+            2
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -857,7 +884,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1],
+        "clasesPermitidas": [
+            1
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -3554,7 +3583,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 2, 4, 8, 11],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            2,
+            4,
+            8,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -3583,7 +3621,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -3612,7 +3655,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 8, 5, 6, 7, 3, 4, 9, 2, 10],
+        "clasesPermitidas": [
+            1,
+            8,
+            5,
+            6,
+            7,
+            3,
+            4,
+            9,
+            2,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -3641,7 +3695,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11, 2, 4, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11,
+            2,
+            4,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -3699,7 +3762,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11, 4, 9, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11,
+            4,
+            9,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -3728,7 +3800,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11, 4, 9, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11,
+            4,
+            9,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -3757,7 +3838,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11, 4, 9, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11,
+            4,
+            9,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -3786,7 +3876,13 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -3815,7 +3911,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 11],
+        "clasesPermitidas": [
+            1,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -3844,7 +3944,14 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11, 4],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11,
+            4
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -4598,7 +4705,15 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11, 2, 4],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11,
+            2,
+            4
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -4927,7 +5042,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "171": {
         "name": "Puerta",
@@ -5642,7 +5758,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11, 4, 9, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11,
+            4,
+            9,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -6019,7 +6144,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 9, 8, 2, 4, 5, 3, 1, 6, 10],
+        "clasesPermitidas": [
+            11,
+            9,
+            8,
+            2,
+            4,
+            5,
+            3,
+            1,
+            6,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -7005,7 +7141,15 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11, 4, 9],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11,
+            4,
+            9
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -10282,7 +10426,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 6, 11, 9, 3, 8, 2, 5, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            6,
+            11,
+            9,
+            3,
+            8,
+            2,
+            5,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -10369,7 +10524,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 6],
+        "clasesPermitidas": [
+            1,
+            7,
+            6
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -10398,7 +10557,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 1, 8, 2, 4, 5, 3, 6, 7, 10],
+        "clasesPermitidas": [
+            11,
+            1,
+            8,
+            2,
+            4,
+            5,
+            3,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -10572,7 +10742,10 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 11],
+        "clasesPermitidas": [
+            3,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -10601,7 +10774,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 1, 8, 2, 9, 5, 3, 6, 7, 10],
+        "clasesPermitidas": [
+            11,
+            1,
+            8,
+            2,
+            9,
+            5,
+            3,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -10659,7 +10843,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [7, 2, 6, 1],
+        "clasesPermitidas": [
+            7,
+            2,
+            6,
+            1
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -10688,7 +10877,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 1, 8, 2, 4, 5, 3, 6, 7, 10],
+        "clasesPermitidas": [
+            11,
+            1,
+            8,
+            2,
+            4,
+            5,
+            3,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -10746,7 +10946,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 8, 9, 4, 11, 1, 5, 10],
+        "clasesPermitidas": [
+            3,
+            8,
+            9,
+            4,
+            11,
+            1,
+            5,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -10949,7 +11158,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1],
+        "clasesPermitidas": [
+            1
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -11046,7 +11257,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "383": {
         "name": "Sombrero Mágico",
@@ -11065,7 +11277,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 9, 8, 2, 4, 5, 3, 6, 7, 10],
+        "clasesPermitidas": [
+            11,
+            9,
+            8,
+            2,
+            4,
+            5,
+            3,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -11268,7 +11491,15 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11, 4, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11,
+            4,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -11297,7 +11528,15 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11, 4, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11,
+            4,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -11326,7 +11565,15 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11, 4, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11,
+            4,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -11355,7 +11602,15 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11, 4, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11,
+            4,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -11500,7 +11755,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -11529,7 +11789,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 11],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -11558,7 +11823,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 9, 8, 2, 4, 5, 3, 6, 7, 10],
+        "clasesPermitidas": [
+            11,
+            9,
+            8,
+            2,
+            4,
+            5,
+            3,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -11587,7 +11863,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -11616,7 +11897,13 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -11645,7 +11932,17 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 2, 7, 5, 6, 11, 9, 4, 10],
+        "clasesPermitidas": [
+            1,
+            2,
+            7,
+            5,
+            6,
+            11,
+            9,
+            4,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -11674,7 +11971,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 11, 5],
+        "clasesPermitidas": [
+            1,
+            7,
+            11,
+            5
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -11703,7 +12005,13 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -13820,7 +14128,10 @@
         "newbie": 0,
         "proyectil": 1,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7],
+        "clasesPermitidas": [
+            1,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -13849,7 +14160,11 @@
         "newbie": 0,
         "proyectil": 1,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 11],
+        "clasesPermitidas": [
+            1,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -13878,7 +14193,10 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7],
+        "clasesPermitidas": [
+            1,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -13907,7 +14225,15 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11, 4, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11,
+            4,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -13936,7 +14262,15 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11, 4, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11,
+            4,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -13946,7 +14280,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "483": {
         "name": "Armadura de Dragón (E/G)",
@@ -13965,7 +14300,15 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11, 4, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11,
+            4,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -13994,7 +14337,15 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 2, 11, 4],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            2,
+            11,
+            4
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14023,7 +14374,15 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 2, 11, 4],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            2,
+            11,
+            4
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14081,7 +14440,17 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 2, 11, 4, 9, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            2,
+            11,
+            4,
+            9,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14091,7 +14460,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "488": {
         "name": "White Lady (H/E/EO-M)",
@@ -14120,7 +14490,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "489": {
         "name": "Armadura de Placas Azul",
@@ -14139,7 +14510,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 2, 11, 4, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            2,
+            11,
+            4,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14168,7 +14548,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11, 7],
+        "clasesPermitidas": [
+            1,
+            11,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14197,7 +14581,10 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7],
+        "clasesPermitidas": [
+            1,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14226,7 +14613,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 2, 6],
+        "clasesPermitidas": [
+            1,
+            7,
+            2,
+            6
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14255,7 +14647,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 2, 11, 4, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            2,
+            11,
+            4,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14265,7 +14666,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "494": {
         "name": "Escudo Legionario RM",
@@ -14284,7 +14686,10 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7],
+        "clasesPermitidas": [
+            1,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14313,7 +14718,17 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 2, 11, 4, 9, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            2,
+            11,
+            4,
+            9,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14342,7 +14757,17 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 2, 11, 4, 9, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            2,
+            11,
+            4,
+            9,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14371,7 +14796,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 2, 11, 4, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            2,
+            11,
+            4,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14429,7 +14863,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 6],
+        "clasesPermitidas": [
+            1,
+            7,
+            6
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14439,7 +14877,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "500": {
         "name": "Armadura Bruñida (E/G)",
@@ -14458,7 +14897,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 2, 11, 4, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            2,
+            11,
+            4,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14487,7 +14935,10 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11],
+        "clasesPermitidas": [
+            1,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14516,7 +14967,10 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11],
+        "clasesPermitidas": [
+            1,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14545,7 +14999,14 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11, 4, 6, 9, 7],
+        "clasesPermitidas": [
+            1,
+            11,
+            4,
+            6,
+            9,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14555,7 +15016,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "504": {
         "name": "Atuendo Combinado (H/E/EO-M)",
@@ -14574,7 +15036,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11],
+        "clasesPermitidas": [
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14584,7 +15048,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "505": {
         "name": "Atuendo Azul (H/E/EO-M)",
@@ -14613,7 +15078,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "506": {
         "name": "Atuendo Rosa (H/E/EO-M)",
@@ -14642,7 +15108,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "507": {
         "name": "Ropa Violeta (E/G)",
@@ -14661,7 +15128,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1],
+        "clasesPermitidas": [
+            1
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14690,7 +15159,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1],
+        "clasesPermitidas": [
+            1
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14700,7 +15171,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "509": {
         "name": "Túnica de Maga Oscura (H/E/EO-M)",
@@ -14719,7 +15191,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 8, 7, 9, 2, 4, 11, 6, 5, 10],
+        "clasesPermitidas": [
+            3,
+            8,
+            7,
+            9,
+            2,
+            4,
+            11,
+            6,
+            5,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14729,7 +15212,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "510": {
         "name": "Vestido Indulgente (H/E/EO-M)",
@@ -14758,7 +15242,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "511": {
         "name": "Vestido de Novia Sensual (H/E/EO-M)",
@@ -14787,7 +15272,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "512": {
         "name": "Vestido Calipso (E/G-M)",
@@ -14806,7 +15292,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3],
+        "clasesPermitidas": [
+            3
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14816,7 +15304,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "513": {
         "name": "Vestido de Bruja (H/E/EO-M)",
@@ -14835,7 +15324,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3],
+        "clasesPermitidas": [
+            3
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14845,7 +15336,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "514": {
         "name": "Vestido de Bruja Especial (H/E/EO-M)",
@@ -14864,7 +15356,10 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 1],
+        "clasesPermitidas": [
+            3,
+            1
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14874,7 +15369,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "515": {
         "name": "Ropa Legendaria",
@@ -14922,7 +15418,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 8, 7, 9, 2, 4, 11, 6, 5, 10],
+        "clasesPermitidas": [
+            3,
+            8,
+            7,
+            9,
+            2,
+            4,
+            11,
+            6,
+            5,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14932,7 +15439,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "517": {
         "name": "Túnica de Mago del Imperio",
@@ -14951,7 +15459,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 8, 7, 9, 2, 4, 11, 6, 5, 10],
+        "clasesPermitidas": [
+            3,
+            8,
+            7,
+            9,
+            2,
+            4,
+            11,
+            6,
+            5,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -14980,7 +15499,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 8, 7, 9, 2, 4, 11, 6, 5, 10],
+        "clasesPermitidas": [
+            3,
+            8,
+            7,
+            9,
+            2,
+            4,
+            11,
+            6,
+            5,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -15009,7 +15539,10 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 1],
+        "clasesPermitidas": [
+            3,
+            1
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -15038,7 +15571,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 8, 9, 4, 11, 1, 5, 10],
+        "clasesPermitidas": [
+            3,
+            8,
+            9,
+            4,
+            11,
+            1,
+            5,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -15048,7 +15590,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "521": {
         "name": "Armadura Real",
@@ -15067,7 +15610,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 2, 7, 6],
+        "clasesPermitidas": [
+            1,
+            2,
+            7,
+            6
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -15125,7 +15673,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 8, 9, 4, 11, 1, 5, 10],
+        "clasesPermitidas": [
+            3,
+            8,
+            9,
+            4,
+            11,
+            1,
+            5,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -15183,7 +15740,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1],
+        "clasesPermitidas": [
+            1
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -15222,7 +15781,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "527": {
         "name": "Ropa de Enana (E/G-M)",
@@ -15251,7 +15811,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "528": {
         "name": "Túnica Negra",
@@ -15270,7 +15831,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3],
+        "clasesPermitidas": [
+            3
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -15299,7 +15862,10 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11],
+        "clasesPermitidas": [
+            1,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -15309,7 +15875,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "530": {
         "name": "Inmovilizar",
@@ -15879,7 +16446,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 8, 7, 9, 2, 4, 11, 6, 5, 10],
+        "clasesPermitidas": [
+            3,
+            8,
+            7,
+            9,
+            2,
+            4,
+            11,
+            6,
+            5,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -15937,7 +16515,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 1, 8, 2, 4, 5, 3, 6, 7, 10],
+        "clasesPermitidas": [
+            11,
+            1,
+            8,
+            2,
+            4,
+            5,
+            3,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -15966,7 +16555,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 1, 8, 2, 4, 5, 3, 6, 7, 10],
+        "clasesPermitidas": [
+            11,
+            1,
+            8,
+            2,
+            4,
+            5,
+            3,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -15995,7 +16595,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 1, 8, 2, 4, 5, 3, 6, 7, 10],
+        "clasesPermitidas": [
+            11,
+            1,
+            8,
+            2,
+            4,
+            5,
+            3,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -16140,7 +16751,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 8, 7, 9, 2, 4, 11, 6, 5, 10],
+        "clasesPermitidas": [
+            3,
+            8,
+            7,
+            9,
+            2,
+            4,
+            11,
+            6,
+            5,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -16169,7 +16791,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11],
+        "clasesPermitidas": [
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -17764,7 +18388,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 1,
-        "clasesPermitidas": [11, 9, 8, 2, 4, 5, 3, 6, 7, 10],
+        "clasesPermitidas": [
+            11,
+            9,
+            8,
+            2,
+            4,
+            5,
+            3,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -17793,7 +18428,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 1,
-        "clasesPermitidas": [11, 9, 8, 2, 4, 5, 3, 6, 7, 10],
+        "clasesPermitidas": [
+            11,
+            9,
+            8,
+            2,
+            4,
+            5,
+            3,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -17822,7 +18468,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 1,
-        "clasesPermitidas": [3, 7, 5, 6, 2, 11, 4, 10],
+        "clasesPermitidas": [
+            3,
+            7,
+            5,
+            6,
+            2,
+            11,
+            4,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -17851,7 +18506,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 1,
-        "clasesPermitidas": [3, 7, 5, 6, 2, 11, 4, 10],
+        "clasesPermitidas": [
+            3,
+            7,
+            5,
+            6,
+            2,
+            11,
+            4,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -18083,7 +18747,14 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11, 4],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11,
+            4
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -18170,7 +18841,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 9, 8, 2, 4, 5, 3, 6, 7, 10],
+        "clasesPermitidas": [
+            11,
+            9,
+            8,
+            2,
+            4,
+            5,
+            3,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -18199,7 +18881,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [2, 6, 7, 1],
+        "clasesPermitidas": [
+            2,
+            6,
+            7,
+            1
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -18228,7 +18915,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11, 9, 8, 3, 4, 5, 10],
+        "clasesPermitidas": [
+            1,
+            11,
+            9,
+            8,
+            3,
+            4,
+            5,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -18257,7 +18953,15 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 9, 2, 3, 6, 7, 11],
+        "clasesPermitidas": [
+            1,
+            9,
+            2,
+            3,
+            6,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -18267,7 +18971,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "632": {
         "name": "Armadura de Guerrero Real (E/G)",
@@ -18286,7 +18991,13 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 2, 6, 7, 11],
+        "clasesPermitidas": [
+            1,
+            2,
+            6,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -18315,7 +19026,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 8, 7, 9, 2, 4, 11, 6, 5, 10],
+        "clasesPermitidas": [
+            3,
+            8,
+            7,
+            9,
+            2,
+            4,
+            11,
+            6,
+            5,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -18344,7 +19066,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 8, 7, 9, 2, 4, 11, 6, 5, 10],
+        "clasesPermitidas": [
+            3,
+            8,
+            7,
+            9,
+            2,
+            4,
+            11,
+            6,
+            5,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -18373,7 +19106,13 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [7, 2, 6, 1, 11],
+        "clasesPermitidas": [
+            7,
+            2,
+            6,
+            1,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -18383,7 +19122,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "636": {
         "name": "Túnica de Líder del Caos (E/G)",
@@ -18402,7 +19142,15 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 9, 8, 4, 5, 3, 10],
+        "clasesPermitidas": [
+            11,
+            9,
+            8,
+            4,
+            5,
+            3,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -18431,7 +19179,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11, 9, 8, 4, 5, 3, 10],
+        "clasesPermitidas": [
+            1,
+            11,
+            9,
+            8,
+            4,
+            5,
+            3,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -18460,7 +19217,13 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 2, 6, 7, 11],
+        "clasesPermitidas": [
+            1,
+            2,
+            6,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -18489,7 +19252,13 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 2, 6, 7, 11],
+        "clasesPermitidas": [
+            1,
+            2,
+            6,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -18518,7 +19287,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 9, 8, 2, 4, 5, 3, 6, 7, 10],
+        "clasesPermitidas": [
+            11,
+            9,
+            8,
+            2,
+            4,
+            5,
+            3,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -18750,7 +19530,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 1, 8, 2, 4, 5, 3, 6, 7, 10],
+        "clasesPermitidas": [
+            11,
+            1,
+            8,
+            2,
+            4,
+            5,
+            3,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19040,7 +19831,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 9, 8, 2, 4, 5, 3, 6, 7, 10],
+        "clasesPermitidas": [
+            11,
+            9,
+            8,
+            2,
+            4,
+            5,
+            3,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19069,7 +19871,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 9, 8, 2, 4, 5, 3, 6, 7, 10],
+        "clasesPermitidas": [
+            11,
+            9,
+            8,
+            2,
+            4,
+            5,
+            3,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19098,7 +19911,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 9, 8, 2, 4, 5, 3, 6, 7, 10],
+        "clasesPermitidas": [
+            11,
+            9,
+            8,
+            2,
+            4,
+            5,
+            3,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19127,7 +19951,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 9, 8, 2, 4, 5, 3, 6, 7, 10],
+        "clasesPermitidas": [
+            11,
+            9,
+            8,
+            2,
+            4,
+            5,
+            3,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19156,7 +19991,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 9, 8, 2, 4, 5, 3, 6, 7, 10],
+        "clasesPermitidas": [
+            11,
+            9,
+            8,
+            2,
+            4,
+            5,
+            3,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19185,7 +20031,10 @@
         "newbie": 0,
         "proyectil": 1,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7],
+        "clasesPermitidas": [
+            1,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19214,7 +20063,17 @@
         "newbie": 0,
         "proyectil": 1,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 1, 8, 2, 4, 5, 6, 7, 10],
+        "clasesPermitidas": [
+            11,
+            1,
+            8,
+            2,
+            4,
+            5,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19243,7 +20102,18 @@
         "newbie": 0,
         "proyectil": 1,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 1, 8, 2, 4, 5, 3, 6, 7, 10],
+        "clasesPermitidas": [
+            11,
+            1,
+            8,
+            2,
+            4,
+            5,
+            3,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19301,7 +20171,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 6],
+        "clasesPermitidas": [
+            1,
+            7,
+            6
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19330,7 +20204,10 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11],
+        "clasesPermitidas": [
+            1,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19359,7 +20236,15 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 7, 4, 9, 8, 2, 11],
+        "clasesPermitidas": [
+            3,
+            7,
+            4,
+            9,
+            8,
+            2,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19446,7 +20331,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 1, 7],
+        "clasesPermitidas": [
+            3,
+            1,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19649,7 +20538,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 8, 7, 9, 2, 4, 11, 6, 5, 10],
+        "clasesPermitidas": [
+            3,
+            8,
+            7,
+            9,
+            2,
+            4,
+            11,
+            6,
+            5,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19678,7 +20578,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 8, 9, 4, 11, 1, 5, 10],
+        "clasesPermitidas": [
+            3,
+            8,
+            9,
+            4,
+            11,
+            1,
+            5,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19707,7 +20616,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1],
+        "clasesPermitidas": [
+            1
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19736,7 +20647,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 8, 7, 9, 2, 4, 11, 6, 5, 10],
+        "clasesPermitidas": [
+            3,
+            8,
+            7,
+            9,
+            2,
+            4,
+            11,
+            6,
+            5,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19765,7 +20687,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [7, 2, 6, 1],
+        "clasesPermitidas": [
+            7,
+            2,
+            6,
+            1
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19794,7 +20721,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 8, 9, 4, 11, 1, 5, 10],
+        "clasesPermitidas": [
+            3,
+            8,
+            9,
+            4,
+            11,
+            1,
+            5,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19823,7 +20759,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1],
+        "clasesPermitidas": [
+            1
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19852,7 +20790,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 8, 7, 9, 2, 4, 11, 6, 5, 10],
+        "clasesPermitidas": [
+            3,
+            8,
+            7,
+            9,
+            2,
+            4,
+            11,
+            6,
+            5,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19881,7 +20830,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1],
+        "clasesPermitidas": [
+            1
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19910,7 +20861,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1],
+        "clasesPermitidas": [
+            1
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19939,7 +20892,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1],
+        "clasesPermitidas": [
+            1
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19968,7 +20923,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1],
+        "clasesPermitidas": [
+            1
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -19997,7 +20954,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11, 4, 9, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11,
+            4,
+            9,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -20055,7 +21021,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11, 4, 9, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11,
+            4,
+            9,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -20065,7 +21040,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "694": {
         "name": "Armadura de Ilustre Caballero (E/G)",
@@ -20084,7 +21060,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11, 4, 9, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11,
+            4,
+            9,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -20113,7 +21098,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11, 4, 9, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11,
+            4,
+            9,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -20142,7 +21136,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 9, 8, 2, 4, 5, 3, 1, 7, 10],
+        "clasesPermitidas": [
+            11,
+            9,
+            8,
+            2,
+            4,
+            5,
+            3,
+            1,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -20171,7 +21176,14 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 3, 11, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            3,
+            11,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -20200,7 +21212,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 3, 11, 8, 9, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            3,
+            11,
+            8,
+            9,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -20229,7 +21250,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 3, 11, 8, 9, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            3,
+            11,
+            8,
+            9,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -20287,7 +21317,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11, 4, 9, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11,
+            4,
+            9,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -20432,7 +21471,14 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11, 4],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11,
+            4
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -21737,7 +22783,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -24666,7 +25717,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 6, 11, 9, 3, 8, 2, 5, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            6,
+            11,
+            9,
+            3,
+            8,
+            2,
+            5,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -24811,7 +25873,10 @@
         "newbie": 1,
         "proyectil": 1,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7],
+        "clasesPermitidas": [
+            1,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -24840,7 +25905,10 @@
         "newbie": 1,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7],
+        "clasesPermitidas": [
+            1,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -24869,7 +25937,13 @@
         "newbie": 1,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -24898,7 +25972,18 @@
         "newbie": 1,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 9, 8, 2, 4, 5, 3, 6, 7, 10],
+        "clasesPermitidas": [
+            11,
+            9,
+            8,
+            2,
+            4,
+            5,
+            3,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -24927,7 +26012,18 @@
         "newbie": 1,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 9, 8, 2, 4, 5, 3, 1, 6, 10],
+        "clasesPermitidas": [
+            11,
+            9,
+            8,
+            2,
+            4,
+            5,
+            3,
+            1,
+            6,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -24956,7 +26052,18 @@
         "newbie": 1,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 9, 8, 2, 4, 5, 3, 1, 7, 10],
+        "clasesPermitidas": [
+            11,
+            9,
+            8,
+            2,
+            4,
+            5,
+            3,
+            1,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -25217,7 +26324,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11, 9, 8, 4, 7, 6, 3, 2, 10],
+        "clasesPermitidas": [
+            1,
+            11,
+            9,
+            8,
+            4,
+            7,
+            6,
+            3,
+            2,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -25372,7 +26490,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "879": {
         "name": "Vestido Bordado de Gala (H/E/EO-M)",
@@ -25401,7 +26520,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "880": {
         "name": "Túnica del Oráculo (H/E/EO-M)",
@@ -25420,7 +26540,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 9, 10],
+        "clasesPermitidas": [
+            3,
+            9,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -25430,7 +26554,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "881": {
         "name": "Armadura de la Ciénaga (H/E/EO-M)",
@@ -25449,7 +26574,17 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 2, 11, 4, 9, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            2,
+            11,
+            4,
+            9,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -25459,7 +26594,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "882": {
         "name": "Anillas Livianas de Aventurero (H/E/EO)",
@@ -25478,7 +26614,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 6],
+        "clasesPermitidas": [
+            1,
+            7,
+            6
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -25507,7 +26647,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7],
+        "clasesPermitidas": [
+            1,
+            6,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -25536,7 +26680,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7],
+        "clasesPermitidas": [
+            1,
+            6,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -25546,7 +26694,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "885": {
         "name": "Armadura Liviana de Hierro (H/E/EO)",
@@ -25565,7 +26714,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11, 7],
+        "clasesPermitidas": [
+            1,
+            11,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -25594,7 +26747,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11, 5, 8, 4, 6, 7, 3, 2, 10],
+        "clasesPermitidas": [
+            1,
+            11,
+            5,
+            8,
+            4,
+            6,
+            7,
+            3,
+            2,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -25604,7 +26768,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "887": {
         "name": "Cotas de Manto Marrón (H/E/EO)",
@@ -25623,7 +26788,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 6],
+        "clasesPermitidas": [
+            1,
+            7,
+            6
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -25652,7 +26821,13 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 6, 3, 8],
+        "clasesPermitidas": [
+            1,
+            7,
+            6,
+            3,
+            8
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -25681,7 +26856,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 6],
+        "clasesPermitidas": [
+            1,
+            7,
+            6
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -25710,7 +26889,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 3, 6, 8],
+        "clasesPermitidas": [
+            1,
+            3,
+            6,
+            8
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -25739,7 +26923,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 3, 6, 8],
+        "clasesPermitidas": [
+            1,
+            3,
+            6,
+            8
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -25749,7 +26938,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "892": {
         "name": "Coraza Compuesta Roja (H/E/EO-M)",
@@ -25768,7 +26958,13 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7, 4, 11],
+        "clasesPermitidas": [
+            1,
+            6,
+            7,
+            4,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -25778,7 +26974,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "893": {
         "name": "Anillas Con Manto Verde (H/E/EO-M)",
@@ -25797,7 +26994,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7, 11],
+        "clasesPermitidas": [
+            1,
+            6,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -25807,7 +27009,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "894": {
         "name": "Armadura de Cruzada (H/E/EO-M)",
@@ -25826,7 +27029,17 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11, 5, 9, 4, 6, 7, 3, 10],
+        "clasesPermitidas": [
+            1,
+            11,
+            5,
+            9,
+            4,
+            6,
+            7,
+            3,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -25836,7 +27049,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "895": {
         "name": "Armadura Legendaria (H/E/EO-M)",
@@ -25855,7 +27069,15 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 2, 11, 4],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            2,
+            11,
+            4
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -25865,7 +27087,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "896": {
         "name": "Túnica de Morgana (H/E/EO-M)",
@@ -25884,7 +27107,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [6],
+        "clasesPermitidas": [
+            6
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -25894,7 +27119,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "897": {
         "name": "Cota de Piquero (H/E/EO)",
@@ -25913,7 +27139,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7, 11],
+        "clasesPermitidas": [
+            1,
+            6,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -25942,7 +27173,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 2, 11, 4, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            2,
+            11,
+            4,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -25952,7 +27192,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "899": {
         "name": "Cota de Peto Liso (H/E/EO-M)",
@@ -25971,7 +27212,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7, 11],
+        "clasesPermitidas": [
+            1,
+            6,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -25981,7 +27227,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "900": {
         "name": "Anillas Con Manto Desgastado (H/E/EO-M)",
@@ -26000,7 +27247,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 11],
+        "clasesPermitidas": [
+            1,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -26010,7 +27261,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "901": {
         "name": "Coraza Compuesta de Mujer (H/E/EO-M)",
@@ -26029,7 +27281,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7, 11],
+        "clasesPermitidas": [
+            1,
+            6,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -26039,7 +27296,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "902": {
         "name": "Cota de Mallas Enteriza (H/E/EO-M)",
@@ -26058,7 +27316,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7, 11],
+        "clasesPermitidas": [
+            1,
+            6,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -26068,7 +27331,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "903": {
         "name": "Armadura de Campeón (H/E/EO)",
@@ -26087,7 +27351,13 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7, 4, 11],
+        "clasesPermitidas": [
+            1,
+            6,
+            7,
+            4,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -26116,7 +27386,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7, 11],
+        "clasesPermitidas": [
+            1,
+            6,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -26126,7 +27401,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "905": {
         "name": "Suprema Armadura Dorada (H/E/EO)",
@@ -26145,7 +27421,15 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11, 5, 4, 6, 7, 10],
+        "clasesPermitidas": [
+            1,
+            11,
+            5,
+            4,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -26174,7 +27458,15 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11, 5, 4, 6, 7, 10],
+        "clasesPermitidas": [
+            1,
+            11,
+            5,
+            4,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -26203,7 +27495,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11, 5, 4, 3, 6, 7, 8, 9, 2],
+        "clasesPermitidas": [
+            1,
+            11,
+            5,
+            4,
+            3,
+            6,
+            7,
+            8,
+            9,
+            2
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -26242,7 +27545,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "910": {
         "name": "Atuendo de Gnomo (E/G)",
@@ -26387,7 +27691,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "915": {
         "name": "Ropaje de Aldeano (E/G)",
@@ -26464,7 +27769,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11, 5, 4, 3, 6, 7, 8, 9, 2],
+        "clasesPermitidas": [
+            1,
+            11,
+            5,
+            4,
+            3,
+            6,
+            7,
+            8,
+            9,
+            2
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -26493,7 +27809,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7],
+        "clasesPermitidas": [
+            1,
+            6,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -26522,7 +27842,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 6],
+        "clasesPermitidas": [
+            1,
+            7,
+            6
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -26551,7 +27875,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11, 5, 4, 3, 6, 7, 8, 9, 2],
+        "clasesPermitidas": [
+            1,
+            11,
+            5,
+            4,
+            3,
+            6,
+            7,
+            8,
+            9,
+            2
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -26609,7 +27944,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 5, 4, 3, 6, 7, 8, 9, 2, 10],
+        "clasesPermitidas": [
+            1,
+            5,
+            4,
+            3,
+            6,
+            7,
+            8,
+            9,
+            2,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -26667,7 +28013,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7],
+        "clasesPermitidas": [
+            1,
+            6,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -26696,7 +28046,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7],
+        "clasesPermitidas": [
+            1,
+            6,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -26706,7 +28060,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "926": {
         "name": "Hombreras de Amazona (E/G-M)",
@@ -26725,7 +28080,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7],
+        "clasesPermitidas": [
+            1,
+            6,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -26735,7 +28094,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "927": {
         "name": "Alifafe de Lobo (E/G)",
@@ -26754,7 +28114,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11, 5, 4, 3, 6, 8, 9, 2, 10],
+        "clasesPermitidas": [
+            1,
+            11,
+            5,
+            4,
+            3,
+            6,
+            8,
+            9,
+            2,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -26783,7 +28154,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11, 5, 4, 3, 6, 7, 8, 2, 10],
+        "clasesPermitidas": [
+            1,
+            11,
+            5,
+            4,
+            3,
+            6,
+            7,
+            8,
+            2,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -26812,7 +28194,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 11],
+        "clasesPermitidas": [
+            1,
+            6,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -26880,7 +28266,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "932": {
         "name": "Sotana de Gran Hechicero (E/G)",
@@ -26899,7 +28286,14 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 8, 11, 4, 9, 10],
+        "clasesPermitidas": [
+            3,
+            8,
+            11,
+            4,
+            9,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -26928,7 +28322,10 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7],
+        "clasesPermitidas": [
+            1,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -26938,7 +28335,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "934": {
         "name": "Cotas Livianas (E/G)",
@@ -26957,7 +28355,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 6],
+        "clasesPermitidas": [
+            1,
+            7,
+            6
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -26986,7 +28388,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7, 11],
+        "clasesPermitidas": [
+            1,
+            6,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -26996,7 +28403,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "936": {
         "name": "Túnica de Gran Hechicera (E/G-M)",
@@ -27025,7 +28433,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "937": {
         "name": "Cota de Peto Púrpura (E/G)",
@@ -27044,7 +28453,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7, 11],
+        "clasesPermitidas": [
+            1,
+            6,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -27073,7 +28487,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3],
+        "clasesPermitidas": [
+            3
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -27083,7 +28499,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "939": {
         "name": "Túnica de Gala Roja (E/G)",
@@ -27131,7 +28548,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7, 11],
+        "clasesPermitidas": [
+            1,
+            6,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -27160,7 +28582,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7],
+        "clasesPermitidas": [
+            1,
+            6,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -27170,7 +28596,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "942": {
         "name": "Vestido de Gala Turquesa (E/G-M)",
@@ -27189,7 +28616,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7],
+        "clasesPermitidas": [
+            1,
+            6,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -27199,7 +28630,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "943": {
         "name": "Sobrevesta Élfica (H/E/EO)",
@@ -27257,7 +28689,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "945": {
         "name": "Vestido de Gala Alcarinqua (H/E/EO-M)",
@@ -27286,7 +28719,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "946": {
         "name": "Vestimentas de Poblador Élfico (H/E/EO)",
@@ -27373,7 +28807,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "949": {
         "name": "Hábito Liviano de Ritual (H/E/EO-M)",
@@ -27402,7 +28837,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "950": {
         "name": "Sírica Élfica Rojiza (H/E/EO-M)",
@@ -27431,7 +28867,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "951": {
         "name": "Prenda de la Naturaleza (H/E/EO-M)",
@@ -27450,7 +28887,17 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11, 5, 4, 3, 6, 8, 2, 10],
+        "clasesPermitidas": [
+            1,
+            11,
+            5,
+            4,
+            3,
+            6,
+            8,
+            2,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -27460,7 +28907,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "952": {
         "name": "Ropa de Explorador Élfico (H/E/EO)",
@@ -27479,7 +28927,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1],
+        "clasesPermitidas": [
+            1
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -27518,7 +28968,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "954": {
         "name": "Hábito de Ritual de Hombre (H/E/EO)",
@@ -27576,7 +29027,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "956": {
         "name": "Valya Silmeanar (H/E/EO-M)",
@@ -27595,7 +29047,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7],
+        "clasesPermitidas": [
+            1,
+            6,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -27605,7 +29061,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "957": {
         "name": "Vestido de Enana (E/G-M)",
@@ -27634,7 +29091,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "958": {
         "name": "Vestimenta Común (E/G)",
@@ -27682,7 +29140,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11, 5, 4, 3, 6, 7, 8, 9, 2],
+        "clasesPermitidas": [
+            1,
+            11,
+            5,
+            4,
+            3,
+            6,
+            7,
+            8,
+            9,
+            2
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -27711,7 +29180,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11, 5, 4, 3, 6, 7, 8, 9, 2],
+        "clasesPermitidas": [
+            1,
+            11,
+            5,
+            4,
+            3,
+            6,
+            7,
+            8,
+            9,
+            2
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -27740,7 +29220,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11, 5, 4, 3, 6, 7, 8, 9, 2],
+        "clasesPermitidas": [
+            1,
+            11,
+            5,
+            4,
+            3,
+            6,
+            7,
+            8,
+            9,
+            2
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -27856,7 +29347,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [7],
+        "clasesPermitidas": [
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -27885,7 +29378,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 5, 4, 3, 6, 7, 8, 9, 2, 10],
+        "clasesPermitidas": [
+            1,
+            5,
+            4,
+            3,
+            6,
+            7,
+            8,
+            9,
+            2,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -27914,7 +29418,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11],
+        "clasesPermitidas": [
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -27943,7 +29449,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 11],
+        "clasesPermitidas": [
+            1,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -28001,7 +29511,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7],
+        "clasesPermitidas": [
+            1,
+            6,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -28030,7 +29544,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7, 11],
+        "clasesPermitidas": [
+            1,
+            6,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -28059,7 +29578,10 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [6, 7],
+        "clasesPermitidas": [
+            6,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -28088,7 +29610,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7, 11],
+        "clasesPermitidas": [
+            1,
+            6,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -28098,7 +29625,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "974": {
         "name": "Capa de Monje Cocida con Mithril (E/G)",
@@ -28117,7 +29645,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7, 11],
+        "clasesPermitidas": [
+            1,
+            6,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -28146,7 +29679,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7, 11],
+        "clasesPermitidas": [
+            1,
+            6,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -28175,7 +29713,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7, 11],
+        "clasesPermitidas": [
+            1,
+            6,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -28262,7 +29805,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [7],
+        "clasesPermitidas": [
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -28291,7 +29836,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [7],
+        "clasesPermitidas": [
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -28349,7 +29896,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7, 11],
+        "clasesPermitidas": [
+            1,
+            6,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -28378,7 +29930,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7],
+        "clasesPermitidas": [
+            1,
+            6,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -28388,7 +29944,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "984": {
         "name": "Piwafwi Alto Narbondel (EO)",
@@ -28407,7 +29964,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7],
+        "clasesPermitidas": [
+            1,
+            6,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -28436,7 +29997,11 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7],
+        "clasesPermitidas": [
+            1,
+            6,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -28446,7 +30011,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "986": {
         "name": "Túnica de Druida",
@@ -28581,7 +30147,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 5, 6, 11, 3, 9, 10],
+        "clasesPermitidas": [
+            1,
+            7,
+            5,
+            6,
+            11,
+            3,
+            9,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -28649,7 +30224,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "993": {
         "name": "Vestimentas Olímpicas (E-M)",
@@ -28678,7 +30254,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "994": {
         "name": "Vestimentas Olímpicas (E)",
@@ -28736,7 +30313,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "996": {
         "name": "Vestimentas Olímpicas (H)",
@@ -28823,7 +30401,8 @@
         "apu": 0,
         "staffDamageBonus": 0,
         "minDefMag": 0,
-        "maxDefMag": 0
+        "maxDefMag": 0,
+        "mujer": 1
     },
     "999": {
         "name": "Vestimentas Olímpicas (G)",
@@ -28900,7 +30479,9 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11],
+        "clasesPermitidas": [
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -28929,7 +30510,10 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11],
+        "clasesPermitidas": [
+            1,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -28958,7 +30542,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 8, 5, 6, 11, 3, 4, 9, 2, 10],
+        "clasesPermitidas": [
+            1,
+            8,
+            5,
+            6,
+            11,
+            3,
+            4,
+            9,
+            2,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -28987,7 +30582,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 8, 5, 6, 11, 3, 4, 9, 2, 10],
+        "clasesPermitidas": [
+            1,
+            8,
+            5,
+            6,
+            11,
+            3,
+            4,
+            9,
+            2,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -29132,7 +30738,18 @@
         "newbie": 0,
         "proyectil": 1,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 8, 5, 6, 7, 3, 4, 9, 2, 10],
+        "clasesPermitidas": [
+            1,
+            8,
+            5,
+            6,
+            7,
+            3,
+            4,
+            9,
+            2,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -29161,7 +30778,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 8, 5, 6, 7, 3, 4, 9, 2, 10],
+        "clasesPermitidas": [
+            1,
+            8,
+            5,
+            6,
+            7,
+            3,
+            4,
+            9,
+            2,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -29915,7 +31543,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 11, 9, 8, 4, 7, 6, 3, 2, 10],
+        "clasesPermitidas": [
+            1,
+            11,
+            9,
+            8,
+            4,
+            7,
+            6,
+            3,
+            2,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -29944,7 +31583,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 11, 5],
+        "clasesPermitidas": [
+            1,
+            7,
+            11,
+            5
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -29973,7 +31617,12 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 11, 5],
+        "clasesPermitidas": [
+            1,
+            7,
+            11,
+            5
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -30002,7 +31651,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 8, 9, 4, 11, 1, 5, 10],
+        "clasesPermitidas": [
+            3,
+            8,
+            9,
+            4,
+            11,
+            1,
+            5,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -30031,7 +31689,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 8, 9, 4, 11, 1, 5, 10],
+        "clasesPermitidas": [
+            3,
+            8,
+            9,
+            4,
+            11,
+            1,
+            5,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -30060,7 +31727,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 8, 9, 4, 11, 1, 5, 10],
+        "clasesPermitidas": [
+            3,
+            8,
+            9,
+            4,
+            11,
+            1,
+            5,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -30089,7 +31765,16 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [3, 8, 9, 4, 11, 1, 5, 10],
+        "clasesPermitidas": [
+            3,
+            8,
+            9,
+            4,
+            11,
+            1,
+            5,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -30205,7 +31890,11 @@
         "newbie": 1,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7],
+        "clasesPermitidas": [
+            1,
+            6,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -30234,7 +31923,11 @@
         "newbie": 1,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 6, 7],
+        "clasesPermitidas": [
+            1,
+            6,
+            7
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -30263,7 +31956,12 @@
         "newbie": 1,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 11, 5],
+        "clasesPermitidas": [
+            1,
+            7,
+            11,
+            5
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -30292,7 +31990,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 9, 8, 2, 4, 5, 3, 1, 7, 10],
+        "clasesPermitidas": [
+            11,
+            9,
+            8,
+            2,
+            4,
+            5,
+            3,
+            1,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -30321,7 +32030,18 @@
         "newbie": 0,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 9, 8, 2, 4, 5, 3, 1, 6, 10],
+        "clasesPermitidas": [
+            11,
+            9,
+            8,
+            2,
+            4,
+            5,
+            3,
+            1,
+            6,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -30350,7 +32070,11 @@
         "newbie": 1,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [1, 7, 11],
+        "clasesPermitidas": [
+            1,
+            7,
+            11
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
@@ -30379,7 +32103,18 @@
         "newbie": 1,
         "proyectil": 0,
         "noSeCae": 0,
-        "clasesPermitidas": [11, 1, 8, 2, 4, 5, 3, 6, 7, 10],
+        "clasesPermitidas": [
+            11,
+            1,
+            8,
+            2,
+            4,
+            5,
+            3,
+            6,
+            7,
+            10
+        ],
         "indexAbierta": 0,
         "indexCerrada": 0,
         "llave": 0,
