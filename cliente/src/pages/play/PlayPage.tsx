@@ -1178,8 +1178,8 @@ export default function PlayPage() {
           >
             <div className={s.canvasWrapper}>
               <canvas ref={backgroundRef} width={800} height={800} id="background" style={{ position: 'absolute', top: 0, left: 0 }} />
-              <canvas ref={foregroundRef} width={800} height={800} id="foreground" style={{ position: 'absolute', top: 0, left: 0 }} />
               <canvas ref={itemsRef} width={800} height={800} id="items" style={{ position: 'absolute', top: 0, left: 0 }} />
+              <canvas ref={foregroundRef} width={800} height={800} id="foreground" style={{ position: 'absolute', top: 0, left: 0 }} />
               <canvas ref={techosRef} width={800} height={800} id="techos" style={{ position: 'absolute', top: 0, left: 0 }} />
               <canvas ref={textosRef} width={800} height={800} id="textos" style={{ position: 'absolute', top: 0, left: 0 }} />
               <canvas
