@@ -77,15 +77,19 @@ export class Engine {
     this.refCanvas = refCanvas;
 
     document.addEventListener('keydown', e => {
-      const keys = useGameStore.getState().keyCodeDefault;
-      const dirKeys = [0, 1, 2, 3].map(i => keys[i]);
+      const { keyCodeDefault, showInputText } = useGameStore.getState();
+      const dirKeys = [0, 1, 2, 3].map(i => keyCodeDefault[i]);
       if (dirKeys.includes(e.keyCode)) {
-        this.keydown[e.keyCode] = true;
-        if (!this.directionQueue.includes(e.keyCode)) {
-          this.directionQueue.push(e.keyCode);
+        // Prevent browser accent-picker on Mac and prevent typing into inputs while walking
+        if (!showInputText) e.preventDefault();
+        if (!showInputText) {
+          this.keydown[e.keyCode] = true;
+          if (!this.directionQueue.includes(e.keyCode)) {
+            this.directionQueue.push(e.keyCode);
+          }
         }
-      } else if (keys[4] === e.keyCode) {
-        this.keydown[e.keyCode] = true;
+      } else if (keyCodeDefault[4] === e.keyCode) {
+        if (!showInputText) this.keydown[e.keyCode] = true;
       }
     });
 

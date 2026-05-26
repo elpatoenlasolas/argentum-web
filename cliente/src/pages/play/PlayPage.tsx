@@ -387,6 +387,7 @@ export default function PlayPage() {
           useGameStore.getState().setTextDialog('');
           useGameStore.getState().setShowInputText(false);
         } else {
+          useGameStore.getState().setTextDialog('');
           useGameStore.getState().setShowConsole(true);
           useGameStore.getState().setShowInputText(true);
           requestAnimationFrame(() => inputChatRef.current?.focus());
