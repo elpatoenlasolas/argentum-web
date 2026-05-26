@@ -16,6 +16,17 @@ class Command {
       const searchSpace = msg.indexOf(' ');
       const commandText = searchSpace < 0 ? msg : msg.slice(0, searchSpace);
       const nextText = searchSpace < 0 ? '' : msg.slice(searchSpace + 1);
+      const findOnlinePlayerIdByName = (rawName: string): string | undefined => {
+        const normalized = rawName.trim().toLowerCase();
+        if (!normalized) return undefined;
+        return Object.keys(v.personajes).find((i) => {
+          const pj = v.personajes[i];
+          return !pj?.isNpc
+            && pj?.nameCharacter?.toLowerCase() === normalized
+            && pj?.connected !== false
+            && !!v.clients[i];
+        });
+      };
 
       if (!game.existPjOrClose(ws)) return;
 
@@ -214,7 +225,7 @@ class Command {
           if (v.personajes[ws.id].privileges == 1 || v.personajes[ws.id].privileges == 2) {
             const iraName = nextText.trim().toLowerCase();
             if (!iraName) { handleProtocol.console('[GM] Sintaxis: /ira NICK', '#FF4444', 0, 0, ws); break; }
-            const iraId = Object.keys(v.personajes).find(i => !v.personajes[i].isNpc && v.personajes[i].nameCharacter?.toLowerCase() === iraName);
+            const iraId = findOnlinePlayerIdByName(iraName);
             if (!iraId) { handleProtocol.console('[GM] Jugador no encontrado.', '#FF4444', 0, 0, ws); break; }
             const iraTarget = v.personajes[iraId];
             game.telep(ws, iraTarget.map, iraTarget.pos.x, iraTarget.pos.y);
@@ -225,7 +236,7 @@ class Command {
           if (v.personajes[ws.id].privileges == 1 || v.personajes[ws.id].privileges == 2) {
             const summonName = nextText.trim().toLowerCase();
             if (!summonName) { handleProtocol.console('[GM] Sintaxis: /summon NICK', '#FF4444', 0, 0, ws); break; }
-            const summonId = Object.keys(v.personajes).find(i => !v.personajes[i].isNpc && v.personajes[i].nameCharacter?.toLowerCase() === summonName);
+            const summonId = findOnlinePlayerIdByName(summonName);
             if (!summonId) { handleProtocol.console('[GM] Jugador no encontrado.', '#FF4444', 0, 0, ws); break; }
             const gmPj = v.personajes[ws.id];
             game.telep(v.clients[summonId], gmPj.map, gmPj.pos.x, gmPj.pos.y);

@@ -594,7 +594,8 @@ class Game {
         if (count % filas === 0 && count !== 0) { tmpPos.y++; tmpPos.x = posX - level; }
         count++;
         if (count == filas * filas) { count = 0; level++; }
-        if ((tmpPos.x > 100 || tmpPos.x < 0) || (tmpPos.y > 100 || tmpPos.y < 0)) { tmpPos.x = 50; tmpPos.y = 50; numMap = 1; }
+        // Ignore candidates outside map bounds instead of forcing fallback to map 1.
+        if ((tmpPos.x > 100 || tmpPos.x < 1) || (tmpPos.y > 100 || tmpPos.y < 1)) continue;
         if (count > 20000) {
           tmpPos.x = 50; tmpPos.y = 50; numMap = 1;
           user.map = numMap; user.pos.x = tmpPos.x; user.pos.y = tmpPos.y;
@@ -624,7 +625,7 @@ class Game {
         if (count % filas === 0 && count !== 0) { tmpPos.y++; tmpPos.x = posX - level; }
         count++;
         if (count == filas * filas) { count = 0; level++; }
-        if ((tmpPos.x > 100 || tmpPos.x < 0) || (tmpPos.y > 100 || tmpPos.y < 0)) { tmpPos.x = 50; tmpPos.y = 50; numMap = 1; }
+        if ((tmpPos.x > 100 || tmpPos.x < 1) || (tmpPos.y > 100 || tmpPos.y < 1)) continue;
         if (count > 20000) { this.closeForce(ws.id); return; }
       }
       return tmpPos;
@@ -960,6 +961,10 @@ class Game {
         }, 20000);
         dmg = 'Invisibilidad';
       } else if (datSpell.removerParalisis) {
+        if (!userAttacked.paralizado && !userAttacked.inmovilizado) {
+          handleProtocol.console('Ese personaje no esta paralizado ni inmovilizado.', 'white', 1, 0, v.clients[idUser]);
+          return 0;
+        }
         userAttacked.paralizado = 0; userAttacked.inmovilizado = 0;
         handleProtocol.inmo(idUserAttacked, 0, v.clients[idUserAttacked]);
         handleProtocol.console(`${user.nameCharacter} te removió la parálisis.`, 'white', 1, 0, v.clients[idUserAttacked]);

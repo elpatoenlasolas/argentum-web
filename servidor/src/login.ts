@@ -230,6 +230,15 @@ export async function connect(
       (personajeWS as any).idHead = 500;
     }
 
+    // Recover invalid head state for alive characters (can happen after stale sailing state).
+    if (!(personajeWS as any).dead && !(personajeWS as any).navegando) {
+      const lastHead = Number((personajeWS as any).idLastHead || 0);
+      const head = Number((personajeWS as any).idHead || 0);
+      if (head <= 0 && lastHead > 0) {
+        (personajeWS as any).idHead = lastHead;
+      }
+    }
+
     if (personajeWS.privileges === 1 || personajeWS.privileges === 2) {
       personajeWS.color = '#baedff';
       personajeWS.clan  = '<Dev>';

@@ -371,8 +371,21 @@ describe('/ira', () => {
     const targetWs = makeWs('target_id');
     mockVars.personajes[ws.id] = makePj({ privileges: 1 });
     mockVars.personajes[targetWs.id] = makeTargetPj({ nameCharacter: 'Jugador', map: 5, pos: { x: 20, y: 25 } });
+    mockVars.clients[targetWs.id] = targetWs;
     await cmdWs(command, '/ira Jugador', ws);
     expect(mockGame.telep).toHaveBeenCalledWith(ws, 5, 20, 25);
+  });
+
+  it('no teleporta a jugadores desconectados', async () => {
+    const ws = makeWs('gm_id');
+    const targetWs = makeWs('target_id');
+    mockVars.personajes[ws.id] = makePj({ privileges: 1 });
+    mockVars.personajes[targetWs.id] = makeTargetPj({ nameCharacter: 'Jugador', connected: false });
+    await cmdWs(command, '/ira Jugador', ws);
+    expect(mockGame.telep).not.toHaveBeenCalled();
+    expect(mockHandleProtocol.console).toHaveBeenCalledWith(
+      expect.stringContaining('no encontrado'), '#FF4444', 0, 0, ws
+    );
   });
 
   it('avisa si el jugador no existe', async () => {

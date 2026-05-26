@@ -431,6 +431,10 @@ export class Engine {
     this.clearRender('background');
     this.clearRender('techos');
 
+    // Keep out-of-map area black when the camera is near map borders.
+    this.canvas.background.ctx.fillStyle = '#000';
+    this.canvas.background.ctx.fillRect(0, 0, this.config.canvasSize.width, this.config.canvasSize.height);
+
     const tileX = this.user.pos.x - this.user.addtoUserPos.x;
     const tileY = this.user.pos.y - this.user.addtoUserPos.y;
 
