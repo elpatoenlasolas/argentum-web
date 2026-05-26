@@ -15,15 +15,29 @@ function isRazaEnana(idRaza: number): boolean {
   return idRaza == v.razas.gnomo || idRaza == v.razas.enano;
 }
 
+/**
+ * Returns 1 if the user can use the item, 0 if any restriction is violated.
+ * Mirrors the equip-restriction checks in protocol.ts so the client can
+ * render a visual indicator (red overlay) on items the user cannot use.
+ */
 function itemValidUser(idUser: string, idItem: number): number {
   const user = vars.personajes[idUser] as any;
   const obj = (vars.datObj as any)[idItem];
   const v = vars as any;
-  if (
-    (obj.clasesPermitidas && obj.clasesPermitidas.indexOf(user.idClase) >= 0) ||
-    (obj.razaEnana && !isRazaEnana(user.idRaza) && obj.objType == v.objType.armaduras) ||
-    (!obj.razaEnana && isRazaEnana(user.idRaza) && obj.objType == v.objType.armaduras)
-  ) return 0;
+  if (!user || !obj) return 1;
+
+  // Class restriction: list non-empty and user's class not in it → invalid
+  if (obj.clasesPermitidas && obj.clasesPermitidas.length > 0 && obj.clasesPermitidas.indexOf(user.idClase) < 0) return 0;
+
+  if (obj.objType == v.objType.armaduras) {
+    // Dwarf armor on non-dwarf
+    if (obj.razaEnana && !isRazaEnana(user.idRaza)) return 0;
+    // Non-dwarf armor on dwarf/gnomo
+    if (!obj.razaEnana && isRazaEnana(user.idRaza)) return 0;
+    // Female-only armor on male
+    if (obj.mujer && user.idGenero !== v.genero.mujer) return 0;
+  }
+
   return 1;
 }
 
