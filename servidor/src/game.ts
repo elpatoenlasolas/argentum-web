@@ -439,6 +439,7 @@ class Game {
             if (this.hayObj(user.map, pos)) {
               const item = this.objMap(user.map, pos) as any;
               const obj = vars.datObj[item.objIndex] as any;
+              if (!obj) continue;
               if (obj.objType == (vars as any).objType.puerta) {
                 if (item.objIndex == obj.indexAbierta) {
                   handleProtocol.blockMap(user.map, pos, 0, ws);

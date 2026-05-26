@@ -58,10 +58,10 @@ export class Connection {
       this.game.connectCharacter();
 
       setInterval(() => {
-        if (this.user.id) {
+        if (this.user.id && this.config.ws?.readyState === WebSocket.OPEN) {
           this.config.pingStart = +Date.now();
           this.pkg.setPackageID(this.pkg.serverPacketID.ping);
-          this.config.ws!.send(this.pkg.dataSend());
+          this.config.ws.send(this.pkg.dataSend());
         }
       }, 10000);
     };

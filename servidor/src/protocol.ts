@@ -14,7 +14,11 @@ function getCommand() { return require('./commands'); }
 function getRespawn() { return require('./respawn'); }
 function getNpcs() { return require('./npcs'); }
 function getHandleProtocol() { return require('./handleProtocol'); }
-
+// ── Constants ────────────────────────────────────────────────────────────────
+const MAX_BOVEDA_SLOTS = 20;
+const MAX_INV_SLOTS = 24;
+const MAX_RANGE_ATTACK = 17; // tiles (bow/proyectile)
+const MAX_SPELL_RANGE = 13;  // tiles (spell)
 // ── Handlers ─────────────────────────────────────────────────────────────────
 
 function buyItem(ws: any) {
@@ -50,7 +54,7 @@ function depositBoveda(ws: any) {
     if (item.equipped) { handleProtocol.console('No puedes depositar un objeto equipado.', 'white', 1, 0, ws); return; }
     qty = Math.max(1, Math.min(qty || item.cant, item.cant));
     let freeSlot: number | null = null;
-    for (let s = 1; s <= 20; s++) { if (!user.boveda[s]) { freeSlot = s; break; } }
+    for (let s = 1; s <= MAX_BOVEDA_SLOTS; s++) { if (!user.boveda[s]) { freeSlot = s; break; } }
     if (freeSlot === null) { handleProtocol.console('La bóveda está llena.', 'white', 1, 0, ws); return; }
     user.boveda[freeSlot] = { idItem: item.idItem, cant: qty };
     if (qty >= item.cant) { delete user.inv[idPos]; } else { user.inv[idPos].cant -= qty; }
@@ -69,7 +73,7 @@ function retirarBoveda(ws: any) {
     if (!item) return;
     qty = Math.max(1, Math.min(qty || item.cant, item.cant));
     let freeSlot: number | null = null;
-    for (let s = 1; s <= 24; s++) { if (!user.inv[s]) { freeSlot = s; break; } }
+    for (let s = 1; s <= MAX_INV_SLOTS; s++) { if (!user.inv[s]) { freeSlot = s; break; } }
     if (freeSlot === null) { handleProtocol.console('No tienes espacio en el inventario.', 'white', 1, 0, ws); return; }
     user.inv[freeSlot] = { idItem: item.idItem, cant: qty, equipped: false };
     if (qty >= item.cant) { delete user.boveda[idPos]; } else { user.boveda[idPos].cant -= qty; }
@@ -151,12 +155,16 @@ function eventClick(ws: any) {
       if (game.hayObj(user.map, checkPos)) {
         const objMap = game.objMap(user.map, checkPos);
         const obj = v.datObj[objMap.objIndex];
+        if (!obj) return false;
         if (obj.objType == v.objType.puerta) {
           game.openDoor(ws.id, checkPos, objMap, obj);
-        } else {
-          handleProtocol.console(`${obj.name} - ${objMap.amount}`, 'white', 1, 0, ws);
+          return true;
         }
-        return true;
+        if (obj.objType !== v.objType.arboles && obj.objType !== v.objType.teleport && obj.objType !== v.objType.carteles) {
+          handleProtocol.console(`${obj.name} - ${objMap.amount}`, 'white', 1, 0, ws);
+          return true;
+        }
+        return false;
       }
       return false;
     };
@@ -166,8 +174,12 @@ function eventClick(ws: any) {
       tryDoor({ x: pos.x + 1, y: pos.y + 1 }) ||
       tryDoor({ x: pos.x, y: pos.y + 1 });
 
-    let tileSelected = v.mapData[v.personajes[ws.id].map][y][x];
-    if (!tileSelected.id) tileSelected = v.mapData[v.personajes[ws.id].map][y + 1][x];
+    const mapRows = v.mapData[user.map];
+    if (!mapRows || !mapRows[y]) return;
+    let tileSelected = mapRows[y][x];
+    if (!tileSelected) return;
+    if (!tileSelected.id && mapRows[y + 1]) tileSelected = mapRows[y + 1][x];
+    if (!tileSelected) return;
 
     if (tileSelected.id) {
       let pjSelected = v.personajes[tileSelected.id] || v.npcs[tileSelected.id];
@@ -250,7 +262,7 @@ function equiparItem(ws: any) {
     const idItem = itemInventary.idItem;
     const item = v.datObj[idItem];
 
-    if (item.clasesPermitidas.indexOf(user.idClase) >= 0) { handleProtocol.console('Tu clase no puede equipar ese item.', 'white', 0, 0, ws); return; }
+    if (item.clasesPermitidas && item.clasesPermitidas.length > 0 && item.clasesPermitidas.indexOf(user.idClase) < 0) { handleProtocol.console('Tu clase no puede equipar ese item.', 'white', 0, 0, ws); return; }
     if ((item.razaEnana && !game.isRazaEnana(user.idRaza) && item.objType == v.objType.armaduras) ||
         (!item.razaEnana && game.isRazaEnana(user.idRaza) && item.objType == v.objType.armaduras)) {
       handleProtocol.console('Tu raza no puede equipar ese item.', 'white', 0, 0, ws); return;
@@ -447,7 +459,7 @@ function position(ws: any) {
           } else {
             handleProtocol.actPositionServer(user.pos, user.heading, ws);
             user.stuckCounter = (user.stuckCounter ?? 0) + 1;
-            if (user.stuckCounter >= 5) {
+            if (user.stuckCounter >= 40) {
               user.stuckCounter = 0;
               const freePos = game.getFreeSpace(ws, user.map, user.pos.x, user.pos.y);
               if (freePos) game.telep(ws, user.map, freePos.x, freePos.y);
@@ -463,7 +475,7 @@ function position(ws: any) {
           if (user.debug) handleProtocol.console(`[DBG] BLOQUEADO (${posX},${posY}): ${blockReason}`, '#ff4444', 0, 0, ws);
           handleProtocol.actPositionServer(user.pos, user.heading, ws);
           user.stuckCounter = (user.stuckCounter ?? 0) + 1;
-          if (user.stuckCounter >= 5) {
+          if (user.stuckCounter >= 40) {
             user.stuckCounter = 0;
             const freePos = game.getFreeSpace(ws, user.map, user.pos.x, user.pos.y);
             if (freePos) game.telep(ws, user.map, freePos.x, freePos.y);
@@ -479,7 +491,7 @@ function position(ws: any) {
         if (user.debug) handleProtocol.console(`[DBG] BLOQUEADO (${posX},${posY}): ${blockReason}`, '#ff4444', 0, 0, ws);
         handleProtocol.actPositionServer(user.pos, user.heading, ws);
         user.stuckCounter = (user.stuckCounter ?? 0) + 1;
-        if (user.stuckCounter >= 5) {
+        if (user.stuckCounter >= 40) {
           user.stuckCounter = 0;
           const freePos = game.getFreeSpace(ws, user.map, user.pos.x, user.pos.y);
           if (freePos) game.telep(ws, user.map, freePos.x, freePos.y);
@@ -690,9 +702,17 @@ function attackRange(ws: any) {
 
     const pos = { x: pkg.getByte(), y: pkg.getByte() };
     if (pos.x < 0 || pos.x > 100 || pos.y < 0 || pos.y > 100) return;
+    // Distancia máxima de ataque a distancia
+    if (Math.max(Math.abs(pos.x - user.pos.x), Math.abs(pos.y - user.pos.y)) > MAX_RANGE_ATTACK) {
+      handleProtocol.console('Estás demasiado lejos del objetivo.', 'white', 0, 0, ws); return;
+    }
 
-    let tileSelected = v.mapData[user.map][pos.y][pos.x];
-    if (!tileSelected.id) tileSelected = v.mapData[user.map][pos.y + 1][pos.x];
+    const mapRows = v.mapData[user.map];
+    if (!mapRows || !mapRows[pos.y]) return;
+    let tileSelected = mapRows[pos.y][pos.x];
+    if (!tileSelected) return;
+    if (!tileSelected.id && mapRows[pos.y + 1]) tileSelected = mapRows[pos.y + 1][pos.x];
+    if (!tileSelected) return;
 
     if (tileSelected.id) {
       const pjSelected = v.personajes[tileSelected.id] || v.npcs[tileSelected.id];
@@ -751,6 +771,10 @@ function attackSpell(ws: any) {
 
     const pos = { x: pkg.getByte(), y: pkg.getByte() };
     if (pos.x < 0 || pos.x > 100 || pos.y < 0 || pos.y > 100) return;
+    // Distancia máxima para hechizos (salvo auto-target en la propia casilla)
+    if (Math.max(Math.abs(pos.x - user.pos.x), Math.abs(pos.y - user.pos.y)) > MAX_SPELL_RANGE) {
+      handleProtocol.console('Estás demasiado lejos del objetivo.', 'white', 0, 0, ws); return;
+    }
 
     // Hechizos de invocación (type 4)
     if (datSpell.type === 4 || datSpell.type === '4') {
@@ -789,7 +813,9 @@ function attackSpell(ws: any) {
     }
 
     let tileSelected = v.mapData[user.map][pos.y][pos.x];
-    if (!tileSelected.id) tileSelected = v.mapData[user.map][pos.y + 1][pos.x];
+    if (!tileSelected) return;
+    if (!tileSelected.id && v.mapData[user.map][pos.y + 1]) tileSelected = v.mapData[user.map][pos.y + 1][pos.x];
+    if (!tileSelected) return;
 
     if (tileSelected.id) {
       const pjSelected = v.personajes[tileSelected.id] || v.npcs[tileSelected.id];

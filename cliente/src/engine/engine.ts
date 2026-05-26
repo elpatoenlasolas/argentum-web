@@ -142,10 +142,11 @@ export class Engine {
   };
 
   clickCanvas = (pos: { x: number; y: number }): void => {
+    if (!this.config.ws || this.config.ws.readyState !== WebSocket.OPEN) return;
     this.pkg.setPackageID(this.pkg.serverPacketID.click);
     this.pkg.writeByte(pos.x);
     this.pkg.writeByte(pos.y);
-    this.config.ws!.send(this.pkg.dataSend());
+    this.config.ws.send(this.pkg.dataSend());
 
     if (this.config.hechizoSelected) {
       useGameStore.getState().setCrosshair(false);
@@ -158,7 +159,7 @@ export class Engine {
           this.pkg.writeByte(this.config.hechizoSelected);
           this.pkg.writeByte(pos.x);
           this.pkg.writeByte(pos.y);
-          this.config.ws!.send(this.pkg.dataSend());
+          this.config.ws.send(this.pkg.dataSend());
         } else {
           this.game.writeConsole('No tiene suficiente mana.', 'gray');
         }
@@ -176,7 +177,7 @@ export class Engine {
         this.pkg.setPackageID(this.pkg.serverPacketID.attackRange);
         this.pkg.writeByte(pos.x);
         this.pkg.writeByte(pos.y);
-        this.config.ws!.send(this.pkg.dataSend());
+        this.config.ws.send(this.pkg.dataSend());
         this.config.itemSelected = 0;
       } else {
         this.game.writeConsole('Aún no puedes realizar esa acción.', 'gray');
@@ -964,8 +965,8 @@ export class Engine {
 
         const w = graphicCurrentGrh.width, h = graphicCurrentGrh.height;
 
-        const fxSX = sX + fxData.offsetX - Math.floor((w * 16) / 32) + 16;
-        const fxSY = sY + fxData.offsetY - Math.floor((h * 32) / 32) + 32;
+        const fxSX = sX + fxData.offsetX;
+        const fxSY = sY + fxData.offsetY;
 
         if (alpha) this.canvas.foreground.ctx.globalAlpha = 0.6;
 
