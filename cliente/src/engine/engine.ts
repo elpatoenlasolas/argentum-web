@@ -1040,11 +1040,11 @@ export class Engine {
       const bgW = maxWidth + bgPad * 2;
       const bgH = numLines * lineHeight + bgPad * 2;
       const bgX = x - bgW / 2;
-      const bgY = y - posYText - lineHeight - bgPad;
+      const bgY = y - posYText - lineHeight / 2 - bgPad;
 
       if (!isNpc && !this.config.dialogs[id]?.noBackground) {
         ctx.save();
-        ctx.fillStyle = 'rgba(0,0,0,0.55)';
+        ctx.fillStyle = 'rgba(0,0,0,0.75)';
         ctx.beginPath();
         const r = 4;
         ctx.moveTo(bgX + r, bgY);
@@ -1059,6 +1059,7 @@ export class Engine {
 
       if (color) ctx.fillStyle = color;
       ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
       ctx.strokeStyle = 'rgba(0,0,0,0.8)';
       ctx.lineWidth = 2;
 
@@ -1069,6 +1070,7 @@ export class Engine {
       }
 
       ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
       ctx.lineWidth = 1;
 
       const dlg = this.config.dialogs[id];
@@ -1309,7 +1311,7 @@ export class Engine {
       personaje.scrollDirectionX = this.sign(newX);
       personaje.scrollDirectionY = this.sign(newY);
 
-      if (!personaje.muerto) {
+      if (!personaje.muerto && personaje.id === this.user?.id) {
         if (!this.stepAudio) {
           this.stepAudio = new Audio('/static/audio/SoundsOgg/24.ogg');
           this.stepAudio.volume = 0.4;

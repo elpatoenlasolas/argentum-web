@@ -59,8 +59,8 @@ describe('Bug 1 — Distinción portal vs borde mediante objInfo', () => {
     expect(borderTiles).toBeGreaterThan(portalTiles * 10);
   });
 
-  it('los tiles con tileExit en mapas 1, 34, 139 NO deben tener objInfo (portales eliminados de entradas a catacumbas)', () => {
-    [1, 34, 139].forEach(mapNum => {
+  it('los tiles con tileExit en mapas 34, 139 NO deben tener objInfo (portales eliminados de entradas a catacumbas)', () => {
+    [34, 139].forEach(mapNum => {
       const tiles = loadServerMap(mapNum);
       for (let y = 1; y <= 100; y++) {
         for (let x = 1; x <= 100; x++) {
@@ -73,7 +73,7 @@ describe('Bug 1 — Distinción portal vs borde mediante objInfo', () => {
     });
   });
 
-  it('el mapa 1 tiene tiles de borde (sin objInfo) y cero portales (todos eliminados)', () => {
+  it('el mapa 1 tiene tiles de borde y portales (portales de catacumbas restaurados)', () => {
     const tiles = loadServerMap(1);
     let borderTiles = 0;
     let portalTiles = 0;
@@ -88,7 +88,7 @@ describe('Bug 1 — Distinción portal vs borde mediante objInfo', () => {
     }
 
     expect(borderTiles).toBeGreaterThan(50); // mapa 1 tiene ~306 tiles de borde
-    expect(portalTiles).toBe(0);             // portales de catacumbas eliminados
+    expect(portalTiles).toBeGreaterThan(0);  // portales de catacumbas restaurados
   });
 });
 

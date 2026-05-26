@@ -778,7 +778,8 @@
   overflow-y: auto;
   padding: 4px 8px;
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
+  justify-content: flex-end;
   font-family: 'Nunito Sans', sans-serif;
   font-size: 12px;
   scrollbar-color: rgba(100,100,100,0.4) transparent;

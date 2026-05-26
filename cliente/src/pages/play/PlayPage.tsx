@@ -126,7 +126,6 @@ export default function PlayPage() {
     mapasToLoad,
     mapasCargados,
     user,
-    showConsole,
     messagesConsole,
     crosshair,
     nameMap,
@@ -343,7 +342,7 @@ export default function PlayPage() {
 
   useEffect(() => {
     if (consoleRef.current) {
-      consoleRef.current.scrollTop = 0;
+      consoleRef.current.scrollTop = consoleRef.current.scrollHeight;
     }
   }, [messagesConsole]);
 
@@ -949,53 +948,66 @@ export default function PlayPage() {
       {/* Control Panel Modal */}
       {showModalControlPanel && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.6)' }} onClick={() => { setShowModalControlPanel(false); setShowExitConfirm(false); }} />
+          <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.65)' }} onClick={() => { setShowModalControlPanel(false); setShowExitConfirm(false); }} />
           <div style={{
-            position: 'relative', background: '#141414', border: '1px solid #333', borderRadius: 6,
-            padding: 24, minWidth: 320, zIndex: 1,
+            position: 'relative', background: '#111', border: '1px solid #2a2a2a',
+            borderRadius: 12, padding: '24px 28px', minWidth: 360, zIndex: 1,
+            boxShadow: '0 16px 48px rgba(0,0,0,0.85)',
           }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
-              <span style={{ color: '#d4a84b', fontWeight: 700, letterSpacing: 2 }}>OPCIONES</span>
-              <span style={{ cursor: 'pointer', color: '#888' }} onClick={() => { setShowModalControlPanel(false); setShowExitConfirm(false); }}>✕</span>
+            {/* Header */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+              <span style={{ color: '#d4a84b', fontWeight: 700, fontSize: 15, letterSpacing: 3 }}>OPCIONES</span>
+              <button onClick={() => { setShowModalControlPanel(false); setShowExitConfirm(false); }} style={{ background: 'none', border: 'none', color: '#555', cursor: 'pointer', fontSize: 16, lineHeight: 1, padding: '2px 6px', borderRadius: 4 }}>✕</button>
             </div>
-            <div style={{ color: '#888', fontSize: 11, marginBottom: 8, letterSpacing: 1 }}>TECLAS</div>
-            {[
-              { label: 'Arriba', key: NAME_KEY_CODE.flechaArriba },
-              { label: 'Abajo', key: NAME_KEY_CODE.flechaAbajo },
-              { label: 'Izquierda', key: NAME_KEY_CODE.flechaIzquierda },
-              { label: 'Derecha', key: NAME_KEY_CODE.flechaDerecha },
-              { label: 'Usar', key: NAME_KEY_CODE.usar },
-              { label: 'Atacar', key: NAME_KEY_CODE.atacar },
-              { label: 'Agarrar', key: NAME_KEY_CODE.agarrar },
-              { label: 'Tirar', key: NAME_KEY_CODE.tirar },
-              { label: 'Equipar', key: NAME_KEY_CODE.equipar },
-              { label: 'Seguro', key: NAME_KEY_CODE.seguro },
-              { label: 'Meditar', key: NAME_KEY_CODE.meditar },
-            ].map(({ label, key }) => (
-              <div key={key} style={{ display: 'flex', alignItems: 'center', marginBottom: 6 }}>
-                <span style={{ width: 90, color: '#c9b99a', fontSize: 12 }}>{label}</span>
-                <input
-                  type="text"
-                  readOnly
-                  value={charKeyCodeDefault[key] || ''}
-                  onKeyUp={e => handleKeyDefault(e, key)}
-                  style={{ width: 60, background: '#1a1a1a', border: '1px solid #444', color: '#fff', textAlign: 'center', padding: '2px 4px', cursor: 'pointer' }}
-                />
-              </div>
-            ))}
-            <div style={{ display: 'flex', gap: 8, marginTop: 16, position: 'relative' }}>
-              <button onClick={restoreDefaultKeys} style={{ flex: 1, padding: '6px 0', background: '#222', border: '1px solid #555', color: '#aaa', cursor: 'pointer' }}>RESTAURAR</button>
-              <button onClick={() => { saveChangesKeys(); setShowModalControlPanel(false); }} style={{ flex: 1, padding: '6px 0', background: '#222', border: '1px solid #555', color: '#aaa', cursor: 'pointer' }}>GUARDAR</button>
+
+            {/* Keybinds */}
+            <div style={{ color: '#444', fontSize: 10, fontWeight: 700, letterSpacing: 2.5, marginBottom: 12 }}>TECLAS</div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 20px' }}>
+              {[
+                { label: 'Arriba', key: NAME_KEY_CODE.flechaArriba },
+                { label: 'Abajo', key: NAME_KEY_CODE.flechaAbajo },
+                { label: 'Izquierda', key: NAME_KEY_CODE.flechaIzquierda },
+                { label: 'Derecha', key: NAME_KEY_CODE.flechaDerecha },
+                { label: 'Usar', key: NAME_KEY_CODE.usar },
+                { label: 'Atacar', key: NAME_KEY_CODE.atacar },
+                { label: 'Agarrar', key: NAME_KEY_CODE.agarrar },
+                { label: 'Tirar', key: NAME_KEY_CODE.tirar },
+                { label: 'Equipar', key: NAME_KEY_CODE.equipar },
+                { label: 'Seguro', key: NAME_KEY_CODE.seguro },
+                { label: 'Meditar', key: NAME_KEY_CODE.meditar },
+              ].map(({ label, key }) => (
+                <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <span style={{ flex: 1, color: '#9a8a7a', fontSize: 12 }}>{label}</span>
+                  <input
+                    type="text"
+                    readOnly
+                    value={charKeyCodeDefault[key] || ''}
+                    onKeyUp={e => handleKeyDefault(e, key)}
+                    style={{
+                      width: 64, background: '#1a1a1a', border: '1px solid #333',
+                      borderRadius: 6, color: '#e0d0b0', textAlign: 'center',
+                      padding: '5px 4px', cursor: 'pointer', fontSize: 12, fontWeight: 600,
+                      outline: 'none',
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+
+            {/* Footer buttons */}
+            <div style={{ display: 'flex', gap: 8, marginTop: 20, position: 'relative' }}>
+              <button onClick={restoreDefaultKeys} style={{ flex: 1, padding: '8px 0', background: '#1c1c1c', border: '1px solid #333', borderRadius: 8, color: '#888', cursor: 'pointer', fontSize: 11, fontWeight: 700, letterSpacing: 1 }}>RESTAURAR</button>
+              <button onClick={() => { saveChangesKeys(); setShowModalControlPanel(false); }} style={{ flex: 1, padding: '8px 0', background: '#1a2a1a', border: '1px solid #2a4a2a', borderRadius: 8, color: '#6a9a6a', cursor: 'pointer', fontSize: 11, fontWeight: 700, letterSpacing: 1 }}>GUARDAR</button>
               <button
                 onClick={() => setShowExitConfirm(true)}
-                style={{ flex: 1, padding: '6px 0', background: '#2a0a0a', border: '1px solid #800', color: '#f88', cursor: 'pointer' }}
+                style={{ flex: 1, padding: '8px 0', background: '#2a0d0d', border: '1px solid #5a1a1a', borderRadius: 8, color: '#d46a6a', cursor: 'pointer', fontSize: 11, fontWeight: 700, letterSpacing: 1 }}
               >SALIR</button>
               {showExitConfirm && (
-                <div style={{ position: 'absolute', bottom: 56, left: 0, right: 0, background: '#1a0808', border: '1px solid #800', borderRadius: 4, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <span style={{ color: '#f88', fontSize: 13, textAlign: 'center' }}>¿Seguro que querés salir del juego?</span>
+                <div style={{ position: 'absolute', bottom: 52, left: 0, right: 0, background: '#160808', border: '1px solid #5a1a1a', borderRadius: 10, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10, boxShadow: '0 8px 24px rgba(0,0,0,0.7)' }}>
+                  <span style={{ color: '#d46a6a', fontSize: 13, textAlign: 'center' }}>¿Seguro que querés salir del juego?</span>
                   <div style={{ display: 'flex', gap: 8 }}>
-                    <button onClick={() => { if (config?.ws) { config.ws.onclose = () => {}; config.ws.close(); } window.location.href = '/home'; }} style={{ flex: 1, padding: '5px 0', background: '#3a0a0a', border: '1px solid #a00', color: '#f88', cursor: 'pointer', borderRadius: 3 }}>SÍ, SALIR</button>
-                    <button onClick={() => setShowExitConfirm(false)} style={{ flex: 1, padding: '5px 0', background: '#222', border: '1px solid #555', color: '#aaa', cursor: 'pointer', borderRadius: 3 }}>CANCELAR</button>
+                    <button onClick={() => { if (config?.ws) { config.ws.onclose = () => {}; config.ws.close(); } window.location.href = '/home'; }} style={{ flex: 1, padding: '7px 0', background: '#3a0d0d', border: '1px solid #7a2020', borderRadius: 8, color: '#e07070', cursor: 'pointer', fontSize: 11, fontWeight: 700 }}>SÍ, SALIR</button>
+                    <button onClick={() => setShowExitConfirm(false)} style={{ flex: 1, padding: '7px 0', background: '#1c1c1c', border: '1px solid #333', borderRadius: 8, color: '#888', cursor: 'pointer', fontSize: 11, fontWeight: 700 }}>CANCELAR</button>
                   </div>
                 </div>
               )}
@@ -1054,58 +1066,162 @@ export default function PlayPage() {
       {/* Bóveda Modal */}
       {showModalBoveda && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.6)' }} onClick={closeModalBoveda} />
-          <div style={{ position: 'relative', background: '#141414', border: '1px solid #333', borderRadius: 6, width: 560, zIndex: 1 }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderBottom: '1px solid #2a2a2a' }}>
-              <span style={{ color: '#d4a84b', fontWeight: 700, letterSpacing: 2, display: 'flex', alignItems: 'center', gap: 8 }}><GiLockedChest size={20} />BÓVEDA</span>
-              <span style={{ cursor: 'pointer', color: '#888' }} onClick={closeModalBoveda}>✕</span>
+          <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.78)' }} onClick={closeModalBoveda} />
+          <div style={{ position: 'relative', background: '#0d0d0d', border: '1px solid #242424', borderRadius: 8, width: 600, zIndex: 1, boxShadow: '0 12px 48px rgba(0,0,0,0.9)' }}>
+
+            {/* Header */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '13px 18px', borderBottom: '1px solid #1c1c1c' }}>
+              <span style={{ color: '#d4a84b', fontWeight: 700, fontSize: 13, letterSpacing: 3, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <GiLockedChest size={18} />
+                BÓVEDA
+              </span>
+              <button
+                onClick={closeModalBoveda}
+                style={{ background: 'none', border: 'none', color: '#444', cursor: 'pointer', fontSize: 16, lineHeight: 1, padding: '2px 6px', display: 'flex', alignItems: 'center', borderRadius: 3 }}
+              >✕</button>
             </div>
-            <div style={{ display: 'flex', gap: 12, padding: 14 }}>
-              {/* Vault panel */}
+
+            {/* Grid panels */}
+            <div style={{ display: 'flex', padding: '16px 18px 14px' }}>
+              {/* Vault */}
               <div style={{ flex: 1 }}>
-                <div style={{ color: '#888', fontSize: 10, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 4 }}><FiLock size={12} />BÓVEDA</div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 36px)', gap: 2 }}>{renderBoxItemsBoveda()}</div>
-                <div style={{ marginTop: 8, color: '#d4a84b', fontSize: 11, display: 'flex', alignItems: 'center', gap: 4 }}><GiCoins size={13} />Oro: {(boveda.oroBoveda || 0).toLocaleString('es-AR')}</div>
+                <div style={{ color: '#555', fontSize: 9, fontWeight: 700, letterSpacing: 2.5, marginBottom: 9, display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <FiLock size={10} />BÓVEDA
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 38px)', gap: 3 }}>
+                  {renderBoxItemsBoveda()}
+                </div>
+                <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <GiCoins size={13} color="#d4a84b" />
+                  <span style={{ color: '#555', fontSize: 10 }}>Oro:</span>
+                  <span style={{ color: '#d4a84b', fontSize: 11, fontWeight: 600 }}>{(boveda.oroBoveda || 0).toLocaleString('es-AR')}</span>
+                </div>
               </div>
-              {/* Inv panel */}
+
+              {/* Divider */}
+              <div style={{ width: 1, background: '#1a1a1a', margin: '0 18px', flexShrink: 0 }} />
+
+              {/* Inventory */}
               <div style={{ flex: 1 }}>
-                <div style={{ color: '#888', fontSize: 10, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 4 }}><GiKnapsack size={14} />INVENTARIO</div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 36px)', gap: 2 }}>{renderBoxInvBoveda()}</div>
-                <div style={{ marginTop: 8, color: '#d4a84b', fontSize: 11, display: 'flex', alignItems: 'center', gap: 4 }}><GiCoins size={13} />Oro: {(boveda.oroUser || 0).toLocaleString('es-AR')}</div>
+                <div style={{ color: '#555', fontSize: 9, fontWeight: 700, letterSpacing: 2.5, marginBottom: 9, display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <GiKnapsack size={11} />INVENTARIO
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 38px)', gap: 3 }}>
+                  {renderBoxInvBoveda()}
+                </div>
+                <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <GiCoins size={13} color="#d4a84b" />
+                  <span style={{ color: '#555', fontSize: 10 }}>Oro:</span>
+                  <span style={{ color: '#d4a84b', fontSize: 11, fontWeight: 600 }}>{(boveda.oroUser || 0).toLocaleString('es-AR')}</span>
+                </div>
               </div>
             </div>
-            <div style={{ padding: '0 14px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                <span style={{ color: '#888', fontSize: 11, flexShrink: 0, minWidth: 56 }}>Depositar:</span>
-                <button onClick={() => useGameStore.getState().setBoveda({ ...boveda, depositAmount: Math.max(1, Number(boveda.depositAmount) - 1) })} style={{ width: 22, height: 22, background: '#1a1a1a', border: '1px solid #444', color: '#ccc', cursor: 'pointer', padding: 0 }}>−</button>
-                <input type="number" min="1" value={boveda.depositAmount || 1} onChange={e => useGameStore.getState().setBoveda({ ...boveda, depositAmount: Math.max(1, parseInt(e.target.value) || 1) })} style={{ width: 50, textAlign: 'center', background: '#1a1a1a', border: '1px solid #444', color: '#fff', padding: '2px 4px' }} />
-                <button onClick={() => useGameStore.getState().setBoveda({ ...boveda, depositAmount: Number(boveda.depositAmount) + 1 })} style={{ width: 22, height: 22, background: '#1a1a1a', border: '1px solid #444', color: '#ccc', cursor: 'pointer', padding: 0 }}>+</button>
-                <button onClick={depositarBoveda} style={{ flex: 1, padding: '4px 0', background: '#1a3a1a', border: '1px solid #3a6a3a', color: '#8f8', cursor: 'pointer' }}>↑ DEP.</button>
+
+            {/* Item context panel */}
+            <div style={{ margin: '0 18px' }}>
+              {boveda.titleItem ? (
+                <div style={{ borderRadius: 6, backgroundColor: '#111', border: '1px solid #252525', padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 12 }}>
+                  {boveda.imgItem && (
+                    <div style={{
+                      width: 44, height: 44, flexShrink: 0,
+                      backgroundImage: `url("${boveda.imgItem}")`,
+                      backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center',
+                      backgroundColor: '#0a0a0a', border: '1px solid #222', borderRadius: 4,
+                    }} />
+                  )}
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ color: '#d4a84b', fontWeight: 700, fontSize: 12, letterSpacing: 0.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {boveda.titleItem}
+                    </div>
+                    <div style={{ color: '#444', fontSize: 10, marginTop: 2 }}>Ítem seleccionado</div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
+                    <span style={{ color: '#555', fontSize: 10 }}>Cant.</span>
+                    <input
+                      type="number"
+                      min="1"
+                      value={boveda.depositAmount || 1}
+                      onChange={e => {
+                        const v = Math.max(1, parseInt(e.target.value) || 1);
+                        useGameStore.getState().setBoveda({ ...boveda, depositAmount: v, retirarAmount: v });
+                      }}
+                      style={{ width: 56, textAlign: 'center', backgroundColor: '#0d0d0d', border: '1px solid #2e2e2e', color: '#e0e0e0', padding: '5px 6px', borderRadius: 4, fontSize: 12 }}
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div style={{ borderRadius: 6, backgroundColor: '#0a0a0a', border: '1px dashed #1c1c1c', padding: '11px 14px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <span style={{ color: '#2e2e2e', fontSize: 11, letterSpacing: 1 }}>Seleccioná un ítem para transferirlo</span>
+                </div>
+              )}
+            </div>
+
+            {/* Item action buttons */}
+            <div style={{ display: 'flex', gap: 8, padding: '10px 18px 0' }}>
+              <button
+                onClick={retirarBoveda}
+                style={{
+                  flex: 1, padding: '9px 0',
+                  backgroundColor: boveda.titleItem ? '#0c1b2a' : '#0a0a0a',
+                  border: `1px solid ${boveda.titleItem ? '#1e3e5a' : '#181818'}`,
+                  color: boveda.titleItem ? '#5aafd4' : '#2a2a2a',
+                  cursor: boveda.titleItem ? 'pointer' : 'default',
+                  borderRadius: 5, fontSize: 11, fontWeight: 700, letterSpacing: 2,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+                }}
+              >↓ RETIRAR</button>
+              <button
+                onClick={depositarBoveda}
+                style={{
+                  flex: 1, padding: '9px 0',
+                  backgroundColor: boveda.titleItem ? '#0c1f0c' : '#0a0a0a',
+                  border: `1px solid ${boveda.titleItem ? '#1e4a1e' : '#181818'}`,
+                  color: boveda.titleItem ? '#5ad45a' : '#2a2a2a',
+                  cursor: boveda.titleItem ? 'pointer' : 'default',
+                  borderRadius: 5, fontSize: 11, fontWeight: 700, letterSpacing: 2,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+                }}
+              >↑ DEPOSITAR</button>
+            </div>
+
+            {/* Gold section */}
+            <div style={{ margin: '10px 18px 0', padding: '11px 14px', backgroundColor: '#0a0a0a', border: '1px solid #1a1a1a', borderRadius: 6 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 9 }}>
+                <GiCoins size={12} color="#d4a84b" />
+                <span style={{ color: '#d4a84b', fontSize: 9, fontWeight: 700, letterSpacing: 2.5 }}>TRANSFERIR ORO</span>
               </div>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                <span style={{ color: '#888', fontSize: 11, flexShrink: 0, minWidth: 56 }}>Retirar:</span>
-                <button onClick={() => useGameStore.getState().setBoveda({ ...boveda, retirarAmount: Math.max(1, Number(boveda.retirarAmount) - 1) })} style={{ width: 22, height: 22, background: '#1a1a1a', border: '1px solid #444', color: '#ccc', cursor: 'pointer', padding: 0 }}>−</button>
-                <input type="number" min="1" value={boveda.retirarAmount || 1} onChange={e => useGameStore.getState().setBoveda({ ...boveda, retirarAmount: Math.max(1, parseInt(e.target.value) || 1) })} style={{ width: 50, textAlign: 'center', background: '#1a1a1a', border: '1px solid #444', color: '#fff', padding: '2px 4px' }} />
-                <button onClick={() => useGameStore.getState().setBoveda({ ...boveda, retirarAmount: Number(boveda.retirarAmount) + 1 })} style={{ width: 22, height: 22, background: '#1a1a1a', border: '1px solid #444', color: '#ccc', cursor: 'pointer', padding: 0 }}>+</button>
-                <button onClick={retirarBoveda} style={{ flex: 1, padding: '4px 0', background: '#1a2a3a', border: '1px solid #3a5a6a', color: '#8cf', cursor: 'pointer' }}>↓ RET.</button>
-              </div>
-              <div style={{ display: 'flex', gap: 8 }}>
                 <input
                   type="number"
                   min="1"
                   placeholder="Cantidad de oro"
                   value={boveda.oroAmount || ''}
                   onChange={e => useGameStore.getState().setBoveda({ ...boveda, oroAmount: e.target.value })}
-                  style={{ flex: 1, background: '#1a1a1a', border: '1px solid #444', color: '#fff', padding: '4px 8px' }}
+                  style={{ flex: 1, backgroundColor: '#0d0d0d', border: '1px solid #252525', color: '#e0e0e0', padding: '6px 10px', borderRadius: 4, fontSize: 12 }}
                 />
-                <button onClick={retirarBovedaOro} style={{ padding: '4px 10px', background: '#1a2a3a', border: '1px solid #3a5a6a', color: '#8cf', cursor: 'pointer' }}>↓ ORO</button>
-                <button onClick={depositarBovedaOro} style={{ padding: '4px 10px', background: '#1a3a1a', border: '1px solid #3a6a3a', color: '#8f8', cursor: 'pointer' }}>↑ ORO</button>
-              </div>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button onClick={retirarBovedaTodo} style={{ flex: 1, padding: '4px 0', background: '#1a2a3a', border: '1px solid #3a5a6a', color: '#8cf', cursor: 'pointer' }}>↓ RETIRAR TODO</button>
-                <button onClick={depositarBovedaTodo} style={{ flex: 1, padding: '4px 0', background: '#1a3a1a', border: '1px solid #3a6a3a', color: '#8f8', cursor: 'pointer' }}>↑ DEPOSITAR TODO</button>
+                <button
+                  onClick={retirarBovedaOro}
+                  style={{ padding: '6px 16px', backgroundColor: '#0c1b2a', border: '1px solid #1e3e5a', color: '#5aafd4', cursor: 'pointer', borderRadius: 4, fontSize: 11, fontWeight: 700, letterSpacing: 1, whiteSpace: 'nowrap' }}
+                >↓ RETIRAR</button>
+                <button
+                  onClick={depositarBovedaOro}
+                  style={{ padding: '6px 16px', backgroundColor: '#0c1f0c', border: '1px solid #1e4a1e', color: '#5ad45a', cursor: 'pointer', borderRadius: 4, fontSize: 11, fontWeight: 700, letterSpacing: 1, whiteSpace: 'nowrap' }}
+                >↑ DEPOSITAR</button>
               </div>
             </div>
+
+            {/* Bulk actions */}
+            <div style={{ display: 'flex', gap: 8, padding: '10px 18px 16px' }}>
+              <button
+                onClick={retirarBovedaTodo}
+                style={{ flex: 1, padding: '6px 0', backgroundColor: 'transparent', border: '1px solid #172333', color: '#3a6a8a', cursor: 'pointer', borderRadius: 4, fontSize: 10, letterSpacing: 1.5 }}
+              >↓ RETIRAR TODO</button>
+              <button
+                onClick={depositarBovedaTodo}
+                style={{ flex: 1, padding: '6px 0', backgroundColor: 'transparent', border: '1px solid #172617', color: '#3a7a3a', cursor: 'pointer', borderRadius: 4, fontSize: 10, letterSpacing: 1.5 }}
+              >↑ DEPOSITAR TODO</button>
+            </div>
+
           </div>
         </div>
       )}

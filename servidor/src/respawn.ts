@@ -33,6 +33,7 @@ function getHandleProtocol() {
     inmo: (id: string, val: number, ws: WebSocket) => void;
     updateHP: (hp: number, ws: WebSocket) => void;
     animFX: (id: string, val: number, ws: WebSocket) => void;
+    playSound: (idUser: string, idSound: number, ws: WebSocket) => void;
   };
 }
 
@@ -125,6 +126,9 @@ export function muere(
 
     handleProtocol.console(`${nameWs} te ha matado!`, 'red', 1, 0, clientPersonaje);
     handleProtocol.console(`¡Has matado a ${recibeName}!`, 'red', 1, 0, ws);
+    game.loopArea(clientPersonaje as WebSocket & { id: string }, (target) => {
+      if (!target.isNpc) handleProtocol.playSound(idPersonaje, (vars as any).arSounds.SND_USERMUERTE, vars.clients[target.id]);
+    });
   }
 
   if (!pjSelected.isNpc) {

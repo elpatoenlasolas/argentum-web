@@ -57,7 +57,9 @@ function depositBoveda(ws: any) {
     for (let s = 1; s <= MAX_BOVEDA_SLOTS; s++) { if (!user.boveda[s]) { freeSlot = s; break; } }
     if (freeSlot === null) { handleProtocol.console('La bóveda está llena.', 'white', 1, 0, ws); return; }
     user.boveda[freeSlot] = { idItem: item.idItem, cant: qty };
+    const cantToRemove = qty >= item.cant ? item.cant : qty;
     if (qty >= item.cant) { delete user.inv[idPos]; } else { user.inv[idPos].cant -= qty; }
+    handleProtocol.quitarUserInvItem(ws.id, idPos, cantToRemove, ws);
     handleProtocol.openBoveda(ws.id, ws);
   } catch (err) { funct.dumpError(err); }
 }
@@ -77,6 +79,7 @@ function retirarBoveda(ws: any) {
     if (freeSlot === null) { handleProtocol.console('No tienes espacio en el inventario.', 'white', 1, 0, ws); return; }
     user.inv[freeSlot] = { idItem: item.idItem, cant: qty, equipped: false };
     if (qty >= item.cant) { delete user.boveda[idPos]; } else { user.boveda[idPos].cant -= qty; }
+    handleProtocol.agregarUserInvItem(ws.id, freeSlot, ws);
     handleProtocol.openBoveda(ws.id, ws);
   } catch (err) { funct.dumpError(err); }
 }
@@ -159,8 +162,7 @@ function eventClick(ws: any) {
         if (obj.objType == v.objType.puerta) {
           game.openDoor(ws.id, checkPos, objMap, obj);
           return true;
-        }
-        if (obj.objType !== v.objType.arboles && obj.objType !== v.objType.teleport && obj.objType !== v.objType.carteles) {
+        } else if (obj.objType !== v.objType.arboles && obj.objType !== v.objType.teleport && obj.objType !== v.objType.carteles) {
           handleProtocol.console(`${obj.name} - ${objMap.amount}`, 'white', 1, 0, ws);
           return true;
         }
@@ -334,7 +336,12 @@ function equiparItem(ws: any) {
           user.idItemShield = idPos;
           itemInventary.equipped = 1;
         }
-        game.loopArea(ws, (target: any) => { if (!target.isNpc) handleProtocol.changeShield(ws.id, user.idShield, idPos, v.clients[target.id]); });
+        game.loopArea(ws, (target: any) => {
+          if (!target.isNpc) {
+            handleProtocol.changeShield(ws.id, user.idShield, idPos, v.clients[target.id]);
+            handleProtocol.playSound(ws.id, v.arSounds.SND_ESCUDO, v.clients[target.id]);
+          }
+        });
         break;
 
       case v.objType.cascos:
@@ -442,6 +449,7 @@ function position(ws: any) {
         return;
       }
       if (user.debug) handleProtocol.console(`[DBG] EXIT mapa${user.map}(${posX},${posY}) → mapa${tileExit.map}(${tileExit.x},${tileExit.y})`, '#ff9900', 0, 0, ws);
+      handleProtocol.playSound(ws.id, v.arSounds.SND_WARP, ws);
       npcs.deleteUserToAllNpcs(ws.id);
       game.telep(ws, tileExit.map, tileExit.x, tileExit.y);
       return;
@@ -661,11 +669,31 @@ function attackMele(ws: any) {
     if (!pjSelected.isNpc && pjSelected.invisible) { handleProtocol.console('No puedes atacar a un personaje invisible.', 'white', 0, 0, ws); return; }
     if (pjSelected.isNpc && v.npcs[pjSelected.id]?.movement !== 3) { handleProtocol.console('No puedes atacar a este personaje.', 'white', 0, 0, ws); return; }
 
+    game.loopArea(ws, (target: any) => {
+      if (!target.isNpc) handleProtocol.playSound(ws.id, v.arSounds.SND_SWING, v.clients[target.id]);
+    });
+
+    // Break attacker's invisibility
+    if (user.invisible) {
+      user.invisible = 0;
+      clearTimeout(user.invisibleTimer);
+      handleProtocol.invisible(0, ws);
+      game.loopArea(ws, (target: any) => {
+        if (!target.isNpc && target.id !== ws.id) {
+          handleProtocol.sendCharacter(user);
+          require('./socket').send(v.clients[target.id]);
+        }
+      });
+    }
+
     if (pjSelected.hp > 0) {
       const dmg = pjSelected.isNpc ? game.userDmgNpc(ws.id, pjSelected.id) : game.userDmgUser(ws.id, pjSelected.id);
       if (dmg) {
         game.loopArea(ws, (target: any) => {
-          if (!target.isNpc) handleProtocol.dialog(ws.id, '' + dmg, '', 'red', 0, v.clients[target.id], 1);
+          if (!target.isNpc) {
+            handleProtocol.dialog(ws.id, '' + dmg, '', 'red', 0, v.clients[target.id], 1);
+            handleProtocol.playSound(ws.id, v.arSounds.SND_IMPACTO, v.clients[target.id]);
+          }
         });
         respawn.muere(ws, recibe);
       }
@@ -700,6 +728,19 @@ function attackRange(ws: any) {
     if (+Date.now() - user.hitSpell < 750) return;
     user.hitSpell = +Date.now();
 
+    // Break attacker's invisibility
+    if (user.invisible) {
+      user.invisible = 0;
+      clearTimeout(user.invisibleTimer);
+      handleProtocol.invisible(0, ws);
+      game.loopArea(ws, (target: any) => {
+        if (!target.isNpc && target.id !== ws.id) {
+          handleProtocol.sendCharacter(user);
+          require('./socket').send(v.clients[target.id]);
+        }
+      });
+    }
+
     const pos = { x: pkg.getByte(), y: pkg.getByte() };
     if (pos.x < 0 || pos.x > 100 || pos.y < 0 || pos.y > 100) return;
     // Distancia máxima de ataque a distancia
@@ -723,15 +764,17 @@ function attackRange(ws: any) {
         const dmg = pjSelected.isNpc ? game.userDmgNpc(ws.id, pjSelected.id) : game.userDmgUser(ws.id, pjSelected.id);
         if (dmg) {
           game.loopArea(ws, (target: any) => {
-            if (!target.isNpc) handleProtocol.dialog(ws.id, '' + dmg, '', 'red', 0, v.clients[target.id], 1);
+            if (!target.isNpc) {
+              handleProtocol.dialog(ws.id, '' + dmg, '', 'red', 0, v.clients[target.id], 1);
+              handleProtocol.playSound(ws.id, v.arSounds.SND_IMPACTO2, v.clients[target.id]);
+            }
           });
           respawn.muere(ws, tileSelected.id);
         }
       }
-      user.spellsAcertados++;
-    } else { user.spellsErrados++; }
-
-    game.quitarUserInvItem(ws.id, user.idItemArrow, 1);
+    } else {
+      user.spellsErrados++;
+    }
   } catch (err) { funct.dumpError(err); }
 }
 

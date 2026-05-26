@@ -71,7 +71,7 @@ export class Game {
       }
     );
 
-    const updated = [element as unknown as string, ...messagesConsole].slice(0, 50);
+    const updated = [...messagesConsole, element as unknown as string].slice(-50);
     store.setMessagesConsole(updated);
   };
 }

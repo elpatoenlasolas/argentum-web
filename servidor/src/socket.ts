@@ -177,14 +177,15 @@ export const closePj = async (ws: WebSocket & { id?: string }): Promise<void> =>
 
       const saveBody = {
         posX: personajeWS.pos.x, posY: personajeWS.pos.y,
-        map: personajeWS.map, connected: false, dead: personajeWS.muerto,
+        map: personajeWS.map, connected: false, dead: personajeWS.dead,
         gold: personajeWS.gold, criminal: personajeWS.criminal,
         level: personajeWS.level, exp: personajeWS.exp, expNextLevel: personajeWS.expNextLevel,
         hp: personajeWS.hp, maxHp: personajeWS.maxHp, mana: personajeWS.mana, maxMana: personajeWS.maxMana,
         minHit: personajeWS.minHit, maxHit: personajeWS.maxHit,
         npcMatados: personajeWS.npcMatados, ciudadanosMatados: personajeWS.ciudadanosMatados,
         criminalesMatados: personajeWS.criminalesMatados, fianza: personajeWS.fianza,
-        idBody: personajeWS.idBody, idWeapon: personajeWS.idWeapon,
+        idBody: personajeWS.idBody, idHead: personajeWS.idHead,
+        idWeapon: personajeWS.idWeapon,
         idHelmet: personajeWS.idHelmet, idShield: personajeWS.idShield,
         attrFuerza: personajeWS.attrFuerza, attrAgilidad: personajeWS.attrAgilidad,
         attrInteligencia: personajeWS.attrInteligencia, attrConstitucion: personajeWS.attrConstitucion,

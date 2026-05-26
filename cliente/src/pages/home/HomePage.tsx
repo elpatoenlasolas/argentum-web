@@ -50,7 +50,7 @@ function CharCard({
     ctx.clearRect(0, 0, 80, 100);
     new RenderCharacters(inits, ctx, {
       idBody:    char.idBody    ?? 1,
-      idHead:    char.idHead    ?? 1,
+      idHead:    char.idBody === 8 ? 500 : (char.idHead ?? 1),
       idHelmet:  char.idHelmet  ?? 0,
       idWeapon:  char.idWeapon  ?? 0,
       idShield:  char.idShield  ?? 0,

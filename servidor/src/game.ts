@@ -155,6 +155,14 @@ class Game {
               handleProtocol.updateAgilidad(user.attrAgilidad, ws, (vars as any).cooldownFA);
             }
             user.cooldownAgilidad = +Date.now();
+            clearTimeout(user.buffAgilidadTimer);
+            user.buffAgilidadTimer = setTimeout(() => {
+              const u = (vars as any).personajes[ws.id];
+              if (u) {
+                u.attrAgilidad = u.bkAttrAgilidad;
+                if ((vars as any).clients[ws.id]) handleProtocol.updateAgilidad(u.attrAgilidad, (vars as any).clients[ws.id], 0);
+              }
+            }, (vars as any).cooldownFA);
             this.quitarUserInvItem(ws.id, idPos, 1);
           } else if (obj.tipoPocion == (vars as any).typePociones.fuerza) {
             maxAttr = user.bkAttrFuerza + 19;
@@ -164,6 +172,14 @@ class Game {
               handleProtocol.updateFuerza(user.attrFuerza, ws, (vars as any).cooldownFA);
             }
             user.cooldownFuerza = +Date.now();
+            clearTimeout(user.buffFuerzaTimer);
+            user.buffFuerzaTimer = setTimeout(() => {
+              const u = (vars as any).personajes[ws.id];
+              if (u) {
+                u.attrFuerza = u.bkAttrFuerza;
+                if ((vars as any).clients[ws.id]) handleProtocol.updateFuerza(u.attrFuerza, (vars as any).clients[ws.id], 0);
+              }
+            }, (vars as any).cooldownFA);
             this.quitarUserInvItem(ws.id, idPos, 1);
           }
           this.loopArea(ws, (client: any) => {
@@ -416,7 +432,7 @@ class Game {
           minHit: user.minHit, maxHit: user.maxHit,
           npcMatados: user.npcMatados, ciudadanosMatados: user.ciudadanosMatados, criminalesMatados: user.criminalesMatados,
           fianza: user.fianza, idBody: user.idBody, idWeapon: user.idWeapon, idHelmet: user.idHelmet, idShield: user.idShield,
-          attrFuerza: user.attrFuerza, attrAgilidad: user.attrAgilidad, attrInteligencia: user.attrInteligencia,
+          attrFuerza: user.bkAttrFuerza ?? user.attrFuerza, attrAgilidad: user.bkAttrAgilidad ?? user.attrAgilidad, attrInteligencia: user.attrInteligencia,
           attrConstitucion: user.attrConstitucion, attrCarisma: user.attrCarisma,
           spells: tmpSpells, items: tmpItems, vault: tmpVault, updatedAt: new Date()
         };
@@ -539,6 +555,13 @@ class Game {
       const handleProtocol = getHandleProtocol();
       const user = vars.personajes[ws.id] as any;
       if (_hops > 0) {}
+
+      // Block entry to NEWBIE-restricted maps for players above level 15
+      if (_hops === 0 && (vars.mapData[numMap] as any)?.restringir === 'NEWBIE' && user.level > 15) {
+        handleProtocol.console('No puedes entrar a la Dungeon Newbie siendo mayor a nivel 15.', 'white', 1, 0, ws);
+        return;
+      }
+
       if (_hops === 0) {
         vars.mapData[user.map][user.pos.y][user.pos.x].id = 0;
 
@@ -609,6 +632,59 @@ class Game {
   }
 
   puedePegar(_posX: number, _posY: number): boolean { return true; }
+
+  limpiarItemsNewbie(idUser: string, sendPackets = false) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[idUser] as any;
+      const v = vars as any;
+      const toRemove: string[] = [];
+      for (const idPos in user.inv) {
+        const item = user.inv[idPos];
+        const datObj = (vars.datObj as any)[item.idItem];
+        if (!datObj?.newbie) continue;
+        // Unequip if equipped
+        if (item.equipped) {
+          switch (datObj.objType) {
+            case v.objType.armaduras:
+              user.idBody = this.bodyNaked(idUser);
+              user.idItemBody = 0;
+              if (sendPackets) this.loopArea(vars.clients[idUser] as any, (target: any) => { if (!target.isNpc) handleProtocol.changeRopa(idUser, user.idBody, 0, vars.clients[target.id]); });
+              break;
+            case v.objType.armas:
+              user.idWeapon = 0;
+              user.idItemWeapon = 0;
+              if (sendPackets) this.loopArea(vars.clients[idUser] as any, (target: any) => { if (!target.isNpc) handleProtocol.changeWeapon(idUser, 0, 0, vars.clients[target.id]); });
+              break;
+            case v.objType.escudos:
+              user.idShield = 0;
+              user.idItemShield = 0;
+              if (sendPackets) this.loopArea(vars.clients[idUser] as any, (target: any) => { if (!target.isNpc) handleProtocol.changeShield(idUser, 0, 0, vars.clients[target.id]); });
+              break;
+            case v.objType.cascos:
+              user.idHelmet = 0;
+              user.idItemHelmet = 0;
+              if (sendPackets) this.loopArea(vars.clients[idUser] as any, (target: any) => { if (!target.isNpc) handleProtocol.changeHelmet(idUser, 0, 0, vars.clients[target.id]); });
+              break;
+            case v.objType.flechas:
+              user.idItemArrow = 0;
+              break;
+          }
+          item.equipped = 0;
+        }
+        toRemove.push(idPos);
+      }
+      if (toRemove.length === 0) return;
+      for (const idPos of toRemove) {
+        if (sendPackets) {
+          this.quitarUserInvItem(idUser, idPos, user.inv[idPos]?.cant ?? 1);
+        } else {
+          delete user.inv[idPos];
+        }
+      }
+      if (sendPackets) handleProtocol.console('Tus ítems newbie han sido removidos por superar el nivel 15.', 'yellow', 1, 0, vars.clients[idUser]);
+    } catch (err) { funct.dumpError(err); }
+  }
 
   bodyNaked(idUser: string): number {
     try {
@@ -735,7 +811,10 @@ class Game {
         if (aumentoMana) handleProtocol.console(`¡Has ganado ${aumentoMana} puntos de maná!`, 'red', 1, 0, client);
         handleProtocol.console(`¡Tu golpe máximo aumento en ${aumentoHIT} puntos!`, 'red', 1, 0, client);
         handleProtocol.console(`¡Tu golpe mínimo aumento en ${aumentoHIT} puntos!`, 'red', 1, 0, client);
+        handleProtocol.playSound(idUser, (vars as any).arSounds.SND_NIVEL, client);
         handleProtocol.actMyLevel(idUser, client);
+
+        if (user.level > 15) this.limpiarItemsNewbie(idUser, true);
       }
       handleProtocol.actExp(user.exp, client);
     } catch (err) { funct.dumpError(err); }
@@ -858,9 +937,26 @@ class Game {
         userAttacked.invisible = 1;
         handleProtocol.invisible(1, v.clients[idUserAttacked]);
         this.deleteUserToAllNpcs(idUserAttacked);
-        setTimeout(() => {
+        // Hide from all nearby players
+        this.loopArea(v.clients[idUserAttacked], (target: any) => {
+          if (!target.isNpc && target.id !== idUserAttacked) {
+            handleProtocol.deleteCharacter(idUserAttacked, v.clients[target.id]);
+          }
+        });
+        clearTimeout(userAttacked.invisibleTimer);
+        userAttacked.invisibleTimer = setTimeout(() => {
           const u = v.personajes[idUserAttacked];
-          if (u) { u.invisible = 0; if (v.clients[idUserAttacked]) handleProtocol.invisible(0, v.clients[idUserAttacked]); }
+          if (u) {
+            u.invisible = 0;
+            if (v.clients[idUserAttacked]) handleProtocol.invisible(0, v.clients[idUserAttacked]);
+            // Re-reveal to nearby players
+            this.loopArea(v.clients[idUserAttacked], (target: any) => {
+              if (!target.isNpc && target.id !== idUserAttacked) {
+                handleProtocol.sendCharacter(u);
+                getSocket().send(v.clients[target.id]);
+              }
+            });
+          }
         }, 20000);
         dmg = 'Invisibilidad';
       } else if (datSpell.removerParalisis) {
@@ -908,21 +1004,39 @@ class Game {
           userAttacked.hp -= dmg;
           if (!userAttacked.isNpc) cancelarSalir(idUserAttacked);
         } else if (datSpell.subeAg === 1) {
-          maxAttr = user.bkAttrAgilidad + 19;
-          if (user.attrAgilidad < maxAttr) {
-            user.attrAgilidad += funct.randomIntFromInterval(datSpell.minAg, datSpell.maxAg);
-            if (user.attrAgilidad > maxAttr) user.attrAgilidad = maxAttr;
-            handleProtocol.updateAgilidad(user.attrAgilidad, v.clients[idUserAttacked], v.cooldownFA);
+          maxAttr = userAttacked.bkAttrAgilidad + 19;
+          if (userAttacked.attrAgilidad < maxAttr) {
+            userAttacked.attrAgilidad += funct.randomIntFromInterval(datSpell.minAg, datSpell.maxAg);
+            if (userAttacked.attrAgilidad > maxAttr) userAttacked.attrAgilidad = maxAttr;
+            handleProtocol.updateAgilidad(userAttacked.attrAgilidad, v.clients[idUserAttacked], v.cooldownFA);
           }
-          user.cooldownAgilidad = +Date.now(); dmg = 'Agilidad';
+          userAttacked.cooldownAgilidad = +Date.now();
+          clearTimeout(userAttacked.buffAgilidadTimer);
+          userAttacked.buffAgilidadTimer = setTimeout(() => {
+            const u = v.personajes[idUserAttacked];
+            if (u) {
+              u.attrAgilidad = u.bkAttrAgilidad;
+              if (v.clients[idUserAttacked]) handleProtocol.updateAgilidad(u.attrAgilidad, v.clients[idUserAttacked], 0);
+            }
+          }, v.cooldownFA);
+          dmg = 'Agilidad';
         } else if (datSpell.subeFz === 1) {
-          maxAttr = user.bkAttrFuerza + 19;
-          if (user.attrFuerza < maxAttr) {
-            user.attrFuerza += funct.randomIntFromInterval(datSpell.minFz, datSpell.maxFz);
-            if (user.attrFuerza > maxAttr) user.attrFuerza = maxAttr;
-            handleProtocol.updateFuerza(user.attrFuerza, v.clients[idUserAttacked], v.cooldownFA);
+          maxAttr = userAttacked.bkAttrFuerza + 19;
+          if (userAttacked.attrFuerza < maxAttr) {
+            userAttacked.attrFuerza += funct.randomIntFromInterval(datSpell.minFz, datSpell.maxFz);
+            if (userAttacked.attrFuerza > maxAttr) userAttacked.attrFuerza = maxAttr;
+            handleProtocol.updateFuerza(userAttacked.attrFuerza, v.clients[idUserAttacked], v.cooldownFA);
           }
-          user.cooldownFuerza = +Date.now(); dmg = 'Fuerza';
+          userAttacked.cooldownFuerza = +Date.now();
+          clearTimeout(userAttacked.buffFuerzaTimer);
+          userAttacked.buffFuerzaTimer = setTimeout(() => {
+            const u = v.personajes[idUserAttacked];
+            if (u) {
+              u.attrFuerza = u.bkAttrFuerza;
+              if (v.clients[idUserAttacked]) handleProtocol.updateFuerza(u.attrFuerza, v.clients[idUserAttacked], 0);
+            }
+          }, v.cooldownFA);
+          dmg = 'Fuerza';
         } else if (datSpell.subeAg === 2) {
           if (idUser == idUserAttacked) { handleProtocol.console('¡No puedes atacarte a ti mismo!', 'white', 1, 0, v.clients[idUser]); return 0; }
           if (!user.criminal && !userAttacked.criminal) {
@@ -1241,7 +1355,7 @@ class Game {
       for (const idPos in user.inv) {
         const item = user.inv[idPos];
         const datObj = (vars.datObj as any)[item.idItem];
-        if (!datObj.newbie && !datObj.noSeCae) this.tirarItem(ws, idPos, item.cant);
+        if ((!datObj.newbie || user.level >= 13) && !datObj.noSeCae) this.tirarItem(ws, idPos, item.cant);
       }
     } catch (err) { funct.dumpError(err); }
   }
@@ -1286,6 +1400,9 @@ class Game {
         this.blockMap(user.map, { x: pos.x - 1, y: pos.y }, 1);
         handleProtocol.console('Cierras la puerta.', 'white', 1, 0, vars.clients[idUser]);
       }
+      this.loopAreaPos(user.map, pos, (target: any) => {
+        if (!target.isNpc) handleProtocol.playSound(idUser, (vars as any).arSounds.SND_PUERTA, vars.clients[target.id]);
+      });
       this.changeObjIndex(user.map, pos, vars.mapa[user.map][pos.y][pos.x].objInfo!.objIndex);
     } catch (err) { funct.dumpError(err); }
   }

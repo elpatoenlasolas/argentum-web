@@ -20,6 +20,7 @@ function getGame() {
     closeForce: (id: string) => void;
     getFreeSpace: (ws: WebSocket, map: number, x: number, y: number) => { x: number; y: number };
     setNewAreas: (ws: WebSocket) => void;
+    limpiarItemsNewbie: (idUser: string, sendPackets?: boolean) => void;
   };
 }
 function getSocket() {
@@ -223,12 +224,23 @@ export async function connect(
 
     const personajeWS = vars.personajes[ws.id];
 
+    // Restore dead state consistency (idBody=8 is the reliable dead marker)
+    if ((personajeWS as any).idBody === 8 || (personajeWS as any).dead) {
+      (personajeWS as any).dead = 1;
+      (personajeWS as any).idHead = 500;
+    }
+
     if (personajeWS.privileges === 1 || personajeWS.privileges === 2) {
       personajeWS.color = '#baedff';
       personajeWS.clan  = '<Dev>';
     } else {
       personajeWS.color = personajeWS.criminal ? 'red' : '#3333ff';
       personajeWS.clan  = '';
+    }
+
+    // Remove newbie items if player has surpassed level 15
+    if ((personajeWS as any).level > 15) {
+      game.limpiarItemsNewbie(ws.id as string, false);
     }
 
     handleProtocol.sendMyCharacter(personajeWS);
