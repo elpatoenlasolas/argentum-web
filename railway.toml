@@ -1,5 +1,6 @@
 [build]
 builder = "nixpacks"
+installCommand = "pnpm install --frozen-lockfile --prod=false"
 buildCommand = "pnpm run build:servidor"
 
 [deploy]
