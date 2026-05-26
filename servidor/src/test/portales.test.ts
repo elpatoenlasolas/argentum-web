@@ -96,7 +96,7 @@ describe('Bug 1 — Distinción portal vs borde mediante objInfo', () => {
 // Bug 2: all-maps.json debe incluir `o` en tiles con objInfo del servidor
 // ─────────────────────────────────────────────────────────────────────────────
 describe('Bug 2 — all-maps.json fusiona objInfo en campo `o`', () => {
-  let allMaps: Record<number, any>;
+  let allMaps: Record<string, any>;
 
   it('all-maps.json debe existir y contener 290 mapas', () => {
     expect(fs.existsSync(ALL_MAPS_PATH)).toBe(true);
@@ -149,7 +149,7 @@ describe('Bug 2 — all-maps.json fusiona objInfo en campo `o`', () => {
     for (let i = 1; i <= 10; i++) {
       if (!fs.existsSync(path.join(MAPAS_SERVER_DIR, `mapa_${i}.json`))) continue;
       const serverTiles = loadServerMap(i);
-      const clientTiles = allMaps[i] ?? allMaps[String(i)];
+      const clientTiles = allMaps[String(i)];
       if (!clientTiles) continue;
 
       for (let y = 1; y <= 100; y++) {
