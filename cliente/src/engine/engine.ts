@@ -141,6 +141,16 @@ export class Engine {
     }
   };
 
+  /** Reset camera and movement animation state. Used on initial spawn so the
+   *  viewport is centered correctly regardless of any previous partial state. */
+  resetCameraState = (): void => {
+    this.user.addtoUserPos.x = 0;
+    this.user.addtoUserPos.y = 0;
+    this.offsetCounterX = 0;
+    this.offsetCounterY = 0;
+    this.user.moving = false;
+  };
+
   clickCanvas = (pos: { x: number; y: number }): void => {
     if (!this.config.ws || this.config.ws.readyState !== WebSocket.OPEN) return;
     this.pkg.setPackageID(this.pkg.serverPacketID.click);

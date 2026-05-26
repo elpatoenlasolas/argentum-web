@@ -764,8 +764,7 @@ export default function PlayPage() {
       html.push(
         <div
           key={i}
-          className={`${s.itemCell} ${selectItem === i ? s.itemCellSelected : ''}`}
-          style={{ opacity: item && !item.validUser ? 0.5 : 1 }}
+          className={`${s.itemCell} ${selectItem === i ? s.itemCellSelected : ''} ${item && !item.validUser ? s.itemCellInvalid : ''}`}
           onClick={() => handleSelectItem(i)}
           onDoubleClick={() => { if (item) (engineRef.current as any)?.game.equiparItem(i, item.idItem); }}
         >
@@ -815,18 +814,21 @@ export default function PlayPage() {
     const html = [];
     for (let i = 0; i < 25; i++) {
       const item = trade.itemsTrade[i];
+      const invalid = !!(item && !item.validUser);
       html.push(
         <div
           key={i}
           onClick={() => selectItemTrade(i)}
           style={{
-            width: 40, height: 40, border: trade.idPosTrade === i ? '1px solid #d4a84b' : '1px solid #333',
+            width: 40, height: 40, position: 'relative',
+            border: trade.idPosTrade === i ? '1px solid #d4a84b' : '1px solid #333',
             backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center',
             backgroundImage: item ? `url("${item.imgItem}")` : 'none',
             cursor: 'pointer', backgroundColor: '#1a1a1a',
-            opacity: item && !item.validUser ? 0.5 : 1,
           }}
-        />
+        >
+          {invalid && <div style={{ position: 'absolute', inset: 0, background: 'rgba(255,70,70,0.32)', pointerEvents: 'none' }} />}
+        </div>
       );
     }
     return html;
@@ -836,6 +838,7 @@ export default function PlayPage() {
     const html = [];
     for (let i = 1; i < 26; i++) {
       const item = trade.itemsUser[i];
+      const invalid = !!(item && !item.validUser);
       html.push(
         <div
           key={i}
@@ -846,9 +849,9 @@ export default function PlayPage() {
             backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center',
             backgroundImage: item ? `url("${item.imgItem}")` : 'none',
             cursor: 'pointer', backgroundColor: '#1a1a1a',
-            opacity: item && !item.validUser ? 0.5 : 1,
           }}
         >
+          {invalid && <div style={{ position: 'absolute', inset: 0, background: 'rgba(255,70,70,0.32)', pointerEvents: 'none' }} />}
           {item?.cant > 1 && <span style={{ position: 'absolute', bottom: 0, right: 1, fontSize: 9, color: '#fff' }}>{item.cant}</span>}
           {!!item?.equipped && <span style={{ position: 'absolute', top: 0, left: 1, fontSize: 9, color: '#d4a84b' }}>E</span>}
         </div>
@@ -883,6 +886,7 @@ export default function PlayPage() {
     const slots = [];
     for (let i = 1; i <= 24; i++) {
       const item = boveda.itemsUser[i];
+      const invalid = !!(item && !item.validUser);
       slots.push(
         <div
           key={i}
@@ -894,6 +898,7 @@ export default function PlayPage() {
             cursor: 'pointer', backgroundColor: '#1a1a1a', position: 'relative',
           }}
         >
+          {invalid && <div style={{ position: 'absolute', inset: 0, background: 'rgba(255,70,70,0.32)', pointerEvents: 'none' }} />}
           {item?.cant > 1 && <span style={{ position: 'absolute', bottom: 0, right: 1, fontSize: 9, color: '#fff' }}>{item.cant}</span>}
           {!!item?.equipped && <span style={{ position: 'absolute', top: 0, left: 1, fontSize: 9, color: '#d4a84b' }}>E</span>}
         </div>

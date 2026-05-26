@@ -220,6 +220,11 @@ export class Messages {
     this.engine.setPersonaje(tmpPersonaje as Personaje);
     this.engine.setMapData(this.config.mapNumber, this.user.pos, this.user.id);
 
+    // Reset camera/movement animation state on spawn so the viewport
+    // is centered correctly on the spawn tile regardless of any previous
+    // partial movement state (mirrors what respawnMe does on teleport).
+    this.engine.resetCameraState();
+
     if (!this.config.engineStart) {
       this.engine.loop();
       this.config.engineStart = true;

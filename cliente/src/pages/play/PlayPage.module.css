@@ -543,6 +543,14 @@
   border-color: var(--pp-accent);
   background: rgba(212, 168, 75, 0.15);
 }
+.itemCellInvalid::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 70, 70, 0.32);
+  pointer-events: none;
+  border-radius: 2px;
+}
 .itemGraphic {
   width: 36px;
   height: 36px;
