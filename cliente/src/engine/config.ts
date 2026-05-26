@@ -97,7 +97,7 @@ const config: EngineConfig = {
   PROD_SERVER_ENDPOINT: 'wss://argentum-web-production.up.railway.app',
   LOCAL_SERVER_ENDPOINT: 'ws://127.0.0.1:8080',
 
-  canvasSize: { width: 800, height: 800 },
+  canvasSize: { width: 800, height: 544 },
 
   TileBufferSize: 9,
   XMinMapSize: 1,

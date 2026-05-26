@@ -8,11 +8,15 @@
  *   canvasSize = (2*V - 1) * 32
  *
  *   The only valid canvas sizes are those where V is a positive integer:
- *     V=9  → 544px  (17 tiles visible, 19 rendered) — aoweb original
+ *     V=9  → 544px  (17 tiles visible) — used for Y axis (height)
  *     V=10 → 608px  (19 tiles)
  *     V=11 → 672px  (21 tiles)
  *     V=12 → 736px  (23 tiles)
- *     V=13 → 800px  (25 tiles) — NewAO current
+ *     V=13 → 800px  (25 tiles) — used for X axis (width)
+ *
+ *   NewAO canvas: 800×600 px (original AO resolution, V_X=13 / V_Y=9)
+ *   The 800px width fills exactly 25 tiles; the 600px height uses 17 tiles (544px)
+ *   centered ~272px from top, with 56px blank space at the bottom of the canvas.
  *     V=14 → 864px  (27 tiles) — next valid step up
  *
  *   720px and 840px are NOT valid — they produce non-integer V (22.5 and 26.25

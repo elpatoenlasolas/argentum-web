@@ -157,7 +157,7 @@ export default function PlayPage() {
   const [gameScale, setGameScale] = useState(1);
   useEffect(() => {
     const TOP_H = 138; // 120px bar + 6px margin-top + 12px margin-bottom
-    const CONTENT_H = 900; // 800 canvas + 92 hotbar + 8 hotbar margin
+    const CONTENT_H = 644; // 544 canvas + 92 hotbar + 8 hotbar margin
     const CONTENT_W = 800;
     const RIGHT_W = 296; // 280 rightPanel + 16 padding
     const updateScale = () => {
@@ -474,11 +474,11 @@ export default function PlayPage() {
     const el = e.target as HTMLCanvasElement;
     const rect = el.getBoundingClientRect();
     const xCanvas = (e.clientX - rect.left) * (800 / rect.width);
-    const yCanvas = (e.clientY - rect.top) * (800 / rect.height);
+    const yCanvas = (e.clientY - rect.top) * (544 / rect.height);
     const usr = engineRef.current ? (engineRef.current as any).user : null;
     if (!usr) return;
-    const posX = Math.round(usr.pos.x + xCanvas / 32 - 800 / 64);
-    const posY = Math.round(usr.pos.y + yCanvas / 32 - 800 / 64);
+    const posX = Math.round(usr.pos.x + xCanvas / 32 - 800 / 64);  // V_X=13: center at 800/2=400
+    const posY = Math.round(usr.pos.y + yCanvas / 32 - 544 / 64);  // V_Y=9: center at 544/2=272
     engineRef.current?.engine.clickCanvas({ x: posX, y: posY });
   }, []);
 
@@ -1300,14 +1300,14 @@ export default function PlayPage() {
             style={{ zoom: gameScale }}
           >
             <div className={s.canvasWrapper}>
-              <canvas ref={backgroundRef} width={800} height={800} id="background" style={{ position: 'absolute', top: 0, left: 0 }} />
-              <canvas ref={itemsRef} width={800} height={800} id="items" style={{ position: 'absolute', top: 0, left: 0 }} />
-              <canvas ref={foregroundRef} width={800} height={800} id="foreground" style={{ position: 'absolute', top: 0, left: 0 }} />
-              <canvas ref={techosRef} width={800} height={800} id="techos" style={{ position: 'absolute', top: 0, left: 0 }} />
-              <canvas ref={textosRef} width={800} height={800} id="textos" style={{ position: 'absolute', top: 0, left: 0 }} />
+              <canvas ref={backgroundRef} width={800} height={544} id="background" style={{ position: 'absolute', top: 0, left: 0 }} />
+              <canvas ref={itemsRef} width={800} height={544} id="items" style={{ position: 'absolute', top: 0, left: 0 }} />
+              <canvas ref={foregroundRef} width={800} height={544} id="foreground" style={{ position: 'absolute', top: 0, left: 0 }} />
+              <canvas ref={techosRef} width={800} height={544} id="techos" style={{ position: 'absolute', top: 0, left: 0 }} />
+              <canvas ref={textosRef} width={800} height={544} id="textos" style={{ position: 'absolute', top: 0, left: 0 }} />
               <canvas
                 width={800}
-                height={800}
+                height={544}
                 id="mouseEvent"
                 onClick={handleClickCanvas}
                 onContextMenu={e => {
@@ -1483,7 +1483,7 @@ export default function PlayPage() {
           </div>
 
           {/* Right: char card + stats */}
-          <div className={s.rightPanel} style={{ height: `${900 * gameScale}px` }}>
+          <div className={s.rightPanel} style={{ height: `${644 * gameScale}px` }}>
 
             {/* Char card */}
             <div className={s.charCard}>

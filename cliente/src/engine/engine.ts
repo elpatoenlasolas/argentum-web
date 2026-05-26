@@ -386,8 +386,8 @@ export class Engine {
     let ScreenX = 0;
     let ScreenY = 0;
 
-    let minY = tileY - 13 - this.config.TileBufferSize + 2;
-    let maxY = tileY + 14 + this.config.TileBufferSize;
+    let minY = tileY - 9 - this.config.TileBufferSize + 2;
+    let maxY = tileY + 10 + this.config.TileBufferSize;
     let minX = tileX - 13 - this.config.TileBufferSize + 2;
     let maxX = tileX + 14 + this.config.TileBufferSize;
 
@@ -437,8 +437,8 @@ export class Engine {
     let ScreenX = 0;
     let ScreenY = 0;
 
-    const screenminY = tileY - 13;
-    const screenmaxY = tileY + 14;
+    const screenminY = tileY - 9;
+    const screenmaxY = tileY + 10;
     const screenminX = tileX - 13;
     const screenmaxX = tileX + 14;
 
@@ -475,13 +475,13 @@ export class Engine {
     let ScreenX = 0;
     let ScreenY = 0;
 
-    const screenminY = tileY - 14;
-    const screenmaxY = tileY + 13;
+    const screenminY = tileY - 10;
+    const screenmaxY = tileY + 9;
     const screenminX = tileX - 14;
     const screenmaxX = tileX + 13;
 
-    const screenminY2 = tileY - 13;
-    const screenmaxY2 = tileY + 14;
+    const screenminY2 = tileY - 9;
+    const screenmaxY2 = tileY + 10;
     const screenminX2 = tileX - 13;
     const screenmaxX2 = tileX + 14;
 
