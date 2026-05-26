@@ -177,6 +177,7 @@ export default function PlayPage() {
   const [debugData, setDebugData] = useState<DebugData | null>(null);
   const [showInventary, setShowInventary] = useState(true);
   const [showModalControlPanel, setShowModalControlPanel] = useState(false);
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [tmpKeyCodeDefault, setTmpKeyCodeDefault] = useState<KeyCodeDefault>(() => ({ ...DEFAULT_KEYS }));
   const [charKeyCodeDefault, setCharKeyCodeDefault] = useState<Record<number, string>>({});
   const [gameToast, setGameToast] = useState<string | null>(null);
@@ -948,14 +949,14 @@ export default function PlayPage() {
       {/* Control Panel Modal */}
       {showModalControlPanel && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.6)' }} onClick={() => setShowModalControlPanel(false)} />
+          <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.6)' }} onClick={() => { setShowModalControlPanel(false); setShowExitConfirm(false); }} />
           <div style={{
             position: 'relative', background: '#141414', border: '1px solid #333', borderRadius: 6,
             padding: 24, minWidth: 320, zIndex: 1,
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
               <span style={{ color: '#d4a84b', fontWeight: 700, letterSpacing: 2 }}>OPCIONES</span>
-              <span style={{ cursor: 'pointer', color: '#888' }} onClick={() => setShowModalControlPanel(false)}>✕</span>
+              <span style={{ cursor: 'pointer', color: '#888' }} onClick={() => { setShowModalControlPanel(false); setShowExitConfirm(false); }}>✕</span>
             </div>
             <div style={{ color: '#888', fontSize: 11, marginBottom: 8, letterSpacing: 1 }}>TECLAS</div>
             {[
@@ -982,16 +983,22 @@ export default function PlayPage() {
                 />
               </div>
             ))}
-            <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
+            <div style={{ display: 'flex', gap: 8, marginTop: 16, position: 'relative' }}>
               <button onClick={restoreDefaultKeys} style={{ flex: 1, padding: '6px 0', background: '#222', border: '1px solid #555', color: '#aaa', cursor: 'pointer' }}>RESTAURAR</button>
-              <button onClick={saveChangesKeys} style={{ flex: 1, padding: '6px 0', background: '#222', border: '1px solid #555', color: '#aaa', cursor: 'pointer' }}>GUARDAR</button>
+              <button onClick={() => { saveChangesKeys(); setShowModalControlPanel(false); }} style={{ flex: 1, padding: '6px 0', background: '#222', border: '1px solid #555', color: '#aaa', cursor: 'pointer' }}>GUARDAR</button>
               <button
-                onClick={() => {
-                  if (config?.ws) { config.ws.onclose = () => {}; config.ws.close(); }
-                  window.location.href = '/home';
-                }}
+                onClick={() => setShowExitConfirm(true)}
                 style={{ flex: 1, padding: '6px 0', background: '#2a0a0a', border: '1px solid #800', color: '#f88', cursor: 'pointer' }}
               >SALIR</button>
+              {showExitConfirm && (
+                <div style={{ position: 'absolute', bottom: 56, left: 0, right: 0, background: '#1a0808', border: '1px solid #800', borderRadius: 4, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <span style={{ color: '#f88', fontSize: 13, textAlign: 'center' }}>¿Seguro que querés salir del juego?</span>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button onClick={() => { if (config?.ws) { config.ws.onclose = () => {}; config.ws.close(); } window.location.href = '/home'; }} style={{ flex: 1, padding: '5px 0', background: '#3a0a0a', border: '1px solid #a00', color: '#f88', cursor: 'pointer', borderRadius: 3 }}>SÍ, SALIR</button>
+                    <button onClick={() => setShowExitConfirm(false)} style={{ flex: 1, padding: '5px 0', background: '#222', border: '1px solid #555', color: '#aaa', cursor: 'pointer', borderRadius: 3 }}>CANCELAR</button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>

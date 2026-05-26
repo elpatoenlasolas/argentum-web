@@ -44,7 +44,6 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   width: 100vw;
   height: 100vh;
   background: var(--pp-bg-deep);
@@ -53,7 +52,8 @@
 .gameWrapper {
   display: flex;
   flex-direction: column;
-  flex: 0 0 auto;
+  flex: 1;
+  min-height: 0;
   width: fit-content;
   overflow: hidden;
 }
@@ -382,7 +382,7 @@
 .rightPanel {
   width: 280px;
   flex-shrink: 0;
-  align-self: stretch;
+  align-self: tret;
   display: flex;
   flex-direction: column;
   overflow-y: auto;
@@ -875,7 +875,7 @@
   color: var(--pp-muted);
   font-size: 10px;
   letter-spacing: 1.5px;
-  padding: 6px 12px;
+  padding: 4px 12px;
   cursor: pointer;
   font-family: 'Eagle Lake', serif;
   text-align: center;
