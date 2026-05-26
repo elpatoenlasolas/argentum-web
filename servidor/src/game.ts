@@ -556,9 +556,9 @@ class Game {
       const user = vars.personajes[ws.id] as any;
       if (_hops > 0) {}
 
-      // Block entry to NEWBIE-restricted maps for players above level 15
-      if (_hops === 0 && (vars.mapData[numMap] as any)?.restringir === 'NEWBIE' && user.level > 15) {
-        handleProtocol.console('No puedes entrar a la Dungeon Newbie siendo mayor a nivel 15.', 'white', 1, 0, ws);
+      // Block entry to NEWBIE-restricted maps for players above level 12
+      if (_hops === 0 && (vars.mapData[numMap] as any)?.restringir === 'NEWBIE' && user.level > 12) {
+        handleProtocol.console('No puedes entrar a la Dungeon Newbie siendo mayor a nivel 12.', 'white', 1, 0, ws);
         return;
       }
 
@@ -682,7 +682,7 @@ class Game {
           delete user.inv[idPos];
         }
       }
-      if (sendPackets) handleProtocol.console('Tus ítems newbie han sido removidos por superar el nivel 15.', 'yellow', 1, 0, vars.clients[idUser]);
+      if (sendPackets) handleProtocol.console('Tus ítems newbie han sido removidos por llegar al nivel 13.', 'yellow', 1, 0, vars.clients[idUser]);
     } catch (err) { funct.dumpError(err); }
   }
 

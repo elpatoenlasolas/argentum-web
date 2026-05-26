@@ -238,8 +238,8 @@ export async function connect(
       personajeWS.clan  = '';
     }
 
-    // Remove newbie items if player has surpassed level 15
-    if ((personajeWS as any).level > 15) {
+    // Remove newbie items if player has reached level 13
+    if ((personajeWS as any).level === 13) {
       game.limpiarItemsNewbie(ws.id as string, false);
     }
 
