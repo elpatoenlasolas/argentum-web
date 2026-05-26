@@ -157,12 +157,12 @@ export default function PlayPage() {
   // Game scale to fit viewport
   const [gameScale, setGameScale] = useState(1);
   useEffect(() => {
-    const TOP_H = 120; // top console bar
-    const CONTENT_H = 905; // 800 canvas + 105 hotbar
+    const TOP_H = 138; // 120px bar + 6px margin-top + 12px margin-bottom
+    const CONTENT_H = 900; // 800 canvas + 92 hotbar + 8 hotbar margin
     const CONTENT_W = 800;
     const RIGHT_W = 296; // 280 rightPanel + 16 padding
     const updateScale = () => {
-      const scaleH = (window.innerHeight - TOP_H) / (CONTENT_H + 10);
+      const scaleH = (window.innerHeight - TOP_H) / CONTENT_H;
       const scaleW = (window.innerWidth - RIGHT_W) / CONTENT_W;
       setGameScale(Math.min(1, scaleH, scaleW));
     };
@@ -1367,7 +1367,7 @@ export default function PlayPage() {
           </div>
 
           {/* Right: char card + stats */}
-          <div className={s.rightPanel}>
+          <div className={s.rightPanel} style={{ height: `${900 * gameScale}px` }}>
 
             {/* Char card */}
             <div className={s.charCard}>

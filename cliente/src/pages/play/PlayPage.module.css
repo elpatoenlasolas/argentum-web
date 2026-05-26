@@ -56,10 +56,11 @@
   min-height: 0;
   width: fit-content;
   overflow: hidden;
+  justify-content: center;
 }
 .gameRow {
   display: flex;
-  flex: 1;
+  flex: 0 0 auto;
   overflow: hidden;
 }
 .leftCol {
@@ -382,7 +383,7 @@
 .rightPanel {
   width: 280px;
   flex-shrink: 0;
-  align-self: tret;
+  align-self: flex-start;
   display: flex;
   flex-direction: column;
   overflow-y: auto;
