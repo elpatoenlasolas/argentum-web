@@ -222,8 +222,6 @@ class Game {
         const item = this.objMap(user.map, user.pos) as any;
         const datObj = vars.datObj[item.objIndex] as any;
 
-        if (!datObj.agarrable) return;
-
         if (datObj.objType == (vars as any).objType.dinero) {
           user.gold += item.amount;
           handleProtocol.actGold(user.gold, ws);
