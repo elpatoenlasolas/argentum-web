@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Inits } from '../../engine/inits';
+import inits from '../../engine/inits';
+import { useGameStore } from '../../store/gameStore';
 import { RenderCharacters } from '../../engine/renderCharacters';
 import styles from './HomePage.module.css';
 
@@ -25,8 +26,7 @@ interface Character {
 }
 
 // ── Singleton inits (shared with engine) ─────────────────────────────────────
-
-const inits = new Inits();
+// inits is the module-level singleton from engine/inits.ts
 
 // ── CharCard ─────────────────────────────────────────────────────────────────
 
@@ -151,13 +151,29 @@ export default function HomePage() {
   const [characters, setCharacters]     = useState<Character[]>([]);
   const [loadingChars, setLoadingChars] = useState(false);
   const [initsReady, setInitsReady]     = useState(false);
+  const [resourcesReady, setResourcesReady] = useState(
+    () => inits.loaded && Object.keys(inits.mapa).length >= 290
+  );
+
+  const mapasCargados = useGameStore(s => s.mapasCargados);
 
   // Delete modal
   const [deleteTarget, setDeleteTarget] = useState<Character | null>(null);
 
   // ── Load inits once ────────────────────────────────────────────────────────
   useEffect(() => {
-    inits.initialize().then(() => setInitsReady(true));
+    if (resourcesReady) {
+      setInitsReady(true);
+      return;
+    }
+    useGameStore.getState().setLoadingProgress(290, 0);
+    Promise.all([
+      inits.initialize(),
+      inits.loadMaps(),
+    ]).then(() => {
+      setInitsReady(true);
+      setResourcesReady(true);
+    });
   }, []);
 
   // ── Check session on mount ────────────────────────────────────────────────
@@ -321,6 +337,18 @@ export default function HomePage() {
           onClose={() => setDeleteTarget(null)}
           onDeleted={reloadChars}
         />
+      )}
+
+      {!resourcesReady && (
+        <div className={styles.loadingOverlay}>
+          <div className={styles.loadingText}>Cargando Argentum...</div>
+          <div className={styles.loadingBarTrack}>
+            <div
+              className={styles.loadingBarFill}
+              style={{ width: mapasCargados > 0 ? `${(mapasCargados / 290) * 100}%` : '8%' }}
+            />
+          </div>
+        </div>
       )}
     </div>
   );

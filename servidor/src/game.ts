@@ -64,6 +64,7 @@ class Game {
     if (!g) return false;
     return (
       (g[1] >= 1505 && g[1] <= 1520 && !g[2]) ||
+      (g[1] >= 12439 && g[1] <= 12454 && !g[2]) ||
       (g[1] >= 5665 && g[1] <= 5680 && !g[2]) ||
       (g[1] >= 13547 && g[1] <= 13562 && !g[2])
     );
@@ -221,7 +222,7 @@ class Game {
         const item = this.objMap(user.map, user.pos) as any;
         const datObj = vars.datObj[item.objIndex] as any;
 
-        if (datObj.agarrable) return;
+        if (!datObj.agarrable) return;
 
         if (datObj.objType == (vars as any).objType.dinero) {
           user.gold += item.amount;

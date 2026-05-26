@@ -205,10 +205,10 @@ export class Messages {
 
     console.log('[getMyCharacter] map:', this.config.mapNumber, 'pos:', this.user.pos);
 
-    // Load all 290 maps before entering — ensures tile exits work from the first step
-    // and gives NPC graphics time to preload while the loading screen is still visible.
-    if (Object.keys(this.inits.mapa).length < 290) {
-      await this.inits.loadMaps();
+    // Load only the current map before entering — 1 fetch, instant entry.
+    // The remaining 289 maps are loaded from all-maps.json in the background.
+    if (!this.inits.mapa[this.config.mapNumber]) {
+      await this.inits.loadMap(this.config.mapNumber);
     }
 
     // Preload graphics for the current map — blocking so the background is fully
@@ -227,8 +227,11 @@ export class Messages {
 
     this.engine.renderBackground(0, 0);
 
-    // Preload adjacent maps in background — non-blocking
+    // Preload adjacent maps graphics + background-load all remaining maps from all-maps.json
     this.inits.loadAdjacentMaps(this.config.mapNumber);
+    if (Object.keys(this.inits.mapa).length < 290) {
+      this.inits.loadMaps(); // non-blocking — populates mapa[] in background
+    }
 
     console.log('[getMyCharacter] done');
     } catch (err) {

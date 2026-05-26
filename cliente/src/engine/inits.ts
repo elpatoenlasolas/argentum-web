@@ -37,26 +37,36 @@ export class Inits {
   };
 
   loadMaps = async (): Promise<void> => {
-    const CONCURRENCY = 20;
-    this.mapasCargados = 0;
+    try {
+      const response = await fetch('/static/mapas/all-maps.json');
+      if (!response.ok) throw new Error(`all-maps.json: HTTP ${response.status}`);
 
-    useGameStore.getState().setLoadingProgress(290, 0);
+      const allMaps: Record<string, MapTile[][]> = await response.json();
 
-    const failed: unknown[] = [];
-    for (let i = 1; i <= 290; i += CONCURRENCY) {
-      const batch = [];
-      for (let j = i; j < i + CONCURRENCY && j <= 290; j++) {
-        batch.push(this.loadMap(j));
+      for (const [key, tiles] of Object.entries(allMaps)) {
+        const mapNum = Number(key);
+        if (!this.mapa[mapNum]) {
+          this.mapa[mapNum] = tiles as MapTile[][];
+          if (!this.mapData[mapNum]) this.createMapData(mapNum);
+          this.mapasCargados++;
+        }
       }
-      const results = await Promise.allSettled(batch);
-      results.filter(r => r.status === 'rejected').forEach(r => failed.push((r as PromiseRejectedResult).reason));
-    }
 
-    if (failed.length > 0) {
-      console.error(`[Inits] ${failed.length} mapas fallaron al cargar:`, failed);
+      useGameStore.getState().setMapasCargados(this.mapasCargados);
+      await this.buildMapAdjacency();
+    } catch (err) {
+      console.error('[Inits] all-maps.json failed, falling back to individual fetches:', err);
+      // Fallback: load remaining maps individually in batches
+      const CONCURRENCY = 20;
+      for (let i = 1; i <= 290; i += CONCURRENCY) {
+        const batch: Promise<void>[] = [];
+        for (let j = i; j < i + CONCURRENCY && j <= 290; j++) {
+          if (!this.mapa[j]) batch.push(this.loadMap(j));
+        }
+        await Promise.allSettled(batch);
+      }
+      await this.buildMapAdjacency();
     }
-
-    await this.buildMapAdjacency();
   };
 
   buildMapAdjacency = async (): Promise<void> => {
@@ -134,41 +144,49 @@ export class Inits {
   };
 
   loadObjs = async (): Promise<void> => {
+    if (Object.keys(this.objs).length > 0) return;
     const response = await fetch('/static/init/objs.json');
     this.objs = await response.json();
   };
 
   loadHeads = async (): Promise<void> => {
+    if (Object.keys(this.heads).length > 0) return;
     const response = await fetch('/static/init/heads.json');
     this.heads = await response.json();
   };
 
   loadBodies = async (): Promise<void> => {
+    if (Object.keys(this.bodies).length > 0) return;
     const response = await fetch('/static/init/bodies.json');
     this.bodies = await response.json();
   };
 
   loadGraphics = async (): Promise<void> => {
+    if (Object.keys(this.graphics).length > 0) return;
     const response = await fetch('/static/init/graficos.json');
     this.graphics = await response.json();
   };
 
   loadArmas = async (): Promise<void> => {
+    if (Object.keys(this.armas).length > 0) return;
     const response = await fetch('/static/init/armas.json');
     this.armas = await response.json();
   };
 
   loadEscudos = async (): Promise<void> => {
+    if (Object.keys(this.escudos).length > 0) return;
     const response = await fetch('/static/init/escudos.json');
     this.escudos = await response.json();
   };
 
   loadCascos = async (): Promise<void> => {
+    if (Object.keys(this.cascos).length > 0) return;
     const response = await fetch('/static/init/cascos.json');
     this.cascos = await response.json();
   };
 
   loadFxs = async (): Promise<void> => {
+    if (Object.keys(this.fxs).length > 0) return;
     const response = await fetch('/static/init/fxs.json');
     this.fxs = await response.json();
   };

@@ -261,6 +261,11 @@ export default function PlayPage() {
 
     buildCharKeyCodeDefault(initialKeys);
 
+    // If resources were pre-loaded at Home, skip the loading screen entirely
+    if (instances.inits.loaded && Object.keys(instances.inits.mapa).length >= 290) {
+      useGameStore.getState().setLoading(false);
+    }
+
     (async () => {
       await instances.engine.initCanvas();
       instances.connection.startWebSocket();
@@ -306,10 +311,13 @@ export default function PlayPage() {
       const engine = eng.engine;
       if (!user?.pos || !inits?.mapa) return;
       const { x, y } = user.pos;
+      // Visual position accounts for ongoing animation offset
+      const visualX = x - (user.addtoUserPos?.x ?? 0);
+      const visualY = y - (user.addtoUserPos?.y ?? 0);
       const grid: DebugCell[] = [];
       for (let dy = -R; dy <= R; dy++) {
         for (let dx = -R; dx <= R; dx++) {
-          const ax = x + dx, ay = y + dy;
+          const ax = visualX + dx, ay = visualY + dy;
           const tile = inits.mapa[map]?.[ay]?.[ax];
           const cell = inits.mapData[map]?.[ay]?.[ax];
           const occupantId = cell?.id;
@@ -325,7 +333,7 @@ export default function PlayPage() {
           });
         }
       }
-      setDebugData({ x, y, map, grid });
+      setDebugData({ x: visualX, y: visualY, map, grid });
     }, 100);
     return () => clearInterval(interval);
   }, []);

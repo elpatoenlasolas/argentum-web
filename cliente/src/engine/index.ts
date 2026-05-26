@@ -12,7 +12,7 @@ export { Connection } from './connection/connection';
 export type { Personaje, GrhFrame, MapTile, MapDataCell, BodyData, CascoData, ObjData, FxData, EngineItemSlot, EngineSpellSlot } from './types';
 
 import { Engine } from './engine';
-import { Inits } from './inits';
+import inits, { Inits } from './inits';
 import { User } from './user';
 import engineConfig from './config';
 import type { EngineConfig } from './config';
@@ -36,7 +36,6 @@ export interface EngineInstances {
 }
 
 export function createEngine(refCanvas: RefCanvas): EngineInstances {
-  const inits = new Inits();
   const user = new User();
   const pkg = new Package();
   const game = new Game(inits, user, pkg, engineConfig);

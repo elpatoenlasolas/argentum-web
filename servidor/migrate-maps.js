@@ -49,6 +49,13 @@ const CLIENT_OUT = path.join(__dirname, '../cliente/public/static/mapas');
 const MAP_HEADER_BYTES = 2 + 255 + 4 + 4 + 8; // 273
 const INF_HEADER_BYTES = 8 + 2;                 // 10
 
+// ─── Manual tileExit patches (not in VB6 binary, added by aoweb devs) ────────
+// These are manually-authored teleport tiles absent from the original .inf files.
+const MANUAL_TILE_EXITS = {
+  1:   { 42: { 58: { map: 273, x: 23, y: 70 } } },   // mapa1 catacumbs entrance → mapa273
+  273: { 63: { 19: { map: 1,   x: 50, y: 50 } } },   // mapa273 catacumbs exit → mapa1
+};
+
 // ─── Simple sequential binary reader ─────────────────────────────────────────
 class BinReader {
   constructor(buf) {
@@ -127,7 +134,7 @@ function migrateMap(n) {
 
       if (Object.keys(sTile).length) serverTiles[y][x] = sTile;
 
-      // ── Build client tile (graphics + blocked only — the rest is server-side) ─
+      // ── Build client tile (graphics + blocked + tileExit flag) ─────────────
       const cTile = {};
 
       const cg = {};
@@ -138,8 +145,25 @@ function migrateMap(n) {
       if (Object.keys(cg).length) cTile.g = cg;
 
       if (blocked) cTile.b = 1;
+      if (tileExit) cTile.tileExit = tileExit;
 
       if (Object.keys(cTile).length) clientTiles[y][x] = cTile;
+    }
+  }
+
+  // ── Apply manual tileExit patches ───────────────────────────────────────────
+  const patches = MANUAL_TILE_EXITS[n];
+  if (patches) {
+    for (const [yStr, xs] of Object.entries(patches)) {
+      for (const [xStr, te] of Object.entries(xs)) {
+        const y = Number(yStr), x = Number(xStr);
+        if (!serverTiles[y]) serverTiles[y] = {};
+        if (!serverTiles[y][x]) serverTiles[y][x] = {};
+        serverTiles[y][x].tileExit = te;
+        if (!clientTiles[y]) clientTiles[y] = {};
+        if (!clientTiles[y][x]) clientTiles[y][x] = {};
+        clientTiles[y][x].tileExit = te;
+      }
     }
   }
 

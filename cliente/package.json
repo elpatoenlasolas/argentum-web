@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:maps": "node scripts/build-maps.js",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest"

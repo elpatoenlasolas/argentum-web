@@ -151,8 +151,11 @@ function eventClick(ws: any) {
       if (game.hayObj(user.map, checkPos)) {
         const objMap = game.objMap(user.map, checkPos);
         const obj = v.datObj[objMap.objIndex];
-        if (obj.objType == v.objType.puerta) game.openDoor(ws.id, checkPos, objMap, obj);
-        handleProtocol.console(`${obj.name} - ${objMap.amount}`, 'white', 1, 0, ws);
+        if (obj.objType == v.objType.puerta) {
+          game.openDoor(ws.id, checkPos, objMap, obj);
+        } else {
+          handleProtocol.console(`${obj.name} - ${objMap.amount}`, 'white', 1, 0, ws);
+        }
         return true;
       }
       return false;
@@ -421,17 +424,12 @@ function position(ws: any) {
     // Check tileExit on the destination tile (same logic as aoweb)
     const tileExit = (v.mapa[user.map]?.[posY]?.[posX] as any)?.tileExit;
 
-    // Temporary diagnostic log
-    if (posY <= 10 || posY >= 91 || posX <= 10 || posX >= 91) {
-      console.log(`[POS-DBG] map=${user.map} pos=(${posX},${posY}) tileExit=${JSON.stringify(tileExit)} mapaLoaded=${!!v.mapa[user.map]}`);
-    }
-
     if (typeof tileExit !== 'undefined') {
       if (!v.mapa[tileExit.map]) {
         handleProtocol.console(`[Servidor] El mapa ${tileExit.map} no está cargado.`, '#FF4444', 0, 0, ws);
         return;
       }
-      if (user.debug) handleProtocol.console(`[DBG] EXIT mapa${user.map} → mapa${tileExit.map} (${tileExit.x},${tileExit.y})`, '#ff9900', 0, 0, ws);
+      if (user.debug) handleProtocol.console(`[DBG] EXIT mapa${user.map}(${posX},${posY}) → mapa${tileExit.map}(${tileExit.x},${tileExit.y})`, '#ff9900', 0, 0, ws);
       npcs.deleteUserToAllNpcs(ws.id);
       game.telep(ws, tileExit.map, tileExit.x, tileExit.y);
       return;
@@ -522,7 +520,7 @@ function position(ws: any) {
           if (game.hayObj(user.map, pos)) {
             const item = game.objMap(user.map, pos);
             const obj = v.datObj[item.objIndex];
-            if (obj.objType == v.objType.puerta && item.objIndex == obj.indexAbierta) {
+            if (obj && obj.objType == v.objType.puerta && item.objIndex == obj.indexAbierta) {
               handleProtocol.blockMap(user.map, pos, 0, ws);
               handleProtocol.blockMap(user.map, { x: pos.x - 1, y: pos.y }, 0, ws);
             }

@@ -16,7 +16,7 @@ import { LoadMaps } from './loadMaps';
 import { LoadObjs } from './loadObjs';
 import { LoadSpells } from './loadSpells';
 import { closePj } from './socket';
-import { dbConnect } from './db/mongodb';
+import { dbConnect, clientPromise } from './db/mongodb';
 import passportInstance from './passport';
 import apiRouter from './routes';
 
@@ -48,7 +48,7 @@ app.use(session({
   resave: false,
   saveUninitialized: false,
   store: MongoStore.create({
-    mongoUrl: process.env.MONGO_URL ?? 'mongodb://localhost:27017/aoweb',
+    clientPromise,
     ttl: 7 * 24 * 60 * 60, // 7 days
   }),
   cookie: {

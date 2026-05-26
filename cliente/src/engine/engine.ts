@@ -61,6 +61,8 @@ export class Engine {
   private posYDescClient: number = 0;
   private timeMoveDescClient: number = 0;
   private timeWalk: number = 0;
+  private stepAudio: HTMLAudioElement | null = null;
+  private respawning: boolean = false;
 
   canvas: Record<CanvasLayer, CanvasLayerData> = {} as Record<CanvasLayer, CanvasLayerData>;
   private keydown: Record<number, boolean> = {};
@@ -273,6 +275,9 @@ export class Engine {
 
   check = (): void => {
     const { showInputText, keyCodeDefault } = useGameStore.getState();
+    // Snapshot mutable state at frame start to prevent mid-frame mutation by event listeners
+    const queueSnapshot = [...this.directionQueue];
+    const keydownSnapshot = { ...this.keydown };
 
     if (!this.user.moving && this.user.pos.x > 0 && this.user.pos.y > 0 && !showInputText) {
       const kc = this.config.nameKeyCode;
@@ -282,10 +287,10 @@ export class Engine {
         [keyCodeDefault[kc.flechaArriba],    this.config.direcciones.up],
         [keyCodeDefault[kc.flechaAbajo],     this.config.direcciones.down],
       ];
-      for (let i = this.directionQueue.length - 1; i >= 0; i--) {
-        const key = this.directionQueue[i];
+      for (let i = queueSnapshot.length - 1; i >= 0; i--) {
+        const key = queueSnapshot[i];
         const entry = dirMap.find(([k]) => k === key);
-        if (entry && this.keydown[key]) {
+        if (entry && keydownSnapshot[key]) {
           this.moveTo(this.user.id, entry[1]);
           break;
         }
@@ -489,10 +494,17 @@ export class Engine {
             if (currentGrh1) this.drawGrhCapa('foreground', currentGrh1, tempPixelOffsetX, tempPixelOffsetY);
           }
 
-          const grhCapa2 = this.inits.graphics[this.inits.mapa[this.config.mapNumber]?.[y]?.[x]?.g?.[2]!];
-          if (grhCapa2 && grhCapa2.numFrames) {
-            this.drawGrhCapa('foreground', grhCapa2, tempPixelOffsetX, tempPixelOffsetY);
+          const grhCapa2Raw = this.inits.graphics[this.inits.mapa[this.config.mapNumber]?.[y]?.[x]?.g?.[2]!];
+          if (grhCapa2Raw) {
+            let grhCapa2 = grhCapa2Raw;
+            if ((grhCapa2Raw.numFrames ?? 0) > 1 && grhCapa2Raw.frames && grhCapa2Raw.speed) {
+              const frame2 = (Math.floor(Date.now() / grhCapa2Raw.speed) % grhCapa2Raw.numFrames!) + 1;
+              grhCapa2 = this.inits.graphics[grhCapa2Raw.frames[frame2]];
+            }
+            if (grhCapa2) this.drawGrhCapa('foreground', grhCapa2, tempPixelOffsetX, tempPixelOffsetY);
           }
+
+
         }
         ScreenX++;
       }
@@ -515,8 +527,8 @@ export class Engine {
             const frameObj = (Math.floor(Date.now() / grhObj.speed) % grhObj.numFrames!) + 1;
             grhObj = this.inits.graphics[grhObj.frames[frameObj]];
             if (grhObj) {
-              PixelOffsetXTemp -= Math.floor((grhObj.width - 32) / 2);
-              PixelOffsetYTemp -= (grhObj.height - 32);
+              PixelOffsetXTemp -= Math.floor((grhObj.width * 16) / 32) - 48;
+              PixelOffsetYTemp -= Math.floor((grhObj.height * 16) / 16) - 64;
               this.drawGrhCapa('foreground', grhObj, PixelOffsetXTemp, PixelOffsetYTemp);
             }
           }
@@ -670,6 +682,7 @@ export class Engine {
       this.posYDescClient = 0;
       if (this.timeMoveDescClient > 500) {
         this.config.descClient = [];
+        this.timeMoveDescClient = 0;
       } else {
         this.timeMoveDescClient++;
       }
@@ -1043,11 +1056,13 @@ export class Engine {
       ctx.textAlign = 'left';
       ctx.lineWidth = 1;
 
-      if (this.config.dialogs[id].life > 150) {
+      const dlg = this.config.dialogs[id];
+      if (!dlg) return;
+      if (dlg.life > 150) {
         delete this.config.dialogs[id];
       } else {
-        if (this.config.dialogs[id].y < 30) this.config.dialogs[id].y++;
-        this.config.dialogs[id].life++;
+        if (dlg.y < 30) dlg.y++;
+        dlg.life++;
       }
     } catch (err) {
       dumpError(err);
@@ -1143,7 +1158,20 @@ export class Engine {
           this.user.moving = true;
         }
 
-        this.moveCharByHead(this.user.id, direccion, dontSend);
+        // If the destination tile has a tileExit, delay sending the packet until
+        // the animation completes so the teleport fires visually on arrival
+        const destTile = !hasBorderExit ? this.inits.mapa[this.config.mapNumber]?.[tY]?.[tX] : null;
+        const hasTileExit = !!destTile?.tileExit;
+        if (hasTileExit && !dontSend) {
+          this.moveCharByHead(this.user.id, direccion, true); // play animation, don't send yet
+          setTimeout(() => {
+            this.pkg.setPackageID(this.pkg.serverPacketID.position);
+            this.pkg.writeByte(direccion);
+            this.config.ws!.send(this.pkg.dataSend());
+          }, this.config.timeWalkMS);
+        } else {
+          this.moveCharByHead(this.user.id, direccion, dontSend);
+        }
       } else {
         const pj = this.personajes[this.user.id];
         if (pj && pj.heading !== direccion) {
@@ -1226,6 +1254,7 @@ export class Engine {
 
     return (
       ((g1 !== undefined && g1 >= 1505 && g1 <= 1520 && !g2) ||
+      (g1 !== undefined && g1 >= 12439 && g1 <= 12454 && !g2) ||
       (g1 !== undefined && g1 >= 5665 && g1 <= 5680 && !g2) ||
       (g1 !== undefined && g1 >= 13547 && g1 <= 13562 && !g2))
     );
@@ -1266,9 +1295,13 @@ export class Engine {
       personaje.scrollDirectionY = this.sign(newY);
 
       if (!personaje.muerto) {
-        const sndWalk = new Audio('/static/audio/SoundsOgg/24.ogg');
-        sndWalk.volume = 0.4;
-        sndWalk.play().catch(() => {});
+        if (!this.stepAudio) {
+          this.stepAudio = new Audio('/static/audio/SoundsOgg/24.ogg');
+          this.stepAudio.volume = 0.4;
+        } else {
+          this.stepAudio.currentTime = 0;
+        }
+        this.stepAudio.play().catch(() => {});
       }
 
       if (!dontSend) {
@@ -1334,6 +1367,8 @@ export class Engine {
   };
 
   respawnMe = async (idPj: number | string, numMap: number, posX: number, posY: number): Promise<void> => {
+    if (this.respawning) return;
+    this.respawning = true;
     try {
       const personaje = this.personajes[idPj];
       if (!personaje) return;
@@ -1379,6 +1414,8 @@ export class Engine {
       }
     } catch (err) {
       dumpError(err);
+    } finally {
+      this.respawning = false;
     }
   };
 
