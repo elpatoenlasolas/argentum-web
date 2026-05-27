@@ -82,9 +82,9 @@ describe('CreateCharacterPage', () => {
     expect(screen.getByRole('button', { name: 'Gnomo' })).toBeInTheDocument();
   });
 
-  it('muestra las 10 clases', () => {
+  it('muestra las 7 clases', () => {
     renderPage();
-    for (const clase of ['Mago', 'Clérigo', 'Guerrero', 'Asesino', 'Ladrón', 'Bardo', 'Druida', 'Paladín', 'Cazador']) {
+    for (const clase of ['Mago', 'Clérigo', 'Guerrero', 'Asesino', 'Bardo', 'Paladín', 'Cazador']) {
       expect(screen.getByRole('button', { name: clase })).toBeInTheDocument();
     }
   });

@@ -170,7 +170,7 @@ class Npcs {
 
       // Spell casting antes de melee — solo si está a rango (máx 6 tiles)
       const spellDist = Math.max(Math.abs(user.pos.x - npc.pos.x), Math.abs(user.pos.y - npc.pos.y));
-      if (npc.spells && npc.spells.length > 0 && spellDist <= 6 && +Date.now() > npc.cooldownSpell && funct.randomIntFromInterval(1, 100) <= 30) {
+      if (npc.spells && npc.spells.length > 0 && spellDist <= 6 && +Date.now() > npc.cooldownSpell && funct.randomIntFromInterval(1, 3) === 1) {
         const spellId = npc.spells[Math.floor(Math.random() * npc.spells.length)];
         npc.cooldownSpell = +Date.now() + v.cooldownSpellNpc;
         this.npcSpellUser(idNpc, idUser, spellId);
@@ -252,6 +252,9 @@ class Npcs {
           };
           handleProtocol.console(`${npc.nameCharacter} te ha pegado en ${bodyPartMsg[lugarCuerpo] ?? 'el cuerpo'} por ${dmg}`, 'red', 1, 0, v.clients[idUser]);
 
+          // Skills: jugador sube tácticas al recibir un golpe de NPC
+          game.subirSkillAuto(idUser, 'tacticas');
+
           if (user.hp <= 0) {
             if (user.privileges === 1 || user.privileges === 2) {
               user.hp = 9999;
@@ -278,6 +281,7 @@ class Npcs {
           dmg = '¡Fallas!';
           if (rechazo) {
             handleProtocol.console('¡Has bloqueado el golpe con el escudo!', 'red', 1, 0, v.clients[idUser]);
+            game.subirSkillAuto(idUser, 'defensa');
           } else {
             handleProtocol.console(`${npc.nameCharacter} ha fallado un golpe.`, 'red', 1, 0, v.clients[idUser]);
           }

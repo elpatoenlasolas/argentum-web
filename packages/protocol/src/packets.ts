@@ -60,6 +60,8 @@ export const clientPacketID = {
   aturdido:           51,
   ceguera:            53,
   veneno:             54,
+  updateSkill:        55,
+  openSkillModal:     56,
 } as const;
 
 // ─── Client → Server (cliente envía, servidor recibe) ────────────────────────
@@ -85,6 +87,8 @@ export const serverPacketID = {
   retirarBoveda:    20,
   depositBovedaOro: 21,
   retirarBovedaOro: 22,
+  assignSkillPoint: 23,
+  requestOcultar:   24,
 } as const;
 
 // ─── Utility types ────────────────────────────────────────────────────────────

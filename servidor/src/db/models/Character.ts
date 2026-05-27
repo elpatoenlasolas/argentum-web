@@ -58,6 +58,9 @@ const CharacterSchema = new Schema({
   items: [{ _id: false, idPos: Number, idItem: Number, cant: Number, equipped: Boolean }],
   spells: [{ _id: false, idPos: Number, idSpell: Number }],
   vault: [{ _id: false, idPos: Number, idItem: Number, cant: Number }],
+  skills: { type: Map, of: Number, default: {} },
+  skillAutoThisLevel: { type: Map, of: Number, default: {} },
+  pendingSkillPoints: { type: Number, default: 0 },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now },
 });

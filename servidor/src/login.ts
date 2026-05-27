@@ -9,6 +9,7 @@ import { dumpError, sendTelegramMessage } from './functions';
 import { AccountService } from './db/AccountService';
 import { CharacterService } from './db/CharacterService';
 import type { Personaje } from './serverTypes';
+import { SKILL_KEYS, SKILL_CLASS_CAPS } from './vars';
 
 const accountService = new AccountService();
 const characterService = new CharacterService();
@@ -105,7 +106,7 @@ export async function connect(
     if (!personaje.attrCarisma)      personaje.attrCarisma      = 18;
     if (!personaje.minHit) personaje.minHit = 1;
     if (!personaje.maxHit) personaje.maxHit = 3;
-    const clasesMana = [1, 2, 6, 7, 8]; // mago, clerigo, bardo, druida, paladin
+    const clasesMana = [1, 2, 6, 9]; // mago, clerigo, bardo, paladin
     if (clasesMana.includes(personaje.idClase as number)) {
       if (!personaje.maxMana) personaje.maxMana = 100;
     } else {
@@ -184,6 +185,26 @@ export async function connect(
     });
 
     personaje.pasosGenerales = 0;
+
+    // Inicializar skills si no existen (personajes nuevos o viejos sin skills)
+    if (!personaje.skills || typeof personaje.skills !== 'object') {
+      personaje.skills = {};
+    }
+    if (!personaje.skillAutoThisLevel || typeof personaje.skillAutoThisLevel !== 'object') {
+      personaje.skillAutoThisLevel = {};
+    }
+    if (typeof personaje.pendingSkillPoints !== 'number') {
+      personaje.pendingSkillPoints = 0;
+    }
+    const claseCaps = SKILL_CLASS_CAPS[personaje.idClase as number] ?? {};
+    for (const key of SKILL_KEYS) {
+      if (typeof (personaje.skills as Record<string, number>)[key] !== 'number') {
+        (personaje.skills as Record<string, number>)[key] = 0;
+      }
+      if (typeof (personaje.skillAutoThisLevel as Record<string, number>)[key] !== 'number') {
+        (personaje.skillAutoThisLevel as Record<string, number>)[key] = 0;
+      }
+    }
 
     // Normalizar hechizos
     const spellsMap: Record<number, { idSpell: number }> = {};

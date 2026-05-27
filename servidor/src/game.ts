@@ -2,6 +2,8 @@ import { vars } from './vars';
 import * as funct from './functions';
 import { CharacterService } from './db/CharacterService';
 import type WebSocket from 'ws';
+import { SKILL_CLASS_CAPS, SKILL_NEWBIE_CAP, SKILL_NORMAL_CAP, ITEMS_HACHA, ITEMS_PIQUETE, ITEMS_CANYA } from './vars';
+import type { SkillKey } from './vars';
 
 const characterService = new CharacterService();
 
@@ -775,7 +777,7 @@ class Game {
         const HP_PER_LEVEL: Record<number, number> = {
           [v.clases.mago]: 5, [v.clases.clerigo]: 7, [v.clases.guerrero]: 10,
           [v.clases.asesino]: 7, [v.clases.bardo]: 7,
-          [v.clases.druida]: 7, [v.clases.paladin]: 9, [v.clases.cazador]: 8,
+          [v.clases.paladin]: 9, [v.clases.cazador]: 8,
         };
         const aumentoHP = HP_PER_LEVEL[user.idClase] ?? 5;
 
@@ -783,7 +785,7 @@ class Game {
         const MANA_PER_LEVEL: Record<number, number> = {
           [v.clases.mago]: 10, [v.clases.clerigo]: 6, [v.clases.guerrero]: 0,
           [v.clases.asesino]: 6, [v.clases.bardo]: 6,
-          [v.clases.druida]: 6, [v.clases.paladin]: user.level <= 25 ? 4 : 6,
+          [v.clases.paladin]: user.level <= 25 ? 4 : 6,
           [v.clases.cazador]: 0,
         };
         const aumentoMana = MANA_PER_LEVEL[user.idClase] ?? 0;
@@ -795,7 +797,7 @@ class Game {
             aumentoHIT = user.level > 35 ? 2 : 3; break;
           case v.clases.mago:
             aumentoHIT = 1; break;
-          case v.clases.clerigo: case v.clases.druida: case v.clases.bardo:
+          case v.clases.clerigo: case v.clases.bardo:
             aumentoHIT = 2; break;
           default: aumentoHIT = 2;
         }
@@ -810,6 +812,11 @@ class Game {
         handleProtocol.console(`¡Tu golpe mínimo aumento en ${aumentoHIT} puntos!`, 'red', 1, 0, client);
         handleProtocol.playSound(idUser, (vars as any).arSounds.SND_NIVEL, client);
         handleProtocol.actMyLevel(idUser, client);
+
+        // Skill system: 5 puntos asignables por nivel, resetear auto por skill
+        user.pendingSkillPoints = (user.pendingSkillPoints ?? 0) + 5;
+        user.skillAutoThisLevel = {};
+        handleProtocol.openSkillModal(idUser, user.pendingSkillPoints, client);
 
         if (user.level > 15) this.limpiarItemsNewbie(idUser, true);
       }
@@ -1197,6 +1204,10 @@ class Game {
         handleProtocol.console(`${user.nameCharacter} te ha pegado en ${parteTo} por ${dmg}`, 'red', 1, 0, v.clients[idUserAttacked]);
         handleProtocol.console(`Le has pegado a ${userAttacked.nameCharacter} en ${parteA} por ${dmg}`, 'red', 1, 0, v.clients[idUser]);
 
+        // Skills: atacante sube armas, defensor sube tacticas
+        if (!user.isNpc) this.subirSkillAuto(idUser, 'armas');
+        if (!userAttacked.isNpc) this.subirSkillAuto(idUserAttacked, 'tacticas');
+
         if (userAttacked.hp > 0 && this.puedeApu(idUser)) this.apuUser(idUser, idUserAttacked, dmg as number);
       } else {
         let rechazo = false;
@@ -1212,6 +1223,7 @@ class Game {
         if (rechazo) {
           handleProtocol.console(`¡Has bloqueado el golpe con el escudo a ${user.nameCharacter}!`, 'red', 1, 0, v.clients[idUserAttacked]);
           handleProtocol.console(`${userAttacked.nameCharacter} te ha bloqueado el ataque con el escudo.`, 'red', 1, 0, v.clients[idUser]);
+          if (!userAttacked.isNpc) this.subirSkillAuto(idUserAttacked, 'defensa');
         } else {
           handleProtocol.console(`${user.nameCharacter} ha fallado un golpe.`, 'red', 1, 0, v.clients[idUserAttacked]);
           handleProtocol.console(`Le has fallado un golpe a  ${userAttacked.nameCharacter}`, 'red', 1, 0, v.clients[idUser]);
@@ -1267,28 +1279,105 @@ class Game {
         if (!userAttacked.isNpc) cancelarSalir(idUserAttacked);
         handleProtocol.console(`¡Has apuñalado a ${userAttacked.nameCharacter} por ${tmpDmg}!`, 'red', 1, 0, v.clients[idUser]);
         handleProtocol.console(`${user.nameCharacter} te ha apuñalado por ${tmpDmg}!`, 'red', 1, 0, v.clients[idUserAttacked]);
+        this.subirSkillAuto(idUser, 'punyaladas');
       }
     } catch (err) { funct.dumpError(err); }
   }
 
-  getSkillTacticasCombate(idUser: string): number {
+  // ── Skill getters ──────────────────────────────────────────────────────────
+
+  getSkill(idUser: string, skill: SkillKey): number {
     const user = vars.personajes[idUser] as any;
-    return Math.min(100, user.level * 3);
+    return Number((user.skills as Record<string, number>)?.[skill] ?? 0);
+  }
+
+  getSkillTacticasCombate(idUser: string): number {
+    return this.getSkill(idUser, 'tacticas');
   }
 
   getSkillDefensa(idUser: string): number {
-    const user = vars.personajes[idUser] as any;
-    return Math.min(100, user.level * 3);
+    return this.getSkill(idUser, 'defensa');
   }
 
   getSkillArmas(idUser: string): number {
-    const user = vars.personajes[idUser] as any;
-    return Math.min(100, user.level * 3);
+    return this.getSkill(idUser, 'armas');
   }
 
   getSkillApu(idUser: string): number {
-    const user = vars.personajes[idUser] as any;
-    return Math.min(100, user.level * 3);
+    return this.getSkill(idUser, 'punyaladas');
+  }
+
+  /**
+   * Intenta subir un skill por uso automático.
+   * Respeta el cap por clase y el cap de auto-puntos por nivel.
+   */
+  subirSkillAuto(idUser: string, skill: SkillKey): void {
+    try {
+      const user = vars.personajes[idUser] as any;
+      if (!user) return;
+
+      const skills: Record<string, number> = user.skills ?? {};
+      const autoThis: Record<string, number> = user.skillAutoThisLevel ?? {};
+      const claseCaps = SKILL_CLASS_CAPS[user.idClase as number];
+      if (!claseCaps) return;
+
+      const cap = claseCaps[skill] ?? 0;
+      if (cap === 0) return; // clase no puede usar este skill
+
+      const current = Number(skills[skill] ?? 0);
+      if (current >= cap) return; // ya al máximo para esta clase
+
+      const autoCap = (user.level ?? 1) < 13 ? SKILL_NEWBIE_CAP : SKILL_NORMAL_CAP;
+      const autoUsed = Number(autoThis[skill] ?? 0);
+      if (autoUsed >= autoCap) return; // ya usó todos los auto-puntos de este skill en este nivel
+
+      skills[skill] = current + 1;
+      autoThis[skill] = autoUsed + 1;
+      user.skills = skills;
+      user.skillAutoThisLevel = autoThis;
+
+      // Notificar al cliente
+      const client = vars.clients[idUser];
+      if (client) {
+        const handleProtocol = getHandleProtocol();
+        handleProtocol.updateSkill(idUser, skill, skills[skill], user.pendingSkillPoints ?? 0, client);
+      }
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  /**
+   * Asigna un punto pendiente manualmente a un skill.
+   * Retorna true si fue exitoso.
+   */
+  asignarSkillPoint(idUser: string, skill: SkillKey): boolean {
+    try {
+      const user = vars.personajes[idUser] as any;
+      if (!user) return false;
+
+      const pending = Number(user.pendingSkillPoints ?? 0);
+      if (pending <= 0) return false;
+
+      const claseCaps = SKILL_CLASS_CAPS[user.idClase as number];
+      if (!claseCaps) return false;
+
+      const cap = claseCaps[skill] ?? 0;
+      if (cap === 0) return false;
+
+      const skills: Record<string, number> = user.skills ?? {};
+      const current = Number(skills[skill] ?? 0);
+      if (current >= cap) return false;
+
+      skills[skill] = current + 1;
+      user.skills = skills;
+      user.pendingSkillPoints = pending - 1;
+
+      const client = vars.clients[idUser];
+      if (client) {
+        const handleProtocol = getHandleProtocol();
+        handleProtocol.updateSkill(idUser, skill, skills[skill], user.pendingSkillPoints, client);
+      }
+      return true;
+    } catch (err) { funct.dumpError(err); return false; }
   }
 
   puedeApu(idUser: string): boolean {
@@ -1297,7 +1386,9 @@ class Game {
       if (!user.idItemWeapon) return false;
       const itemWeapon = (vars.datObj as any)[(user.inv[user.idItemWeapon]).idItem];
       if (!itemWeapon.apu) return false;
-      return this.getSkillApu(idUser) >= 10 || user.idClase == (vars as any).clases.asesino;
+      const v = vars as any;
+      const apuClases = [v.clases.asesino, v.clases.cazador, v.clases.guerrero, v.clases.paladin];
+      return apuClases.includes(user.idClase) || this.getSkillApu(idUser) >= 10;
     } catch (err) { funct.dumpError(err); return false; }
   }
 
@@ -1323,14 +1414,19 @@ class Game {
       const user = vars.personajes[idUser] as any;
       const v = vars as any;
       const skillArmas = this.getSkillArmas(idUser);
+
+      // Escala AGI según bracket de skill (AOLibre)
+      const agiMultiplier = skillArmas <= 30 ? 0 : skillArmas <= 60 ? 1 : skillArmas <= 90 ? 2 : 3;
+      const skillContrib = skillArmas + agiMultiplier * user.attrAgilidad;
+
       let poderAtaqueArmaTmp = 0;
       if (user.idItemWeapon) {
         const itemWeapon = v.datObj[user.inv[user.idItemWeapon]?.idItem];
         poderAtaqueArmaTmp = itemWeapon?.proyectil
-          ? (skillArmas + 3 * user.attrAgilidad) * v.modAtaqueProyectiles[user.idClase]
-          : (skillArmas + 3 * user.attrAgilidad) * v.modAtaqueArmas[user.idClase];
+          ? skillContrib * v.modAtaqueProyectiles[user.idClase]
+          : skillContrib * v.modAtaqueArmas[user.idClase];
       } else {
-        poderAtaqueArmaTmp = (skillArmas + 3 * user.attrAgilidad) * v.modAtaqueWrestling[user.idClase];
+        poderAtaqueArmaTmp = skillContrib * v.modAtaqueWrestling[user.idClase];
       }
       return poderAtaqueArmaTmp + 2.5 * Math.max(user.level - 12, 0);
     } catch (err) { funct.dumpError(err); return 0; }
@@ -1356,7 +1452,7 @@ class Game {
       for (const idPos in user.inv) {
         const item = user.inv[idPos];
         const datObj = (vars.datObj as any)[item.idItem];
-        if ((!datObj.newbie || user.level >= 13) && !datObj.noSeCae) this.tirarItem(ws, idPos, item.cant);
+        if (!datObj.newbie && !datObj.noSeCae) this.tirarItem(ws, idPos, item.cant);
       }
     } catch (err) { funct.dumpError(err); }
   }
@@ -1527,6 +1623,8 @@ class Game {
       if (user.level >= 50) user.exp = 0;
       handleProtocol.console(`¡Has ganado ${exp} puntos de experiencia!`, 'red', 1, 0, vars.clients[idUser]);
       this.checkUserLevel(idUser);
+      // Si hay bucles con let i, mover la declaración aquí fuera del bucle
+      // (No se encontró bucle con let i en la función actual)
     } catch (err) { funct.dumpError(err); }
   }
 
@@ -1562,6 +1660,132 @@ class Game {
           handleProtocol.console('¡Debes aproximarte al agua para usar el barco!', 'white', 0, 0, vars.clients[idUser]);
         }
       }
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  // ── Work skills ──────────────────────────────────────────────────────────────
+
+  private getEquippedWeaponId(user: any): number | null {
+    if (!user.idItemWeapon) return null;
+    const slot = user.inv[user.idItemWeapon];
+    return slot ? slot.idItem : null;
+  }
+
+  accionTalar(idUser: string, targetPos: { x: number; y: number }) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[idUser] as any;
+      if (!user || user.dead) return;
+      if (+Date.now() - (user.talarCooldown ?? 0) < 1500) return;
+
+      const weaponId = this.getEquippedWeaponId(user);
+      if (!weaponId || !ITEMS_HACHA.includes(weaponId)) {
+        handleProtocol.console('Necesitás un hacha equipada para talar.', 'white', 0, 0, vars.clients[idUser]); return;
+      }
+      if (Math.max(Math.abs(targetPos.x - user.pos.x), Math.abs(targetPos.y - user.pos.y)) > 2) {
+        handleProtocol.console('El árbol está muy lejos.', 'white', 0, 0, vars.clients[idUser]); return;
+      }
+
+      const v = vars as any;
+      if (!v.mapa[user.map]?.[targetPos.y]?.[targetPos.x]?.objInfo) return;
+      const objInfo = v.mapa[user.map][targetPos.y][targetPos.x].objInfo;
+      const obj = v.datObj[objInfo.objIndex];
+      if (!obj || obj.objType !== v.objType.arboles) return;
+
+      user.talarCooldown = +Date.now();
+      const skill = this.getSkill(idUser, 'talar');
+      const success = Math.random() * 100 < Math.max(10, skill);
+
+      if (success) {
+        this.putItemToInv(idUser, 58, 1); // Leña
+        handleProtocol.console('Talás un árbol y obtenés leña.', '#8BC34A', 0, 0, vars.clients[idUser]);
+        this.subirSkillAuto(idUser, 'talar');
+      } else {
+        handleProtocol.console('Fallaste al intentar talar.', 'white', 0, 0, vars.clients[idUser]);
+      }
+      this.loopAreaPos(user.map, user.pos, (target: any) => {
+        if (!target.isNpc) handleProtocol.playSound(idUser, v.arSounds.SND_TALAR, vars.clients[target.id]);
+      });
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  // Mineral drop per yacimiento item index
+  private mineralDrop(objIndex: number): number {
+    if (objIndex >= 188 && objIndex <= 191) return 192; // Hierro
+    if (objIndex >= 228 && objIndex <= 231) return 194; // Oro
+    if (objIndex >= 232 && objIndex <= 235) return 193; // Plata
+    return 192;
+  }
+
+  accionMinar(idUser: string, targetPos: { x: number; y: number }) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[idUser] as any;
+      if (!user || user.dead) return;
+      if (+Date.now() - (user.minarCooldown ?? 0) < 1500) return;
+
+      const weaponId = this.getEquippedWeaponId(user);
+      if (!weaponId || !ITEMS_PIQUETE.includes(weaponId)) {
+        handleProtocol.console('Necesitás un piquete equipado para minar.', 'white', 0, 0, vars.clients[idUser]); return;
+      }
+      if (Math.max(Math.abs(targetPos.x - user.pos.x), Math.abs(targetPos.y - user.pos.y)) > 2) {
+        handleProtocol.console('El yacimiento está muy lejos.', 'white', 0, 0, vars.clients[idUser]); return;
+      }
+
+      const v = vars as any;
+      if (!v.mapa[user.map]?.[targetPos.y]?.[targetPos.x]?.objInfo) return;
+      const objInfo = v.mapa[user.map][targetPos.y][targetPos.x].objInfo;
+      const obj = v.datObj[objInfo.objIndex];
+      if (!obj || obj.objType !== v.objType.yacimientos) return;
+
+      user.minarCooldown = +Date.now();
+      const skill = this.getSkill(idUser, 'mineria');
+      const success = Math.random() * 100 < Math.max(10, skill);
+
+      if (success) {
+        const mineralId = this.mineralDrop(objInfo.objIndex);
+        this.putItemToInv(idUser, mineralId, 1);
+        handleProtocol.console('Minás el yacimiento y obtenés minerales.', '#90CAF9', 0, 0, vars.clients[idUser]);
+        this.subirSkillAuto(idUser, 'mineria');
+      } else {
+        handleProtocol.console('Fallaste al intentar minar.', 'white', 0, 0, vars.clients[idUser]);
+      }
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  accionPescar(idUser: string, targetPos: { x: number; y: number }) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const user = vars.personajes[idUser] as any;
+      if (!user || user.dead) return;
+      if (+Date.now() - (user.pescarCooldown ?? 0) < 2000) return;
+
+      const weaponId = this.getEquippedWeaponId(user);
+      if (!weaponId || !ITEMS_CANYA.includes(weaponId)) {
+        handleProtocol.console('Necesitás una caña equipada para pescar.', 'white', 0, 0, vars.clients[idUser]); return;
+      }
+      if (Math.max(Math.abs(targetPos.x - user.pos.x), Math.abs(targetPos.y - user.pos.y)) > 2) {
+        handleProtocol.console('El agua está muy lejos.', 'white', 0, 0, vars.clients[idUser]); return;
+      }
+      if (!this.hayAgua(user.map, targetPos)) {
+        handleProtocol.console('No hay agua en ese lugar.', 'white', 0, 0, vars.clients[idUser]); return;
+      }
+
+      user.pescarCooldown = +Date.now();
+      const skill = this.getSkill(idUser, 'pesca');
+      const success = Math.random() * 100 < Math.max(10, skill);
+
+      const v = vars as any;
+      if (success) {
+        this.putItemToInv(idUser, 139, 1); // Pescado
+        handleProtocol.console('Pescás un pez.', '#4DD0E1', 0, 0, vars.clients[idUser]);
+        this.subirSkillAuto(idUser, 'pesca');
+      } else {
+        handleProtocol.console('No picó nada...', 'white', 0, 0, vars.clients[idUser]);
+      }
+      this.loopAreaPos(user.map, user.pos, (target: any) => {
+        if (!target.isNpc) handleProtocol.playSound(idUser, v.arSounds.SND_PESCAR, vars.clients[target.id]);
+      });
     } catch (err) { funct.dumpError(err); }
   }
 

@@ -101,12 +101,11 @@ export class Vars {
     guerrero: 3,
     asesino: 4,
     bardo: 6,
-    druida: 7,
-    paladin: 8,
-    cazador: 9,
+    paladin: 9,
+    cazador: 10,
   } as const;
 
-  nameClases: string[] = ['', 'Mago', 'Clérigo', 'Guerrero', 'Asesino', 'Bardo', 'Druida', 'Paladín', 'Cazador'];
+  nameClases: string[] = ['', 'Mago', 'Clérigo', 'Guerrero', 'Asesino', '', 'Bardo', '', '', 'Paladín', 'Cazador'];
 
   genero = { hombre: 1, mujer: 2 } as const;
 
@@ -149,15 +148,16 @@ export class Vars {
   } as const;
 
   // Modificadores de combate por clase (índice = idClase)
-  // clases: mago=1, clerigo=2, guerrero=3, asesino=4, bardo=6, druida=7, paladin=8, cazador=9
-  modEscudo:      number[] = [0, 0.6,  0.85, 1,    0.8,   0.8,   0.75, 1,    0.8];
-  modDmgWrestling:number[] = [0, 0.4,  0.4,  0.4,  0.4,  0.4,   0.4,  0.4,  0.4];
-  modDmgProyectiles:number[]=[0, 0.5,  0.7,  0.9,  0.8,   0.7,   0.75, 0.8,  1.1];
-  modDmgArmas:    number[] = [0, 0.5,  0.8,  1.1,  0.9,  0.75,  0.7,  0.925,0.9];
-  modAtaqueWrestling:number[]=[0, 0.3,  0.4,  0.6,  0.4,  0.4,   0.4,  0.4,  0.5];
-  modAtaqueProyectiles:number[]=[0, 0.5,0.7,  0.8,  0.75,  0.7,   0.75, 0.75, 1];
-  modAtaqueArmas: number[] = [0, 0.5,  0.85, 1,    0.9,  0.7,   0.65, 0.95, 0.8];
-  modEvasion:     number[] = [0, 0.4,  0.8,  1,    1.1, 1.075, 0.75, 0.9,  0.9];
+  // clases: mago=1, clerigo=2, guerrero=3, asesino=4, bardo=6, paladin=9, cazador=10
+  // Slots vacíos: 0, 5, 7, 8
+  modEscudo:           number[] = [0, 0.6,  0.85, 1,    0.8,  0,    0.75, 0,    0,    0.8,  0.75];
+  modDmgWrestling:     number[] = [0, 0.4,  0.4,  0.4,  0.4,  0,    0.4,  0,    0,    0.4,  0.4 ];
+  modDmgProyectiles:   number[] = [0, 0.5,  0.7,  0.9,  0.8,  0,    0.75, 0,    0,    1.1,  1.2 ];
+  modDmgArmas:         number[] = [0, 0.5,  0.8,  1.1,  0.9,  0,    0.75, 0,    0,    0.925,0.9 ];
+  modAtaqueWrestling:  number[] = [0, 0.3,  0.4,  0.6,  0.4,  0,    0.4,  0,    0,    0.4,  0.5 ];
+  modAtaqueProyectiles:number[] = [0, 0.5,  0.7,  0.8,  0.75, 0,    0.75, 0,    0,    0.75, 1.0 ];
+  modAtaqueArmas:      number[] = [0, 0.5,  0.85, 1,    0.9,  0,    0.65, 0,    0,    0.95, 0.8 ];
+  modEvasion:          number[] = [0, 0.4,  0.8,  1,    1.1,  0,    1.075,0,    0,    0.9,  1.0 ];
 
   // Modificador de HP al subir nivel, indexado por [constitucion][idClase]
   // Constitucion puede ir de 15 a 25
@@ -170,14 +170,48 @@ export class Vars {
         (Object.keys(vals) as Array<keyof typeof c>).forEach(k => { mv[n][c[k]] = vals[k]!; });
       });
     };
-    set([15,16], { guerrero:4,paladin:4,cazador:4,asesino:3,clerigo:3,bardo:3,druida:3,mago:2 });
-    set([17],    { guerrero:4,paladin:4,cazador:4,asesino:4,clerigo:4,bardo:4,druida:4,mago:3 });
-    set([18,19], { guerrero:5,paladin:5,cazador:5,asesino:4,clerigo:4,bardo:4,druida:4,mago:3 });
-    set([20,21], { guerrero:6,paladin:6,cazador:6,asesino:5,clerigo:5,bardo:5,druida:5,mago:4 });
-    set([22,23], { guerrero:7,paladin:7,cazador:7,asesino:6,clerigo:6,bardo:6,druida:6,mago:5 });
-    set([24,25], { guerrero:8,paladin:8,cazador:8,asesino:7,clerigo:7,bardo:7,druida:7,mago:6 });
+    set([15,16], { guerrero:4,paladin:4,cazador:4,asesino:3,clerigo:3,bardo:3,mago:2 });
+    set([17],    { guerrero:4,paladin:4,cazador:4,asesino:4,clerigo:4,bardo:4,mago:3 });
+    set([18,19], { guerrero:5,paladin:5,cazador:5,asesino:4,clerigo:4,bardo:4,mago:3 });
+    set([20,21], { guerrero:6,paladin:6,cazador:6,asesino:5,clerigo:5,bardo:5,mago:4 });
+    set([22,23], { guerrero:7,paladin:7,cazador:7,asesino:6,clerigo:6,bardo:6,mago:5 });
+    set([24,25], { guerrero:8,paladin:8,cazador:8,asesino:7,clerigo:7,bardo:7,mago:6 });
     return mv;
   })();
 }
 
 export const vars = new Vars();
+
+// ── Skill system ─────────────────────────────────────────────────────────────
+
+/** Nombres de skills */
+export type SkillKey =
+  | 'tacticas' | 'armas' | 'aDistancia' | 'punyaladas'
+  | 'defensa'  | 'magia' | 'ocultar'
+  | 'talar'    | 'mineria' | 'pesca';
+
+export const SKILL_KEYS: SkillKey[] = [
+  'tacticas', 'armas', 'aDistancia', 'punyaladas',
+  'defensa', 'magia', 'ocultar',
+  'talar', 'mineria', 'pesca',
+];
+
+/** Cap de auto-puntos por nivel según período */
+export const SKILL_NEWBIE_CAP = 4; // nivel < 13
+export const SKILL_NORMAL_CAP = 2; // nivel >= 13
+
+/** Cap máximo de cada skill por clase (0 = no puede usar) */
+export const SKILL_CLASS_CAPS: Record<number, Record<SkillKey, number>> = {
+  1:  { tacticas:60,  armas:30,  aDistancia:0,  punyaladas:0,   defensa:20,  magia:100, ocultar:0,  talar:50, mineria:50, pesca:50 }, // mago
+  2:  { tacticas:80,  armas:60,  aDistancia:0,  punyaladas:40,  defensa:70,  magia:90,  ocultar:0,  talar:50, mineria:50, pesca:50 }, // clerigo
+  3:  { tacticas:100, armas:100, aDistancia:80, punyaladas:60,  defensa:100, magia:0,   ocultar:0,  talar:50, mineria:50, pesca:50 }, // guerrero
+  4:  { tacticas:90,  armas:90,  aDistancia:75, punyaladas:100, defensa:50,  magia:60,  ocultar:80, talar:50, mineria:50, pesca:50 }, // asesino
+  6:  { tacticas:80,  armas:60,  aDistancia:0,  punyaladas:40,  defensa:70,  magia:80,  ocultar:0,  talar:50, mineria:50, pesca:50 }, // bardo
+  9:  { tacticas:90,  armas:90,  aDistancia:75, punyaladas:60,  defensa:100, magia:60,  ocultar:0,  talar:50, mineria:50, pesca:50 }, // paladin
+  10: { tacticas:90,  armas:80,  aDistancia:100,punyaladas:80,  defensa:60,  magia:0,   ocultar:100,talar:50, mineria:50, pesca:50 }, // cazador
+};
+
+/** IDs de items de herramientas de trabajo */
+export const ITEMS_HACHA   = [127, 128, 129];  // hachas de leñador
+export const ITEMS_PIQUETE = [562, 563, 564];  // piquetes de minero
+export const ITEMS_CANYA   = [138, 139];       // cañas de pescar

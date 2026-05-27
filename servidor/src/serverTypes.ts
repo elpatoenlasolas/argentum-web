@@ -85,6 +85,11 @@ export interface Personaje {
   idShield: number;
   idArrow: number;
 
+  // Skills
+  skills?: Record<string, number>;
+  skillAutoThisLevel?: Record<string, number>;
+  pendingSkillPoints?: number;
+
   [key: string]: unknown;
 }
 

@@ -78,6 +78,8 @@ export class Messages {
       [this.pkg.clientPacketID.invisible]: this.invisible,
       [this.pkg.clientPacketID.ceguera]: this.ceguera,
       [this.pkg.clientPacketID.openBoveda]: this.openBoveda,
+      [this.pkg.clientPacketID.updateSkill]: this.updateSkill,
+      [this.pkg.clientPacketID.openSkillModal]: this.openSkillModal,
     };
   }
 
@@ -917,6 +919,22 @@ export class Messages {
   ceguera = (): void => {
     this.user.cegado = this.pkg.getByte();
     useGameStore.getState().setUser({ ...useGameStore.getState().user, ceguera: !!this.user.cegado });
+  };
+
+  updateSkill = (): void => {
+    const store = useGameStore.getState();
+    const skill = this.pkg.getString();
+    const value = this.pkg.getShort();
+    const pendingPoints = this.pkg.getShort();
+    store.setSkill(skill, value);
+    store.setPendingSkillPoints(pendingPoints);
+  };
+
+  openSkillModal = (): void => {
+    const store = useGameStore.getState();
+    const pendingPoints = this.pkg.getShort();
+    store.setPendingSkillPoints(pendingPoints);
+    store.setShowSkillModal(true);
   };
 }
 

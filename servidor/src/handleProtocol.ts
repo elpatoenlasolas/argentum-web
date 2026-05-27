@@ -537,6 +537,18 @@ class HandleServer {
     pkg.writeDouble(Number(idUser)); pkg.writeString(color);
     getSocket().send(client);
   }
+
+  updateSkill(idUser: string, skill: string, value: number, pendingPoints: number, client: any) {
+    pkg.setPackageID(pkg.clientPacketID.updateSkill);
+    pkg.writeString(skill); pkg.writeShort(value); pkg.writeShort(pendingPoints);
+    getSocket().send(client);
+  }
+
+  openSkillModal(idUser: string, pendingPoints: number, client: any) {
+    pkg.setPackageID(pkg.clientPacketID.openSkillModal);
+    pkg.writeShort(pendingPoints);
+    getSocket().send(client);
+  }
 }
 
 const handleServer = new HandleServer();
