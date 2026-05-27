@@ -619,31 +619,33 @@ class Game {
 
       const tmpPos = { x: posX, y: posY };
       let count = 0, level = 1;
+      let found = false;
       while (!this.legalPos(tmpPos.x, tmpPos.y, numMap, user.navegando)) {
         if (count === 0) { tmpPos.x = posX - level; tmpPos.y = posY - level; } else { tmpPos.x++; }
         const filas = 3 * level - (level - 1);
         if (count % filas === 0 && count !== 0) { tmpPos.y++; tmpPos.x = posX - level; }
         count++;
         if (count == filas * filas) { count = 0; level++; }
-        // Ignore candidates outside map bounds instead of forcing fallback to map 1.
         if ((tmpPos.x > 100 || tmpPos.x < 1) || (tmpPos.y > 100 || tmpPos.y < 1)) continue;
         if (count > 20000) {
-          tmpPos.x = 50; tmpPos.y = 50; numMap = 1;
-          user.map = numMap; user.pos.x = tmpPos.x; user.pos.y = tmpPos.y;
-          vars.mapData[user.map][user.pos.y][user.pos.x].id = ws.id;
-          await this.saveOneCharacter(ws.id);
-          await this.saveOneCharacter(ws.id);
-          this.closeForce(ws.id);
-          return;
+          // No encontró posición legal, vuelve a la última posición legal
+          handleProtocol.console('No se encontró una posición válida, regresando a la última posición segura.', 'white', 1, 0, ws);
+          numMap = user.map;
+          tmpPos.x = user.pos.x;
+          tmpPos.y = user.pos.y;
+          found = true;
+          break;
         }
       }
-
-      user.map = parseInt(String(numMap));
-      user.pos.x = parseInt(String(tmpPos.x));
-      user.pos.y = parseInt(String(tmpPos.y));
-      vars.mapData[user.map][user.pos.y][user.pos.x].id = ws.id;
-      handleProtocol.telepMe(ws.id, user.map, user.pos, ws);
-      this.setNewAreas(ws);
+      // Si no encontró, vuelve a la última posición legal
+      if (found || this.legalPos(tmpPos.x, tmpPos.y, numMap, user.navegando)) {
+        user.map = parseInt(String(numMap));
+        user.pos.x = parseInt(String(tmpPos.x));
+        user.pos.y = parseInt(String(tmpPos.y));
+        vars.mapData[user.map][user.pos.y][user.pos.x].id = ws.id;
+        handleProtocol.telepMe(ws.id, user.map, user.pos, ws);
+        this.setNewAreas(ws);
+      }
     } catch (err) { funct.dumpError(err); }
   }
 
@@ -1187,8 +1189,9 @@ class Game {
       const v = vars as any;
 
       if (idUser == idUserAttacked) { handleProtocol.console('¡No puedes atacarte a ti mismo!', 'white', 0, 0, v.clients[idUser]); return; }
+      // Bloquear ataque si cualquiera de los dos está en zona segura
       if (v.mapData[user.map].pk && !userAttacked.isNpc && idUser != idUserAttacked &&
-          (v.mapa[user.map][user.pos.y][user.pos.x].trigger != 6 && v.mapa[userAttacked.map][userAttacked.pos.y][userAttacked.pos.x].trigger != 6)) {
+          (v.mapa[user.map][user.pos.y][user.pos.x].trigger == 6 || v.mapa[userAttacked.map][userAttacked.pos.y][userAttacked.pos.x].trigger == 6)) {
         handleProtocol.console('No puedes atacar a otro usuario estando en una zona segura.', 'white', 0, 0, v.clients[idUser]);
         return;
       }
@@ -1484,10 +1487,15 @@ class Game {
       const user = vars.personajes[idUser] as any;
       if (user.privileges === 1 || user.privileges === 2) return;
       const ws = vars.clients[idUser] as any;
+      // Drop ALL items, including equipped ones
       for (const idPos in user.inv) {
         const item = user.inv[idPos];
+        if (!item) continue;
         const datObj = (vars.datObj as any)[item.idItem];
-        if (!datObj.newbie && !datObj.noSeCae) this.tirarItem(ws, idPos, item.cant);
+        // Only drop if not newbie and not noSeCae
+        if (!datObj?.newbie && !datObj?.noSeCae && item.cant > 0) {
+          this.tirarItem(ws, idPos, item.cant);
+        }
       }
     } catch (err) { funct.dumpError(err); }
   }
@@ -1655,7 +1663,11 @@ class Game {
       if (!exp) return;
       if (vars.dobleExp) exp *= 2;
       user.exp += exp;
-      if (user.level >= 50) user.exp = 0;
+      if (user.level >= 50) {
+        // Permitir acumular exp, pero no subir de nivel
+        handleProtocol.console(`¡Has ganado ${exp} puntos de experiencia! (nivel máximo alcanzado)`, 'red', 1, 0, vars.clients[idUser]);
+        return;
+      }
       handleProtocol.console(`¡Has ganado ${exp} puntos de experiencia!`, 'red', 1, 0, vars.clients[idUser]);
       this.checkUserLevel(idUser);
       // Si hay bucles con let i, mover la declaración aquí fuera del bucle

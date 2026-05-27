@@ -208,7 +208,7 @@ export class Messages {
     console.log('[getMyCharacter] map:', this.config.mapNumber, 'pos:', this.user.pos);
 
     // Load only the current map before entering — 1 fetch, instant entry.
-    // The remaining 289 maps are loaded from all-maps.json in the background.
+    // The remaining 289 maps are loaded individually in the background.
     if (!this.inits.mapa[this.config.mapNumber]) {
       await this.inits.loadMap(this.config.mapNumber);
     }
@@ -234,7 +234,7 @@ export class Messages {
 
     this.engine.renderBackground(0, 0);
 
-    // Preload adjacent maps graphics + background-load all remaining maps from all-maps.json
+    // Preload adjacent maps graphics + background-load all remaining maps individually
     this.inits.loadAdjacentMaps(this.config.mapNumber);
     if (Object.keys(this.inits.mapa).length < 290) {
       this.inits.loadMaps(); // non-blocking — populates mapa[] in background

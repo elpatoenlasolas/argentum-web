@@ -1304,12 +1304,13 @@ export default function PlayPage() {
             {/* Skills list */}
             <div style={{ padding: '12px 18px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
               {[
-                { key: 'tacticas', label: 'Tácticas' },
-                { key: 'armas', label: 'Armas' },
-                { key: 'aDistancia', label: 'A Distancia' },
-                { key: 'punyaladas', label: 'Puñaladas' },
-                { key: 'defensa', label: 'Defensa' },
                 { key: 'magia', label: 'Magia' },
+                { key: 'meditar', label: 'Meditar' },
+                { key: 'armas', label: 'Combate con Armas' },
+                { key: 'tacticas', label: 'Tácticas de Combate' },
+                { key: 'defensa', label: 'Defensa con Escudos' },
+                { key: 'aDistancia', label: 'Combate a Distancia' },
+                { key: 'punyaladas', label: 'Apuñalar' },
                 { key: 'ocultar', label: 'Ocultar' },
                 { key: 'talar', label: 'Talar' },
                 { key: 'mineria', label: 'Minería' },
@@ -1597,15 +1598,14 @@ export default function PlayPage() {
                     <button
                       title="Skills"
                       onClick={() => useGameStore.getState().setShowSkillModal(true)}
-                      style={{
-                        position: 'relative', background: pendingSkillPoints > 0 ? '#1a2a1a' : '#111',
+                      className={s.skillPointsBtn}
+                      style={{ 
+                        background: pendingSkillPoints > 0 ? '#156f15' : '#48628982',
                         border: `1px solid ${pendingSkillPoints > 0 ? '#3a6a3a' : '#333'}`,
-                        color: pendingSkillPoints > 0 ? '#6fcf6f' : '#555',
-                        borderRadius: 4, cursor: 'pointer', fontSize: 10, fontWeight: 700,
-                        padding: '1px 6px', letterSpacing: 1, lineHeight: 1.6,
+                        color: pendingSkillPoints > 0 ? '#6fcf6f' : '#adadad',
                       }}
                     >
-                      SKILLS
+                      +
                       {pendingSkillPoints > 0 && (
                         <span style={{
                           position: 'absolute', top: -5, right: -5,

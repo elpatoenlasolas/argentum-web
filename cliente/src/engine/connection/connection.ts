@@ -88,13 +88,18 @@ export class Connection {
       this.engine.clearRender('foreground');
       this.engine.clearRender('textos');
 
-      if (!this.config.varCloseForce) {
-        store.setShowModalReconnect(true);
-
-        setTimeout(() => {
-          this.startWebSocket();
-        }, 5000);
+      if (this.config.varCloseForce) {
+        // Cierre definitivo: mostrar modal de error y no intentar reconectar
+        store.setShowModalReconnect(false);
+        alert('La conexión fue cerrada por el servidor. Si persiste, contactá a un admin.');
+        return;
       }
+
+      // Cierre normal: mostrar modal de reconexión y reintentar
+      store.setShowModalReconnect(true);
+      setTimeout(() => {
+        this.startWebSocket();
+      }, 5000);
     };
 
     this.config.ws.onerror = (err: Event) => {

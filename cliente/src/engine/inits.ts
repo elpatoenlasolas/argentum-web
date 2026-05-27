@@ -37,36 +37,16 @@ export class Inits {
   };
 
   loadMaps = async (): Promise<void> => {
-    try {
-      const response = await fetch('/static/mapas/all-maps.json');
-      if (!response.ok) throw new Error(`all-maps.json: HTTP ${response.status}`);
-
-      const allMaps: Record<string, MapTile[][]> = await response.json();
-
-      for (const [key, tiles] of Object.entries(allMaps)) {
-        const mapNum = Number(key);
-        if (!this.mapa[mapNum]) {
-          this.mapa[mapNum] = tiles as MapTile[][];
-          if (!this.mapData[mapNum]) this.createMapData(mapNum);
-          this.mapasCargados++;
-        }
+    // Solo cargar mapas individuales, AOLibre style
+    const CONCURRENCY = 20;
+    for (let i = 1; i <= 290; i += CONCURRENCY) {
+      const batch: Promise<void>[] = [];
+      for (let j = i; j < i + CONCURRENCY && j <= 290; j++) {
+        if (!this.mapa[j]) batch.push(this.loadMap(j));
       }
-
-      useGameStore.getState().setMapasCargados(this.mapasCargados);
-      await this.buildMapAdjacency();
-    } catch (err) {
-      console.error('[Inits] all-maps.json failed, falling back to individual fetches:', err);
-      // Fallback: load remaining maps individually in batches
-      const CONCURRENCY = 20;
-      for (let i = 1; i <= 290; i += CONCURRENCY) {
-        const batch: Promise<void>[] = [];
-        for (let j = i; j < i + CONCURRENCY && j <= 290; j++) {
-          if (!this.mapa[j]) batch.push(this.loadMap(j));
-        }
-        await Promise.allSettled(batch);
-      }
-      await this.buildMapAdjacency();
+      await Promise.allSettled(batch);
     }
+    await this.buildMapAdjacency();
   };
 
   buildMapAdjacency = async (): Promise<void> => {

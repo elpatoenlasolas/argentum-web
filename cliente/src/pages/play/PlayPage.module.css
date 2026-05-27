@@ -416,7 +416,7 @@
 .levelBadge {
   width: 36px;
   height: 36px;
-  background: rgba(72, 98, 137, 0.51);
+  background: #48628982;
   border: 1px solid var(--pp-border);
   border-radius: 50%;
   display: flex;
@@ -476,6 +476,37 @@
   height: 100%;
   background: #dcbd4ed0;
   transition: width 0.3s;
+}
+
+/* Level up animation */
+.levelUpAnim {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 14px;
+  color: var(--pp-accent);
+  font-weight: bold;
+  opacity: 0;
+  animation: levelUpAnim 1.5s forwards;
+}
+
+@keyframes levelUpAnim {
+  0% { opacity: 0; transform: translateX(-50%) translateY(0); }
+  10% { opacity: 1; transform: translateX(-50%) translateY(-10px); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-30px); }
+}
+
+.skillPointsBtn {
+
+position: 'relative';
+border-radius: 4px; 
+cursor: pointer; 
+font-size: 10px; 
+font-weight: 700;
+padding: 1px 6px; 
+letter-spacing: 1px; 
+line-height: 1.6;
 }
 
 /* Tabs */
