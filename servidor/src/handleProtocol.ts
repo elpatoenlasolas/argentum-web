@@ -4,7 +4,7 @@
  */
 import { vars } from './vars';
 import pkg from './packageBuffer';
-import { esZonaSegura } from './aoClassicMap';
+// aoClassicMap removed — use existing map data
 
 // Lazy require para evitar dependencias circulares
 function getSocket() { return require('./socket'); }
@@ -253,9 +253,7 @@ class HandleServer {
     pkg.writeInt(character.gold);
     pkg.writeByte(character.heading);
     pkg.writeByte(character.inmovilizado);
-    // zonaSegura: 1 si está en zona segura según AO clásico, 0 si no
-    const zonaSegura = esZonaSegura(character.map, character.pos.x, character.pos.y) ? 1 : 0;
-    pkg.writeByte(zonaSegura);
+    pkg.writeByte(character.zonaSegura);
     pkg.writeString(character.color);
     pkg.writeString(character.clan);
     pkg.writeByte(character.navegando);

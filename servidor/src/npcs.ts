@@ -5,7 +5,6 @@
 import { vars } from './vars';
 import * as funct from './functions';
 import { generateRute } from './pathfinding';
-import { esZonaSegura } from './aoClassicMap';
 
 // Lazy requires para evitar dependencias circulares
 function getSocket() { return require('./socket'); }
@@ -140,7 +139,8 @@ class Npcs {
       const npcTypesNoAtacables = [v.npcType.sacerdote, v.npcType.banquero, v.npcType.noble, v.npcType.comerciante, v.npcType.entrenador, v.npcType.timbero, v.npcType.gobernador];
       if (npcTypesNoAtacables.includes(npc.npcType)) return false;
       // Bloquear ataque a cualquier NPC en zona segura salvo bichos hostiles (comun, dragon)
-      if (esZonaSegura(npc.map, npc.pos.x, npc.pos.y) && ![v.npcType.comun, v.npcType.dragon].includes(npc.npcType)) return false;
+      const cell = v.mapa[npc.map]?.[npc.pos.y]?.[npc.pos.x];
+      if (cell?.trigger === 6 && ![v.npcType.comun, v.npcType.dragon].includes(npc.npcType)) return false;
       const x = user.pos.x - npc.pos.x;
       const y = user.pos.y - npc.pos.y;
       return (x == 0 && y == 1) || (x == -1 && y == 0) || (x == 0 && y == -1) || (x == 1 && y == 0);

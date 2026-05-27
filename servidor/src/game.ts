@@ -4,7 +4,6 @@ import * as funct from './functions';
 import { CharacterService } from './db/CharacterService';
 import type WebSocket from 'ws';
 import { ITEMS_HACHA, ITEMS_PIQUETE, ITEMS_CANYA } from './vars';
-import { esZonaSegura, esTileBloqueado, esTileCaminable, esTileAgua } from './aoClassicMap';
 import type { SkillKey } from './vars';
 
 const characterService = new CharacterService();
@@ -64,11 +63,30 @@ class Game {
   }
   legalPos(x: number, y: number, idMapa: number, aguaValida: boolean): boolean {
     try {
-      if (x < 1 || y < 1 || x > 100 || y > 100) return false;
-      // AO clásico: tile caminable (sin bloqueos ni ocupantes)
-      if (aguaValida && esTileAgua(idMapa, x, y) && esTileCaminable(idMapa, x, y)) return true;
-      if (!aguaValida && esTileCaminable(idMapa, x, y) && !esTileAgua(idMapa, x, y)) return true;
-      return false;
+      if (x >= 1 && y >= 1 && x <= 100 && y <= 100) {
+        let ret = true;
+        if (!vars.mapa[idMapa][y][x].blocked) {
+          const occupantId = vars.mapData[idMapa][y][x].id;
+          // Block if occupied by any character (player or NPC)
+          ret = !occupantId;
+        } else {
+          ret = false;
+        }
+        if (this.hayAgua(idMapa, { x, y })) {
+          if (aguaValida && !vars.mapData[idMapa][y][x].id) {
+            ret = true;
+          } else {
+            ret = false;
+          }
+        } else {
+          if (aguaValida) {
+            ret = false;
+          }
+        }
+        return ret;
+      } else {
+        return false;
+      }
     } catch (err) { funct.dumpError(err); return false; }
   }
 
@@ -85,7 +103,7 @@ class Game {
 
   isBlocked(idMap: number, pos: { x: number; y: number }): boolean {
     try {
-      return esTileBloqueado(idMap, pos.x, pos.y);
+      return !!(vars.mapa[idMap]?.[pos.y]?.[pos.x]?.blocked);
     } catch (err) { funct.dumpError(err); return false; }
   }
 
@@ -923,7 +941,7 @@ class Game {
       const v = vars as any;
 
       if (v.mapData[user.map].pk && !user.isNpc && idUser != idUserAttacked &&
-        (!esZonaSegura(user.map, user.pos.x, user.pos.y) || !esZonaSegura(userAttacked.map, userAttacked.pos.x, userAttacked.pos.y))) {
+          (v.mapa[user.map][user.pos.y][user.pos.x].trigger != 6 || v.mapa[userAttacked.map][userAttacked.pos.y][userAttacked.pos.x].trigger != 6)) {
         handleProtocol.console('No puedes atacar a otro usuario estando en una zona segura.', 'white', 0, 0, v.clients[idUser]);
         return 0;
       }

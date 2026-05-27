@@ -7,7 +7,6 @@ import * as funct from './functions';
 import { spawnNpcAt } from './loadNpcs';
 import game from './game';
 import handleProtocol from './handleProtocol';
-import { esZonaSegura } from './aoClassicMap';
 
 class Command {
   async msg(msg: string, ws: any) {
@@ -199,7 +198,9 @@ class Command {
             handleProtocol.console('[Servidor] Desconexión cancelada.', '#AAAAAA', 0, 0, ws);
             break;
           }
-          const enZonaSegura = esZonaSegura(user.map, user.pos.x, user.pos.y);
+          const MAPAS_SEGUROS = new Set([1, 34, 256, 151, 150, 62, 64, 63, 60, 59, 61, 58, 66, 195, 196, 197, 156, 111, 112, 37, 167, 168, 264]);
+          const tile = v.mapa[user.map]?.[user.pos.y]?.[user.pos.x];
+          const enZonaSegura = MAPAS_SEGUROS.has(user.map) || (tile && tile.trigger == 6);
           if (enZonaSegura) {
             handleProtocol.console('[Servidor] Desconectando...', '#AAAAAA', 0, 0, ws);
             game.closeForce(ws.id);
