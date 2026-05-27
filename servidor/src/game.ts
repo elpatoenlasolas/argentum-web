@@ -1166,6 +1166,19 @@ class Game {
     try {
       const handleProtocol = getHandleProtocol();
       const npc = vars.npcs[idNpc] as any;
+      const v = vars as any;
+      // Bloquear ataque a NPCs vendedores/civiles
+      const npcTypesNoAtacables = [v.npcType.sacerdote, v.npcType.banquero, v.npcType.noble, v.npcType.comerciante, v.npcType.entrenador, v.npcType.timbero, v.npcType.gobernador];
+      if (npcTypesNoAtacables.includes(npc.npcType)) {
+        handleProtocol.console('No puedes atacar a este NPC.', 'white', 0, 0, vars.clients[idUser]);
+        return 0;
+      }
+      // Bloquear ataque a cualquier NPC en zona segura salvo bichos hostiles (comun, dragon)
+      const cell = v.mapa[npc.map]?.[npc.pos.y]?.[npc.pos.x];
+      if (cell?.trigger === 6 && ![v.npcType.comun, v.npcType.dragon].includes(npc.npcType)) {
+        handleProtocol.console('No puedes atacar NPCs civiles en zona segura.', 'white', 0, 0, vars.clients[idUser]);
+        return 0;
+      }
       const poderAtaque = this.poderAtaqueArma(idUser);
       const probExito = Math.max(10, Math.min(90, 50 + (poderAtaque - npc.poderEvasion) * 0.4));
       if (funct.randomIntFromInterval(1, 100) <= probExito) {

@@ -1,29 +1,4 @@
 {
-  "1": {
-    "name": "Aldeano",
-    "npcType": 0,
-    "desc": "¡Hola forastero! Bienvenido a nuestra humilde aldea.",
-    "idHead": 0,
-    "idBody": 18,
-    "movement": 2
-  },
-  "2": {
-    "name": "Gallo",
-    "npcType": 0,
-    "idHead": 0,
-    "idBody": 5,
-    "movement": 2,
-    "aguaValida": 0,
-    "exp": 10,
-    "gold": 0,
-    "hp": 15,
-    "maxHp": 15,
-    "maxHit": 1,
-    "minHit": 1,
-    "def": 0,
-    "poderAtaque": 5,
-    "poderEvasion": 5
-  },
   "3": {
     "name": "Cerdo",
     "npcType": 0,
@@ -4392,19 +4367,23 @@
     "drop": [
       {
         "item": 414,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 27,
-        "cant": 3
+        "cant": 3,
+        "prob": 0.1
       },
       {
         "item": 1002,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 394,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -4430,7 +4409,8 @@
       },
       {
         "item": 45,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 12,
@@ -4438,7 +4418,8 @@
       },
       {
         "item": 38,
-        "cant": 30
+        "cant": 30,
+        "prob": 0.1
       }
     ],
     "spells": [
@@ -4471,15 +4452,18 @@
       },
       {
         "item": 363,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 2,
-        "cant": 2
+        "cant": 2,
+        "prob": 0.1
       },
       {
         "item": 197,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ],
     "spells": [
@@ -4504,15 +4488,18 @@
     "drop": [
       {
         "item": 38,
-        "cant": 10
+        "cant": 10,
+        "prob": 0.1
       },
       {
         "item": 200,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 202,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -4542,15 +4529,18 @@
       },
       {
         "item": 15,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 132,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 39,
-        "cant": 10
+        "cant": 10,
+        "prob": 0.1
       }
     ]
   },
@@ -4610,11 +4600,13 @@
       },
       {
         "item": 37,
-        "cant": 5
+        "cant": 5,
+        "prob": 0.1
       },
       {
         "item": 395,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -4716,15 +4708,18 @@
       },
       {
         "item": 164,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 480,
-        "cant": 110
+        "cant": 110,
+        "prob": 0.1
       },
       {
         "item": 206,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -4750,15 +4745,18 @@
       },
       {
         "item": 37,
-        "cant": 55
+        "cant": 55,
+        "prob": 0.1
       },
       {
         "item": 401,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 697,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -4839,19 +4837,23 @@
       },
       {
         "item": 697,
-        "cant": 3
+        "cant": 3,
+        "prob": 0.1
       },
       {
         "item": 698,
-        "cant": 2
+        "cant": 2,
+        "prob": 0.1
       },
       {
         "item": 699,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 503,
-        "cant": 2
+        "cant": 2,
+        "prob": 0.1
       }
     ]
   },
@@ -4877,19 +4879,23 @@
       },
       {
         "item": 38,
-        "cant": 30
+        "cant": 30,
+        "prob": 0.1
       },
       {
         "item": 37,
-        "cant": 50
+        "cant": 50,
+        "prob": 0.1
       },
       {
         "item": 480,
-        "cant": 310
+        "cant": 310,
+        "prob": 0.1
       },
       {
         "item": 697,
-        "cant": 2
+        "cant": 2,
+        "prob": 0.1
       }
     ]
   },
@@ -5088,19 +5094,23 @@
       },
       {
         "item": 3,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 39,
-        "cant": 10
+        "cant": 10,
+        "prob": 0.1
       },
       {
         "item": 990,
-        "cant": 2
+        "cant": 2,
+        "prob": 0.1
       },
       {
         "item": 359,
-        "cant": 2
+        "cant": 2,
+        "prob": 0.1
       }
     ]
   },
@@ -5183,11 +5193,13 @@
     "drop": [
       {
         "item": 139,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 544,
-        "cant": 5
+        "cant": 5,
+        "prob": 0.1
       }
     ]
   },
@@ -5209,23 +5221,28 @@
     "drop": [
       {
         "item": 174,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 174,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 174,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 174,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 174,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -5247,23 +5264,28 @@
     "drop": [
       {
         "item": 178,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 178,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 178,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 178,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 178,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -5490,19 +5512,23 @@
       },
       {
         "item": 478,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 479,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 38,
-        "cant": 15
+        "cant": 15,
+        "prob": 0.1
       },
       {
         "item": 480,
-        "cant": 500
+        "cant": 500,
+        "prob": 0.1
       }
     ]
   },
@@ -5527,50 +5553,57 @@
         "cant": 1
       },
       {
-        "item": 12,
-        "cant": 10
+        "item": 404,
+        "cant": 1,
+        "prob": 0.1
       },
       {
-        "item": 12,
-        "cant": 200
+        "item": 38,
+        "cant": 20,
+        "prob": 0.1
+      },
+      {
+        "item": 203,
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
   "536": {
-    "name": "Rata Salvaje",
-    "npcType": 0,
-    "idHead": 0,
-    "idBody": 71,
-    "movement": 3,
-    "aguaValida": 0,
-    "exp": 16,
-    "hp": 15,
-    "maxHp": 15,
-    "maxHit": 4,
-    "minHit": 2,
-    "def": 0,
-    "poderAtaque": 10,
-    "poderEvasion": 20,
-    "drop": [
-      {
-        "item": 12,
-        "cant": 2
-      },
-      {
-        "item": 28,
-        "cant": 10
-      },
-      {
-        "item": 534,
-        "cant": 10
-      },
-      {
-        "item": 12,
-        "cant": 100
-      }
-    ]
+  "name": "Hormiga Reina",
+  "npcType": 0,
+  "idHead": 0,
+  "idBody": 71,
+  "movement": 3,
+  "aguaValida": 0,
+  "exp": 16,
+  "hp": 15,
+  "maxHp": 15,
+  "maxHit": 4,
+  "minHit": 2,
+  "def": 0,
+  "poderAtaque": 10,
+  "poderEvasion": 20,
+  "drop": [
+    {
+      "item": 12,
+      "cant": 2
+    },
+    {
+      "item": 28,
+      "cant": 10
+    },
+    {
+      "item": 534,
+      "cant": 10
+    },
+    {
+      "item": 12,
+      "cant": 100
+    }
+  ]
   },
-  "537": {
+    "537": {
     "name": "Beholder",
     "npcType": 0,
     "idHead": 0,
@@ -5706,11 +5739,13 @@
       },
       {
         "item": 197,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 204,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -5736,19 +5771,23 @@
       },
       {
         "item": 398,
-        "cant": 20
+        "cant": 20,
+        "prob": 0.1
       },
       {
         "item": 38,
-        "cant": 120
+        "cant": 120,
+        "prob": 0.1
       },
       {
         "item": 37,
-        "cant": 150
+        "cant": 150,
+        "prob": 0.1
       },
       {
         "item": 698,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -5774,19 +5813,23 @@
       },
       {
         "item": 194,
-        "cant": 5000
+        "cant": 5000,
+        "prob": 0.1
       },
       {
         "item": 402,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 532,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 481,
-        "cant": 3
+        "cant": 3,
+        "prob": 0.1
       }
     ]
   },
@@ -5816,15 +5859,18 @@
       },
       {
         "item": 126,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 129,
-        "cant": 3
+        "cant": 3,
+        "prob": 0.1
       },
       {
         "item": 495,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -5845,22 +5891,26 @@
     "poderEvasion": 10,
     "drop": [
       {
-        "item": 12,
-        "cant": 50
-      },
-      {
-        "item": 12,
-        "cant": 80
-      },
-      {
-        "item": 12,
-        "cant": 150
-      },
-      {
         "item": 37,
-        "cant": 50
+        "cant": 50,
+        "prob": 0.1
       },
       {
+        "item": 480,
+        "cant": 50,
+        "prob": 0.1
+      },
+      {
+        "item": 479,
+        "cant": 1,
+        "prob": 0.1
+      },
+      {
+        "item": 38,
+        "cant": 100,
+        "prob": 0.1
+      },
+        {
         "item": 12,
         "cant": 5000
       }
@@ -6129,23 +6179,33 @@
     "drop": [
       {
         "item": 12,
-        "cant": 2000
+        "prob": 0.7,
+        "min": 20000,
+        "max": 20000
       },
       {
         "item": 12,
-        "cant": 2750
+        "prob": 0.5,
+        "min": 27500,
+        "max": 27500
       },
       {
         "item": 21,
-        "cant": 10000
+        "prob": 0.2,
+        "min": 10000,
+        "max": 10000
       },
       {
         "item": 403,
-        "cant": 2
+        "prob": 0.1,
+        "min": 1,
+        "max": 2
       },
       {
         "item": 485,
-        "cant": 1
+        "prob": 0.05,
+        "min": 1,
+        "max": 1
       }
     ]
   },
@@ -6975,19 +7035,23 @@
       },
       {
         "item": 37,
-        "cant": 200
+        "cant": 200,
+        "prob": 0.1
       },
       {
         "item": 361,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 530,
-        "cant": 2
+        "cant": 2,
+        "prob": 0.1
       },
       {
         "item": 699,
-        "cant": 3
+        "cant": 3,
+        "prob": 0.1
       }
     ]
   },
@@ -7409,11 +7473,13 @@
       },
       {
         "item": 551,
-        "cant": 50
+        "cant": 50,
+        "prob": 0.1
       },
       {
         "item": 552,
-        "cant": 50
+        "cant": 50,
+        "prob": 0.1
       }
     ]
   },
@@ -7499,11 +7565,13 @@
       },
       {
         "item": 208,
-        "cant": 2
+        "cant": 2,
+        "prob": 0.1
       },
       {
         "item": 542,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -7529,11 +7597,13 @@
       },
       {
         "item": 38,
-        "cant": 20
+        "cant": 20,
+        "prob": 0.1
       },
       {
         "item": 36,
-        "cant": 4
+        "cant": 4,
+        "prob": 0.1
       }
     ]
   },
@@ -7554,18 +7624,21 @@
     "poderEvasion": 150,
     "drop": [
       {
-        "item": 12,
-        "cant": 550
-      },
-      {
         "item": 36,
-        "cant": 15
+        "cant": 15,
+        "prob": 0.1
       },
       {
         "item": 39,
-        "cant": 15
+        "cant": 20,
+        "prob": 0.1
       },
       {
+        "item": 159,
+        "cant": 5,
+        "prob": 0.1
+      },
+        {
         "item": 12,
         "cant": 13500
       }
@@ -7699,15 +7772,18 @@
       },
       {
         "item": 657,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 542,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 537,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -7737,15 +7813,18 @@
       },
       {
         "item": 405,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 206,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 475,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -7805,11 +7884,13 @@
     "drop": [
       {
         "item": 619,
-        "cant": null
+        "cant": null,
+        "prob": 0.1
       },
       {
         "item": 365,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -7835,19 +7916,23 @@
       },
       {
         "item": 37,
-        "cant": 23
+        "cant": 23,
+        "prob": 0.1
       },
       {
         "item": 658,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 697,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 698,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -7881,11 +7966,13 @@
       },
       {
         "item": 551,
-        "cant": 200
+        "cant": 200,
+        "prob": 0.1
       },
       {
         "item": 665,
-        "cant": 6
+        "cant": 6,
+        "prob": 0.1
       }
     ]
   },
@@ -7911,15 +7998,18 @@
       },
       {
         "item": 1005,
-        "cant": 2
+        "cant": 2,
+        "prob": 0.1
       },
       {
         "item": 38,
-        "cant": 300
+        "cant": 300,
+        "prob": 0.1
       },
       {
         "item": 203,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -7975,15 +8065,18 @@
       },
       {
         "item": 855,
-        "cant": 10
+        "cant": 10,
+        "prob": 0.1
       },
       {
         "item": 858,
-        "cant": 20
+        "cant": 20,
+        "prob": 0.1
       },
       {
         "item": 126,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -8009,15 +8102,18 @@
       },
       {
         "item": 856,
-        "cant": 24
+        "cant": 24,
+        "prob": 0.1
       },
       {
         "item": 208,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 696,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -8047,15 +8143,18 @@
       },
       {
         "item": 857,
-        "cant": 20
+        "cant": 20,
+        "prob": 0.1
       },
       {
         "item": 658,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 205,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -8115,15 +8214,18 @@
       },
       {
         "item": 480,
-        "cant": 15
+        "cant": 15,
+        "prob": 0.1
       },
       {
         "item": 855,
-        "cant": 30
+        "cant": 30,
+        "prob": 0.1
       },
       {
         "item": 1009,
-        "cant": 20
+        "cant": 20,
+        "prob": 0.1
       }
     ]
   },
@@ -8149,19 +8251,23 @@
       },
       {
         "item": 480,
-        "cant": 25
+        "cant": 25,
+        "prob": 0.1
       },
       {
         "item": 480,
-        "cant": 150
+        "cant": 150,
+        "prob": 0.1
       },
       {
         "item": 664,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 665,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -8191,11 +8297,13 @@
       },
       {
         "item": 205,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 123,
-        "cant": 3
+        "cant": 3,
+        "prob": 0.1
       }
     ]
   },
@@ -8225,11 +8333,13 @@
       },
       {
         "item": 204,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 990,
-        "cant": 3
+        "cant": 3,
+        "prob": 0.1
       }
     ]
   },
@@ -8255,11 +8365,13 @@
       },
       {
         "item": 200,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 202,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -8285,11 +8397,13 @@
       },
       {
         "item": 480,
-        "cant": 10
+        "cant": 10,
+        "prob": 0.1
       },
       {
         "item": 479,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -8319,15 +8433,18 @@
       },
       {
         "item": 364,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 19,
-        "cant": 2
+        "cant": 2,
+        "prob": 0.1
       },
       {
         "item": 470,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -8349,15 +8466,18 @@
     "drop": [
       {
         "item": 166,
-        "cant": 5
+        "cant": 5,
+        "prob": 0.1
       },
       {
         "item": 201,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       },
       {
         "item": 396,
-        "cant": 1
+        "cant": 1,
+        "prob": 0.1
       }
     ]
   },
@@ -8857,5 +8977,5 @@
         "cant": 1
       }
     ]
-  }
+}
 }

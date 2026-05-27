@@ -80,6 +80,11 @@ class Npcs {
       vars.areaNpc[idNpc] = [];
 
       const posNewNpc = game.respawnNpc(npc.map, npc.aguaValida);
+      if (posNewNpc.posNewX === -1 || posNewNpc.posNewY === -1) {
+        // No respawnea, reintentará en el próximo ciclo
+        setTimeout(() => this.muereNpc(idNpc), 5000);
+        return;
+      }
       npc.pos.x = posNewNpc.posNewX;
       npc.pos.y = posNewNpc.posNewY;
       npc.cooldownAtaque = +Date.now() + 2000;
@@ -129,6 +134,13 @@ class Npcs {
     try {
       const user = vars.personajes[idUser] as any;
       const npc = vars.npcs[idNpc] as any;
+      const v = vars as any;
+      // Bloquear ataque a NPCs vendedores/civiles
+      const npcTypesNoAtacables = [v.npcType.sacerdote, v.npcType.banquero, v.npcType.noble, v.npcType.comerciante, v.npcType.entrenador, v.npcType.timbero, v.npcType.gobernador];
+      if (npcTypesNoAtacables.includes(npc.npcType)) return false;
+      // Bloquear ataque a cualquier NPC en zona segura salvo bichos hostiles (comun, dragon)
+      const cell = v.mapa[npc.map]?.[npc.pos.y]?.[npc.pos.x];
+      if (cell?.trigger === 6 && ![v.npcType.comun, v.npcType.dragon].includes(npc.npcType)) return false;
       const x = user.pos.x - npc.pos.x;
       const y = user.pos.y - npc.pos.y;
       return (x == 0 && y == 1) || (x == -1 && y == 0) || (x == 0 && y == -1) || (x == 1 && y == 0);

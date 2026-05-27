@@ -5,6 +5,3 @@ dist/
 .env.*.local
 *.log
 .DS_Store
-
-# Generated build artifacts
-cliente/public/static/mapas/all-maps.json
