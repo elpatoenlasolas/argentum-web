@@ -9,7 +9,7 @@ import { dumpError, sendTelegramMessage } from './functions';
 import { AccountService } from './db/AccountService';
 import { CharacterService } from './db/CharacterService';
 import type { Personaje } from './serverTypes';
-import { SKILL_KEYS, SKILL_CLASS_CAPS } from './vars';
+import { SKILL_KEYS } from './vars';
 
 const accountService = new AccountService();
 const characterService = new CharacterService();
@@ -196,15 +196,13 @@ export async function connect(
     if (typeof personaje.pendingSkillPoints !== 'number') {
       personaje.pendingSkillPoints = 0;
     }
-    const claseCaps = SKILL_CLASS_CAPS[personaje.idClase as number] ?? {};
+    // Todos los skills en 100 para testeo
     for (const key of SKILL_KEYS) {
-      if (typeof (personaje.skills as Record<string, number>)[key] !== 'number') {
-        (personaje.skills as Record<string, number>)[key] = 0;
-      }
-      if (typeof (personaje.skillAutoThisLevel as Record<string, number>)[key] !== 'number') {
-        (personaje.skillAutoThisLevel as Record<string, number>)[key] = 0;
-      }
+      (personaje.skills as Record<string, number>)[key] = 100;
     }
+    // No usar skillAutoThisLevel ni puntos pendientes
+    personaje.skillAutoThisLevel = {};
+    personaje.pendingSkillPoints = 0;
 
     // Normalizar hechizos
     const spellsMap: Record<number, { idSpell: number }> = {};

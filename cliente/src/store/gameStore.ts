@@ -187,14 +187,7 @@ interface GameStore {
   buffTick: number;
   tickBuff: () => void;
 
-  // Skills
-  skills: Record<string, number>;
-  setSkills: (skills: Record<string, number>) => void;
-  setSkill: (key: string, value: number) => void;
-  pendingSkillPoints: number;
-  setPendingSkillPoints: (n: number) => void;
-  showSkillModal: boolean;
-  setShowSkillModal: (v: boolean) => void;
+
 }
 
 export const useGameStore = create<GameStore>((set) => ({
@@ -284,12 +277,5 @@ export const useGameStore = create<GameStore>((set) => ({
   buffTick: 0,
   tickBuff: () => set((s) => ({ buffTick: s.buffTick + 1 })),
 
-  // Skills
-  skills: {},
-  setSkills: (skills) => set({ skills }),
-  setSkill: (key, value) => set((s) => ({ skills: { ...s.skills, [key]: value } })),
-  pendingSkillPoints: 0,
-  setPendingSkillPoints: (n) => set({ pendingSkillPoints: n }),
-  showSkillModal: false,
-  setShowSkillModal: (v) => set({ showSkillModal: v }),
+
 }));

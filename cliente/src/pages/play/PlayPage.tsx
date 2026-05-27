@@ -152,9 +152,7 @@ export default function PlayPage() {
   const boveda = useGameStore(s => s.boveda) as any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const macros = useGameStore(s => s.macros) as Macro[];
-  const skills = useGameStore(s => s.skills);
-  const pendingSkillPoints = useGameStore(s => s.pendingSkillPoints);
-  const showSkillModal = useGameStore(s => s.showSkillModal);
+
 
   // Game scale to fit viewport
   const [gameScale, setGameScale] = useState(1);
@@ -1283,73 +1281,7 @@ export default function PlayPage() {
         </div>
       )}
 
-      {/* Skills Modal */}
-      {showSkillModal && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.75)' }} onClick={() => useGameStore.getState().setShowSkillModal(false)} />
-          <div style={{
-            position: 'relative', background: '#0d0d0d', border: '1px solid #242424',
-            borderRadius: 8, width: 360, zIndex: 1, boxShadow: '0 16px 48px rgba(0,0,0,0.9)',
-          }}>
-            {/* Header */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '13px 18px', borderBottom: '1px solid #1c1c1c' }}>
-              <span style={{ color: '#d4a84b', fontWeight: 700, fontSize: 13, letterSpacing: 3 }}>SKILLS</span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                {pendingSkillPoints > 0 && (
-                  <span style={{ color: '#6fcf6f', fontSize: 11 }}>Puntos disponibles: <strong>{pendingSkillPoints}</strong></span>
-                )}
-                <button onClick={() => useGameStore.getState().setShowSkillModal(false)} style={{ background: 'none', border: 'none', color: '#444', cursor: 'pointer', fontSize: 16, lineHeight: 1, padding: '2px 6px' }}>✕</button>
-              </div>
-            </div>
-            {/* Skills list */}
-            <div style={{ padding: '12px 18px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {[
-                { key: 'magia', label: 'Magia' },
-                { key: 'meditar', label: 'Meditar' },
-                { key: 'armas', label: 'Combate con Armas' },
-                { key: 'tacticas', label: 'Tácticas de Combate' },
-                { key: 'defensa', label: 'Defensa con Escudos' },
-                { key: 'aDistancia', label: 'Combate a Distancia' },
-                { key: 'punyaladas', label: 'Apuñalar' },
-                { key: 'ocultar', label: 'Ocultar' },
-                { key: 'talar', label: 'Talar' },
-                { key: 'mineria', label: 'Minería' },
-                { key: 'pesca', label: 'Pesca' },
-              ].map(({ key, label }) => {
-                const val = skills[key] ?? 0;
-                const canAssign = pendingSkillPoints > 0;
-                return (
-                  <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span style={{ flex: 1, color: '#9a8a7a', fontSize: 12 }}>{label}</span>
-                    <div style={{ width: 120, height: 6, background: '#1a1a1a', borderRadius: 3, overflow: 'hidden' }}>
-                      <div style={{ width: `${Math.min(100, val)}%`, height: '100%', background: '#d4a84b', borderRadius: 3 }} />
-                    </div>
-                    <span style={{ width: 28, textAlign: 'right', color: '#d4a84b', fontSize: 11, fontWeight: 700 }}>{val}</span>
-                    {canAssign && (
-                      <button
-                        onClick={() => {
-                          const instances = engineRef.current as any;
-                          if (!instances) return;
-                          instances.pkg.setPackageID(instances.pkg.serverPacketID.assignSkillPoint);
-                          instances.pkg.writeString(key);
-                          instances.config.ws?.send(instances.pkg.dataSend());
-                        }}
-                        style={{
-                          width: 20, height: 20, background: '#1a3a1a', border: '1px solid #3a6a3a',
-                          color: '#6fcf6f', borderRadius: 3, cursor: 'pointer', fontSize: 14,
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          padding: 0, lineHeight: 1,
-                        }}
-                      >+</button>
-                    )}
-                    {!canAssign && <div style={{ width: 20 }} />}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
+
 
       {/* Main game layout */}
       <div className={s.gameRoot} style={{ display: loading ? 'none' : undefined }}>
@@ -1595,26 +1527,7 @@ export default function PlayPage() {
                   <span className={s.expLabelText}>EXPERIENCIA</span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <span className={s.expLabelText}>{user.exp || 0} / {user.expSig || 0}</span>
-                    <button
-                      title="Skills"
-                      onClick={() => useGameStore.getState().setShowSkillModal(true)}
-                      className={s.skillPointsBtn}
-                      style={{ 
-                        background: pendingSkillPoints > 0 ? '#156f15' : '#48628982',
-                        border: `1px solid ${pendingSkillPoints > 0 ? '#3a6a3a' : '#333'}`,
-                        color: pendingSkillPoints > 0 ? '#6fcf6f' : '#adadad',
-                      }}
-                    >
-                      +
-                      {pendingSkillPoints > 0 && (
-                        <span style={{
-                          position: 'absolute', top: -5, right: -5,
-                          background: '#d4a84b', color: '#000', borderRadius: '50%',
-                          width: 14, height: 14, fontSize: 9, fontWeight: 900,
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        }}>{pendingSkillPoints}</span>
-                      )}
-                    </button>
+
                   </div>
                 </div>
                 <div className={s.expBarTrack}>

@@ -4681,6 +4681,7 @@
         "cant": 1
       }
     ]
+     ,"spells": [27, 15]
   },
   "510": {
     "name": "Araña Gigante",
@@ -6246,6 +6247,7 @@
         "cant": 1
       }
     ]
+     ,"spells": [9, 23]
   },
   "554": {
     "name": "Liche",
@@ -7574,6 +7576,7 @@
         "prob": 0.1
       }
     ]
+     ,"spells": [9]
   },
   "604": {
     "name": "Manta raya",

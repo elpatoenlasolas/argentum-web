@@ -1255,9 +1255,7 @@ class Game {
         handleProtocol.console(`${user.nameCharacter} te ha pegado en ${parteTo} por ${dmg}`, 'red', 1, 0, v.clients[idUserAttacked]);
         handleProtocol.console(`Le has pegado a ${userAttacked.nameCharacter} en ${parteA} por ${dmg}`, 'red', 1, 0, v.clients[idUser]);
 
-        // Skills: atacante sube armas, defensor sube tacticas
-        if (!user.isNpc) this.subirSkillAuto(idUser, 'armas');
-        if (!userAttacked.isNpc) this.subirSkillAuto(idUserAttacked, 'tacticas');
+
 
         if (userAttacked.hp > 0 && this.puedeApu(idUser)) this.apuUser(idUser, idUserAttacked, dmg as number);
       } else {
@@ -1274,7 +1272,7 @@ class Game {
         if (rechazo) {
           handleProtocol.console(`¡Has bloqueado el golpe con el escudo a ${user.nameCharacter}!`, 'red', 1, 0, v.clients[idUserAttacked]);
           handleProtocol.console(`${userAttacked.nameCharacter} te ha bloqueado el ataque con el escudo.`, 'red', 1, 0, v.clients[idUser]);
-          if (!userAttacked.isNpc) this.subirSkillAuto(idUserAttacked, 'defensa');
+
         } else {
           handleProtocol.console(`${user.nameCharacter} ha fallado un golpe.`, 'red', 1, 0, v.clients[idUserAttacked]);
           handleProtocol.console(`Le has fallado un golpe a  ${userAttacked.nameCharacter}`, 'red', 1, 0, v.clients[idUser]);
@@ -1330,7 +1328,7 @@ class Game {
         if (!userAttacked.isNpc) cancelarSalir(idUserAttacked);
         handleProtocol.console(`¡Has apuñalado a ${userAttacked.nameCharacter} por ${tmpDmg}!`, 'red', 1, 0, v.clients[idUser]);
         handleProtocol.console(`${user.nameCharacter} te ha apuñalado por ${tmpDmg}!`, 'red', 1, 0, v.clients[idUserAttacked]);
-        this.subirSkillAuto(idUser, 'punyaladas');
+
       }
     } catch (err) { funct.dumpError(err); }
   }
@@ -1358,78 +1356,7 @@ class Game {
     return this.getSkill(idUser, 'punyaladas');
   }
 
-  /**
-   * Intenta subir un skill por uso automático.
-   * Respeta el cap por clase y el cap de auto-puntos por nivel.
-   */
-  subirSkillAuto(idUser: string, skill: SkillKey): void {
-    try {
-      const user = vars.personajes[idUser] as any;
-      if (!user) return;
-
-      const skills: Record<string, number> = user.skills ?? {};
-      const autoThis: Record<string, number> = user.skillAutoThisLevel ?? {};
-      const claseCaps = SKILL_CLASS_CAPS[user.idClase as number];
-      if (!claseCaps) return;
-
-      const cap = claseCaps[skill] ?? 0;
-      if (cap === 0) return; // clase no puede usar este skill
-
-      const current = Number(skills[skill] ?? 0);
-      if (current >= cap) return; // ya al máximo para esta clase
-
-      const autoCap = (user.level ?? 1) < 13 ? SKILL_NEWBIE_CAP : SKILL_NORMAL_CAP;
-      const autoUsed = Number(autoThis[skill] ?? 0);
-      if (autoUsed >= autoCap) return; // ya usó todos los auto-puntos de este skill en este nivel
-
-      skills[skill] = current + 1;
-      autoThis[skill] = autoUsed + 1;
-      user.skills = skills;
-      user.skillAutoThisLevel = autoThis;
-
-      // Notificar al cliente
-      const client = vars.clients[idUser];
-      if (client) {
-        const handleProtocol = getHandleProtocol();
-        handleProtocol.updateSkill(idUser, skill, skills[skill], user.pendingSkillPoints ?? 0, client);
-      }
-    } catch (err) { funct.dumpError(err); }
-  }
-
-  /**
-   * Asigna un punto pendiente manualmente a un skill.
-   * Retorna true si fue exitoso.
-   */
-  asignarSkillPoint(idUser: string, skill: SkillKey): boolean {
-    try {
-      const user = vars.personajes[idUser] as any;
-      if (!user) return false;
-
-      const pending = Number(user.pendingSkillPoints ?? 0);
-      if (pending <= 0) return false;
-
-      const claseCaps = SKILL_CLASS_CAPS[user.idClase as number];
-      if (!claseCaps) return false;
-
-      const cap = claseCaps[skill] ?? 0;
-      if (cap === 0) return false;
-
-      const skills: Record<string, number> = user.skills ?? {};
-      const current = Number(skills[skill] ?? 0);
-      if (current >= cap) return false;
-
-      skills[skill] = current + 1;
-      user.skills = skills;
-      user.pendingSkillPoints = pending - 1;
-
-      const client = vars.clients[idUser];
-      if (client) {
-        const handleProtocol = getHandleProtocol();
-        handleProtocol.updateSkill(idUser, skill, skills[skill], user.pendingSkillPoints, client);
-      }
-      return true;
-    } catch (err) { funct.dumpError(err); return false; }
-  }
+  // Subida de skills deshabilitada para testeo (todos los skills en 100)
 
   puedeApu(idUser: string): boolean {
     try {
@@ -1660,8 +1587,11 @@ class Game {
     try {
       const handleProtocol = getHandleProtocol();
       const socket = getSocket();
-      handleProtocol.closeForce(idUser);
-      socket.close(vars.clients[idUser]);
+        // Guardar personaje antes de cerrar conexión
+        this.saveOneCharacter(idUser).finally(() => {
+          handleProtocol.closeForce(idUser);
+          socket.close(vars.clients[idUser]);
+        });
     } catch (err) { funct.dumpError(err); }
   }
 
@@ -1759,7 +1689,7 @@ class Game {
       if (success) {
         this.putItemToInv(idUser, 58, 1); // Leña
         handleProtocol.console('Talás un árbol y obtenés leña.', '#8BC34A', 0, 0, vars.clients[idUser]);
-        this.subirSkillAuto(idUser, 'talar');
+
       } else {
         handleProtocol.console('Fallaste al intentar talar.', 'white', 0, 0, vars.clients[idUser]);
       }
@@ -1806,7 +1736,7 @@ class Game {
         const mineralId = this.mineralDrop(objInfo.objIndex);
         this.putItemToInv(idUser, mineralId, 1);
         handleProtocol.console('Minás el yacimiento y obtenés minerales.', '#90CAF9', 0, 0, vars.clients[idUser]);
-        this.subirSkillAuto(idUser, 'mineria');
+
       } else {
         handleProtocol.console('Fallaste al intentar minar.', 'white', 0, 0, vars.clients[idUser]);
       }
@@ -1839,7 +1769,7 @@ class Game {
       if (success) {
         this.putItemToInv(idUser, 139, 1); // Pescado
         handleProtocol.console('Pescás un pez.', '#4DD0E1', 0, 0, vars.clients[idUser]);
-        this.subirSkillAuto(idUser, 'pesca');
+
       } else {
         handleProtocol.console('No picó nada...', 'white', 0, 0, vars.clients[idUser]);
       }

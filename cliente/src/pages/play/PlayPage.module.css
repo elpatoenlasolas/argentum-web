@@ -497,17 +497,7 @@
   100% { opacity: 0; transform: translateX(-50%) translateY(-30px); }
 }
 
-.skillPointsBtn {
 
-position: 'relative';
-border-radius: 4px; 
-cursor: pointer; 
-font-size: 10px; 
-font-weight: 700;
-padding: 1px 6px; 
-letter-spacing: 1px; 
-line-height: 1.6;
-}
 
 /* Tabs */
 .tabs { display: flex; gap: 6px; padding: 12px 10px 5px; }

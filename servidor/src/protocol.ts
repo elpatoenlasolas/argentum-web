@@ -143,41 +143,24 @@ function requestOcultar(ws: any) {
     if (user.dead) return;
     if (user.invisible) return;
 
-    // Solo clases con skill de ocultar
-    const { SKILL_CLASS_CAPS } = require('./vars');
-    const cap = SKILL_CLASS_CAPS[user.idClase]?.ocultar ?? 0;
-    if (cap === 0) { handleProtocol.console('Tu clase no puede ocultarse.', 'white', 0, 0, ws); return; }
+
 
     if (+Date.now() - (user.ocultarCooldown ?? 0) < 10000) {
       handleProtocol.console('Debés esperar para volverte a ocultar.', 'white', 0, 0, ws); return;
     }
 
-    const skillOcultar = game.getSkill(ws.id, 'ocultar');
-    const success = Math.random() * 100 < Math.max(15, skillOcultar);
-
+    // Todas las clases pueden ocultarse
     user.ocultarCooldown = +Date.now();
-
-    if (!success) {
-      handleProtocol.console('Fallás al intentar ocultarte.', 'white', 0, 0, ws);
-      return;
-    }
-
     user.invisible = 1;
-
-    // Notificar al jugador que está invisible
     handleProtocol.invisible(1, v.clients[ws.id]);
-
-    // Remover de la vista de jugadores cercanos
     game.loopArea(ws, (target: any) => {
       if (!target.isNpc && target.id !== ws.id) {
         handleProtocol.deleteCharacter(ws.id, v.clients[target.id]);
       }
     });
-
-    game.subirSkillAuto(ws.id, 'ocultar');
-
-    // Revelar después de duración basada en skill
-    const duration = Math.min(60000, (30 + skillOcultar) * 1000);
+    // Duración: 60s asesino/cazador, 10s resto
+    let duration = 10000;
+    if (user.idClase === v.clases.asesino || user.idClase === v.clases.cazador) duration = 60000;
     clearTimeout(user.invisibleTimer);
     user.invisibleTimer = setTimeout(() => {
       const u = (vars as any).personajes[ws.id];
