@@ -1676,12 +1676,6 @@ export default function PlayPage() {
                     onMouseDown={() => setCastBtnActive(true)}
                     onMouseUp={() => setCastBtnActive(false)}
                     className={s.castBtn}
-                    style={{
-                      borderTop: '1px solid #1e2d3d',
-                      border: '4px solid rgba(61,57,49,0.486)',
-                      background: castBtnActive ? 'rgba(212,168,75,0.7)' : castBtnHover ? 'rgba(180,138,55,0.65)' : 'rgba(141,109,41,0.486)',
-                      color: castBtnActive || castBtnHover ? '#fff' : '#c9b99a',
-                    }}
                   >
                     Lanzar
                   </div>
@@ -1730,7 +1724,7 @@ export default function PlayPage() {
                 {/* Minimap */}
                 <div
                   className={s.minimapWrap}
-                  style={{ backgroundImage: user.pos?.mapa ? `url('/static/imgs_mapas/${user.pos.mapa}.png')` : 'none' }}
+                  style={{ backgroundImage: user.pos?.mapa ? `url('/static/imgs_mapas/${user.pos.mapa}.bmp')` : 'none' }}
                 >
                   {user.pos && user.pos.x > 0 && (
                     <div

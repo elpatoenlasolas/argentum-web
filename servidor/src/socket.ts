@@ -175,6 +175,7 @@ export const closePj = async (ws: WebSocket & { id?: string }): Promise<void> =>
         return { idPos, idItem: item.idItem, cant: item.cant };
       });
 
+      // Guardar SIEMPRE los stats base, nunca los buffeados
       const saveBody = {
         posX: personajeWS.pos.x, posY: personajeWS.pos.y,
         map: personajeWS.map, connected: false, dead: personajeWS.dead,
@@ -187,7 +188,8 @@ export const closePj = async (ws: WebSocket & { id?: string }): Promise<void> =>
         idBody: personajeWS.idBody, idHead: personajeWS.idHead,
         idWeapon: personajeWS.idWeapon,
         idHelmet: personajeWS.idHelmet, idShield: personajeWS.idShield,
-        attrFuerza: personajeWS.attrFuerza, attrAgilidad: personajeWS.attrAgilidad,
+        attrFuerza: personajeWS.bkAttrFuerza ?? personajeWS.attrFuerza, // base fuerza
+        attrAgilidad: personajeWS.bkAttrAgilidad ?? personajeWS.attrAgilidad, // base agilidad
         attrInteligencia: personajeWS.attrInteligencia, attrConstitucion: personajeWS.attrConstitucion,
         attrCarisma: personajeWS.attrCarisma,
         spells: tmpSpells, items: tmpItems, vault: tmpVault,

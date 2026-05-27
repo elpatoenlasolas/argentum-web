@@ -1,3 +1,4 @@
+// ...imports y helpers...
 import { vars } from './vars';
 import * as funct from './functions';
 import { CharacterService } from './db/CharacterService';
@@ -28,6 +29,38 @@ function cancelarSalir(idUser: string) {
 function sorter(a: number, b: number) { return a - b; }
 
 class Game {
+    // Helper para guardar un solo personaje
+    async saveOneCharacter(idUser: string) {
+      try {
+        const user = vars.personajes[idUser] as any;
+        if (!user) return;
+        const tmpSpells = Object.keys(user.spells).map(idPos => ({ idPos, idSpell: user.spells[idPos].idSpell }));
+        const tmpItems = Object.keys(user.inv).map(idPos => {
+          const item = user.inv[idPos];
+          return { idPos, idItem: item.idItem, cant: item.cant, equipped: item.equipped };
+        });
+        const tmpVault = Object.keys(user.boveda || {}).map(idPos => {
+          const item = user.boveda[idPos];
+          return { idPos, idItem: item.idItem, cant: item.cant };
+        });
+        // Guardar SIEMPRE los stats base, nunca los buffeados
+        const saveBody = {
+          posX: user.pos.x, posY: user.pos.y, map: user.map, connected: false, dead: user.dead,
+          gold: user.gold, bovedaOro: user.bovedaOro || 0, criminal: user.criminal,
+          level: user.level, exp: user.exp, expNextLevel: user.expNextLevel,
+          hp: user.hp, maxHp: user.maxHp, mana: user.mana, maxMana: user.maxMana,
+          minHit: user.minHit, maxHit: user.maxHit,
+          npcMatados: user.npcMatados, ciudadanosMatados: user.ciudadanosMatados, criminalesMatados: user.criminalesMatados,
+          fianza: user.fianza, idBody: user.idBody, idWeapon: user.idWeapon, idHelmet: user.idHelmet, idShield: user.idShield,
+          attrFuerza: user.bkAttrFuerza ?? user.attrFuerza, // base fuerza
+          attrAgilidad: user.bkAttrAgilidad ?? user.attrAgilidad, // base agilidad
+          attrInteligencia: user.attrInteligencia,
+          attrConstitucion: user.attrConstitucion, attrCarisma: user.attrCarisma,
+          spells: tmpSpells, items: tmpItems, vault: tmpVault, updatedAt: new Date()
+        };
+        await characterService.update(String(user._id), saveBody);
+      } catch (err) { funct.dumpError(err); }
+    }
   legalPos(x: number, y: number, idMapa: number, aguaValida: boolean): boolean {
     try {
       if (x >= 1 && y >= 1 && x <= 100 && y <= 100) {
@@ -548,7 +581,7 @@ class Game {
     } catch (err) { funct.dumpError(err); }
   }
 
-  telep(ws: WebSocket & { id: string }, numMap: number, posX: number, posY: number, _hops = 0) {
+  async telep(ws: WebSocket & { id: string }, numMap: number, posX: number, posY: number, _hops = 0) {
     try {
       const handleProtocol = getHandleProtocol();
       const user = vars.personajes[ws.id] as any;
@@ -598,6 +631,8 @@ class Game {
           tmpPos.x = 50; tmpPos.y = 50; numMap = 1;
           user.map = numMap; user.pos.x = tmpPos.x; user.pos.y = tmpPos.y;
           vars.mapData[user.map][user.pos.y][user.pos.x].id = ws.id;
+          await this.saveOneCharacter(ws.id);
+          await this.saveOneCharacter(ws.id);
           this.closeForce(ws.id);
           return;
         }
@@ -612,7 +647,7 @@ class Game {
     } catch (err) { funct.dumpError(err); }
   }
 
-  getFreeSpace(ws: WebSocket & { id: string }, numMap: number, posX: number, posY: number): { x: number; y: number } | undefined {
+  async getFreeSpace(ws: WebSocket & { id: string }, numMap: number, posX: number, posY: number): Promise<{ x: number; y: number } | undefined> {
     try {
       const user = vars.personajes[ws.id] as any;
       const tmpPos = { x: posX, y: posY };
@@ -624,7 +659,7 @@ class Game {
         count++;
         if (count == filas * filas) { count = 0; level++; }
         if ((tmpPos.x > 100 || tmpPos.x < 1) || (tmpPos.y > 100 || tmpPos.y < 1)) continue;
-        if (count > 20000) { this.closeForce(ws.id); return; }
+        if (count > 20000) { await this.saveOneCharacter(ws.id); this.closeForce(ws.id); return; }
       }
       return tmpPos;
     } catch (err) { funct.dumpError(err); }

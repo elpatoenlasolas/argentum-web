@@ -252,8 +252,16 @@ function eventClick(ws: any) {
           game.openDoor(ws.id, checkPos, objMap, obj);
           return true;
         } else if (obj.objType == v.objType.arboles) {
-          game.accionTalar(ws.id, checkPos);
-          return true;
+          // Solo permitir talar y mostrar nombre si tiene hacha equipada
+          const userObj = v.personajes[ws.id];
+          const weaponId = game.getEquippedWeaponId(userObj);
+          if (weaponId && v.ITEMS_HACHA.includes(weaponId)) {
+            game.accionTalar(ws.id, checkPos);
+            return true;
+          } else {
+            // No mostrar nombre ni activar nada si no tiene hacha
+            return false;
+          }
         } else if (obj.objType == v.objType.yacimientos) {
           game.accionMinar(ws.id, checkPos);
           return true;
