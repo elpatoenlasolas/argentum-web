@@ -117,7 +117,6 @@ export async function createCharacter(req: Request, res: Response) {
     2:  { minHit: 1, maxHit: 2, hpBonus: 14, manaBase: 50 }, // Clerigo
     3:  { minHit: 2, maxHit: 5, hpBonus: 30, manaBase:  0 }, // Guerrero
     4:  { minHit: 2, maxHit: 4, hpBonus:  6, manaBase: 50 }, // Asesino
-    5:  { minHit: 1, maxHit: 3, hpBonus:  8, manaBase: 20 }, // Ladron
     6:  { minHit: 1, maxHit: 3, hpBonus: 10, manaBase: 50 }, // Bardo
     7:  { minHit: 1, maxHit: 2, hpBonus: 12, manaBase: 50 }, // Druida
     8:  { minHit: 2, maxHit: 4, hpBonus: 22, manaBase:  0 }, // Paladin (mana from level-up)
@@ -138,7 +137,7 @@ export async function createCharacter(req: Request, res: Response) {
     attrConstitucion: Math.max(8, raza.constitucion + claseMod.constitucion),
     attrCarisma:      Math.max(5, raza.carisma      + claseMod.carisma),
   };
-  // Balance v1: HP = raceHPBase + classHPBonus (sin escala de atributos)
+  
   const maxHp   = (razaHPBase[razaNum] ?? 100) + hpMana.hpBonus;
   const maxMana = hpMana.manaBase;
 

@@ -1,7 +1,3 @@
-/**
- * loadNpcs.ts — Carga NPCs desde JSON y los instancia en el mapa
- * Migrado desde loadNpcs.js
- */
 import cloneDeep from 'lodash/cloneDeep.js';
 import { vars } from './vars';
 import type { Npc } from './serverTypes';

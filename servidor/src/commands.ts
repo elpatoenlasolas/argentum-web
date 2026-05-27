@@ -390,26 +390,36 @@ class Command {
           }
           break;
 
-        case '/pm': {
-          const spaceIdx = nextText.indexOf(' ');
-          const pmTarget = spaceIdx < 0 ? nextText.trim() : nextText.slice(0, spaceIdx).trim();
-          const pmMsg = spaceIdx < 0 ? '' : nextText.slice(spaceIdx + 1).trim();
-          if (!pmTarget || !pmMsg) {
-            handleProtocol.console('[PM] Sintaxis: /pm NICK mensaje', '#FF4444', 0, 0, ws);
+        case '/dm': {
+          const wParts = nextText.split(' ');
+          const wNick = wParts[0]?.trim();
+          const wMsg = wParts.slice(1).join(' ').trim();
+          if (!wNick || !wMsg) {
+            handleProtocol.console('[GM] Sintaxis: /dm NICK MENSAJE', '#FF4444', 0, 0, ws);
             break;
           }
-          const targetId = Object.keys(v.personajes).find((id: string) =>
-            v.personajes[id].nombre?.toLowerCase() === pmTarget.toLowerCase()
-          );
-          if (!targetId) {
-            handleProtocol.console(`[PM] ${pmTarget} no está conectado.`, '#FF4444', 0, 0, ws);
-            break;
-          }
-          const senderName = v.personajes[ws.id].nombre;
-          handleProtocol.console(`[PM de ${senderName}]: ${pmMsg}`, '#CC99FF', 1, 1, v.clients[targetId]);
-          handleProtocol.console(`[PM a ${pmTarget}]: ${pmMsg}`, '#CC99FF', 1, 1, ws);
+          const wId = Object.keys(v.personajes).find(i => !v.personajes[i].isNpc && v.personajes[i].nameCharacter?.toLowerCase() === wNick.toLowerCase());
+          if (!wId) { handleProtocol.console('[GM] Jugador no encontrado.', '#FF4444', 0, 0, ws); break; }
+          handleProtocol.console(`[W] ${v.personajes[ws.id].nameCharacter} → ${v.personajes[wId].nameCharacter}: ${wMsg}`, '#E69500', 0, 0, ws);
+          handleProtocol.console(`[W] ${v.personajes[ws.id].nameCharacter} → ${v.personajes[wId].nameCharacter}: ${wMsg}`, '#E69500', 0, 0, v.clients[wId]);
           break;
         }
+
+        case '/w':
+          if (v.personajes[ws.id].privileges == 0) {
+            const wParts = nextText.split(' ');
+            const wNick = wParts[0]?.trim();
+            const wMsg = wParts.slice(1).join(' ').trim();
+            if (!wNick || !wMsg) {
+              handleProtocol.console('Sintaxis: /w NICK MENSAJE', '#FF4444', 0, 0, ws);
+              break;
+            }
+            const wId = Object.keys(v.personajes).find(i => !v.personajes[i].isNpc && v.personajes[i].nameCharacter?.toLowerCase() === wNick.toLowerCase());
+            if (!wId) { handleProtocol.console('Jugador no encontrado.', '#FF4444', 0, 0, ws); break; }
+            handleProtocol.console(`[W] ${v.personajes[ws.id].nameCharacter} → ${v.personajes[wId].nameCharacter}: ${wMsg}`, '#FFFFFF', 0, 0, ws);
+            handleProtocol.console(`[W] ${v.personajes[ws.id].nameCharacter} → ${v.personajes[wId].nameCharacter}: ${wMsg}`, '#FFFFFF', 0, 0, v.clients[wId]);
+          }
+          break;
 
         case '/spawn':
           if (v.personajes[ws.id].privileges == 1) {

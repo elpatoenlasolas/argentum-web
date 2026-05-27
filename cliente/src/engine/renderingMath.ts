@@ -14,7 +14,7 @@
  *     V=12 → 736px  (23 tiles)
  *     V=13 → 800px  (25 tiles) — used for X axis (width)
  *
- *   NewAO canvas: 800×600 px (original AO resolution, V_X=13 / V_Y=9)
+ *   Our canvas: 800×600 px (original AO resolution, V_X=13 / V_Y=9)
  *   The 800px width fills exactly 25 tiles; the 600px height uses 17 tiles (544px)
  *   centered ~272px from top, with 56px blank space at the bottom of the canvas.
  *     V=14 → 864px  (27 tiles) — next valid step up

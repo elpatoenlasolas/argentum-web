@@ -100,14 +100,13 @@ export class Vars {
     clerigo: 2,
     guerrero: 3,
     asesino: 4,
-    ladron: 5,
     bardo: 6,
     druida: 7,
     paladin: 8,
     cazador: 9,
   } as const;
 
-  nameClases: string[] = ['', 'Mago', 'Clérigo', 'Guerrero', 'Asesino', 'Ladrón', 'Bardo', 'Druida', 'Paladín', 'Cazador'];
+  nameClases: string[] = ['', 'Mago', 'Clérigo', 'Guerrero', 'Asesino', 'Bardo', 'Druida', 'Paladín', 'Cazador'];
 
   genero = { hombre: 1, mujer: 2 } as const;
 
@@ -150,15 +149,15 @@ export class Vars {
   } as const;
 
   // Modificadores de combate por clase (índice = idClase)
-  // clases: mago=1, clerigo=2, guerrero=3, asesino=4, ladron=5, bardo=6, druida=7, paladin=8, cazador=9
-  modEscudo:      number[] = [0, 0.6,  0.85, 1,    0.8,  0.7,  0.8,   0.75, 1,    0.8];
-  modDmgWrestling:number[] = [0, 0.4,  0.4,  0.4,  0.4,  1.05, 0.4,   0.4,  0.4,  0.4];
-  modDmgProyectiles:number[]=[0, 0.5,  0.7,  0.9,  0.8,  0.85, 0.7,   0.75, 0.8,  1.1];
-  modDmgArmas:    number[] = [0, 0.5,  0.8,  1.1,  0.9,  0.75, 0.75,  0.7,  0.925,0.9];
-  modAtaqueWrestling:number[]=[0,0.3,  0.4,  0.6,  0.4,  0.8,  0.4,   0.4,  0.4,  0.5];
-  modAtaqueProyectiles:number[]=[0,0.5,0.7,  0.8,  0.75, 0.85, 0.7,   0.75, 0.75, 1];
-  modAtaqueArmas: number[] = [0, 0.5,  0.85, 1,    0.9,  0.8,  0.7,   0.65, 0.95, 0.8];
-  modEvasion:     number[] = [0, 0.4,  0.8,  1,    1.1,  1.1,  1.075, 0.75, 0.9,  0.9];
+  // clases: mago=1, clerigo=2, guerrero=3, asesino=4, bardo=6, druida=7, paladin=8, cazador=9
+  modEscudo:      number[] = [0, 0.6,  0.85, 1,    0.8,   0.8,   0.75, 1,    0.8];
+  modDmgWrestling:number[] = [0, 0.4,  0.4,  0.4,  0.4,  0.4,   0.4,  0.4,  0.4];
+  modDmgProyectiles:number[]=[0, 0.5,  0.7,  0.9,  0.8,   0.7,   0.75, 0.8,  1.1];
+  modDmgArmas:    number[] = [0, 0.5,  0.8,  1.1,  0.9,  0.75,  0.7,  0.925,0.9];
+  modAtaqueWrestling:number[]=[0, 0.3,  0.4,  0.6,  0.4,  0.4,   0.4,  0.4,  0.5];
+  modAtaqueProyectiles:number[]=[0, 0.5,0.7,  0.8,  0.75,  0.7,   0.75, 0.75, 1];
+  modAtaqueArmas: number[] = [0, 0.5,  0.85, 1,    0.9,  0.7,   0.65, 0.95, 0.8];
+  modEvasion:     number[] = [0, 0.4,  0.8,  1,    1.1, 1.075, 0.75, 0.9,  0.9];
 
   // Modificador de HP al subir nivel, indexado por [constitucion][idClase]
   // Constitucion puede ir de 15 a 25
@@ -171,12 +170,12 @@ export class Vars {
         (Object.keys(vals) as Array<keyof typeof c>).forEach(k => { mv[n][c[k]] = vals[k]!; });
       });
     };
-    set([15,16], { guerrero:4,paladin:4,cazador:4,asesino:3,clerigo:3,bardo:3,druida:3,ladron:3,mago:2 });
-    set([17],    { guerrero:4,paladin:4,cazador:4,asesino:4,clerigo:4,bardo:4,druida:4,ladron:4,mago:3 });
-    set([18,19], { guerrero:5,paladin:5,cazador:5,asesino:4,clerigo:4,bardo:4,druida:4,ladron:4,mago:3 });
-    set([20,21], { guerrero:6,paladin:6,cazador:6,asesino:5,clerigo:5,bardo:5,druida:5,ladron:5,mago:4 });
-    set([22,23], { guerrero:7,paladin:7,cazador:7,asesino:6,clerigo:6,bardo:6,druida:6,ladron:6,mago:5 });
-    set([24,25], { guerrero:8,paladin:8,cazador:8,asesino:7,clerigo:7,bardo:7,druida:7,ladron:7,mago:6 });
+    set([15,16], { guerrero:4,paladin:4,cazador:4,asesino:3,clerigo:3,bardo:3,druida:3,mago:2 });
+    set([17],    { guerrero:4,paladin:4,cazador:4,asesino:4,clerigo:4,bardo:4,druida:4,mago:3 });
+    set([18,19], { guerrero:5,paladin:5,cazador:5,asesino:4,clerigo:4,bardo:4,druida:4,mago:3 });
+    set([20,21], { guerrero:6,paladin:6,cazador:6,asesino:5,clerigo:5,bardo:5,druida:5,mago:4 });
+    set([22,23], { guerrero:7,paladin:7,cazador:7,asesino:6,clerigo:6,bardo:6,druida:6,mago:5 });
+    set([24,25], { guerrero:8,paladin:8,cazador:8,asesino:7,clerigo:7,bardo:7,druida:7,mago:6 });
     return mv;
   })();
 }

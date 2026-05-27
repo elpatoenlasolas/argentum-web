@@ -1,7 +1,3 @@
-/**
- * loadMaps.ts — Carga mapas desde JSON
- * Migrado desde loadMaps.js
- */
 import fs from 'fs';
 import path from 'path';
 import { vars } from './vars';

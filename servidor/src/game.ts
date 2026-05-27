@@ -1,7 +1,3 @@
-/**
- * game.ts — Lógica principal de juego
- * Migrado desde game.js
- */
 import { vars } from './vars';
 import * as funct from './functions';
 import { CharacterService } from './db/CharacterService';
@@ -762,31 +758,31 @@ class Game {
 
         // Balance v3 — calibrado: nivel 41→43 ≈ 11hs farm activo
         const XP_TABLE: Record<number, number> = {
-           1:    400,  2:    700,  3:  1_100,  4:  1_600,  5:  2_200,
-           6:  3_000,  7:  4_000,  8:  5_200,  9:  6_600, 10:  8_200,
-          11: 10_000, 12: 12_200, 13: 14_700, 14: 17_500, 15: 21_000,
-          16: 25_000, 17: 29_500, 18: 34_500, 19: 40_000, 20: 50_000,
-          21: 62_000, 22: 76_000, 23: 92_000, 24:110_000, 25:132_000,
-          26:157_000, 27:186_000, 28:219_000, 29:256_000, 30:298_000,
-          31:345_000, 32:397_000, 33:455_000, 34:520_000, 35:620_000,
-          36:735_000, 37:870_000, 38:1_020_000, 39:1_190_000, 40:1_390_000,
-          41:1_610_000, 42:1_870_000, 43:2_170_000, 44:2_520_000, 45:3_100_000,
-          46:3_800_000, 47:4_650_000, 48:5_650_000, 49:6_850_000, 50:0,
+           1:    1988,  2:    2_700,  3:  3_100,  4:  4_600,  5:  5_200,
+           6:  6_000,  7:  7_000,  8:  8_200,  9:  9_600, 10:  10_200,
+          11: 15_000, 12: 22_200, 13: 24_700, 14: 37_500, 15: 41_000,
+          16: 55_000, 17: 69_420, 18: 84_500, 19: 90_000, 20: 110_000,
+          21: 145_000, 22: 176_000, 23: 192_000, 24:210_000, 25:232_000,
+          26:357_000, 27:486_000, 28:519_000, 29:656_000, 30:798_000,
+          31:945_000, 32:1_397_000, 33:2_455_000, 34:3_520_000, 35:4_620_000,
+          36:5_735_000, 37:7_870_000, 38:8_020_000, 39:11_190_000, 40:12_390_000,
+          41:15_610_000, 42:18_870_000, 43:22_170_000, 44:32_520_000, 45:43_100_000,
+          46:53_800_000, 47:74_650_000, 48:85_650_000, 49:96_850_000, 50:0,
         };
         user.expNextLevel = XP_TABLE[user.level] ?? 0;
 
         // Balance v1: HP plano por clase (sin escala de constitución)
         const HP_PER_LEVEL: Record<number, number> = {
           [v.clases.mago]: 5, [v.clases.clerigo]: 7, [v.clases.guerrero]: 10,
-          [v.clases.asesino]: 7, [v.clases.ladron]: 5, [v.clases.bardo]: 7,
-          [v.clases.druida]: 7, [v.clases.paladin]: 10, [v.clases.cazador]: 8,
+          [v.clases.asesino]: 7, [v.clases.bardo]: 7,
+          [v.clases.druida]: 7, [v.clases.paladin]: 9, [v.clases.cazador]: 8,
         };
         const aumentoHP = HP_PER_LEVEL[user.idClase] ?? 5;
 
         // Balance v1: Mana plano por clase (sin escala de inteligencia)
         const MANA_PER_LEVEL: Record<number, number> = {
           [v.clases.mago]: 10, [v.clases.clerigo]: 6, [v.clases.guerrero]: 0,
-          [v.clases.asesino]: 6, [v.clases.ladron]: 3, [v.clases.bardo]: 6,
+          [v.clases.asesino]: 6, [v.clases.bardo]: 6,
           [v.clases.druida]: 6, [v.clases.paladin]: user.level <= 25 ? 4 : 6,
           [v.clases.cazador]: 0,
         };
@@ -794,7 +790,7 @@ class Game {
 
         let aumentoHIT = 0;
         switch (user.idClase) {
-          case v.clases.guerrero: case v.clases.cazador: case v.clases.ladron:
+          case v.clases.guerrero: case v.clases.cazador:
           case v.clases.paladin: case v.clases.asesino:
             aumentoHIT = user.level > 35 ? 2 : 3; break;
           case v.clases.mago:

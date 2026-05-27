@@ -115,7 +115,7 @@ const config: EngineConfig = {
   actTechos: true,
 
   timeWalkMS: 150,
-  ANIMATION_SPEED_FACTOR: 0.5,
+  ANIMATION_SPEED_FACTOR: 1,
   intervalSpell: 750,
   rangeInterval: 750,
   intervalHit: 1000,
