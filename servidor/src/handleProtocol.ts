@@ -4,6 +4,7 @@
  */
 import { vars } from './vars';
 import pkg from './packageBuffer';
+import { esZonaSegura } from './aoClassicMap';
 
 // Lazy require para evitar dependencias circulares
 function getSocket() { return require('./socket'); }
@@ -252,7 +253,9 @@ class HandleServer {
     pkg.writeInt(character.gold);
     pkg.writeByte(character.heading);
     pkg.writeByte(character.inmovilizado);
-    pkg.writeByte(character.zonaSegura);
+    // zonaSegura: 1 si está en zona segura según AO clásico, 0 si no
+    const zonaSegura = esZonaSegura(character.map, character.pos.x, character.pos.y) ? 1 : 0;
+    pkg.writeByte(zonaSegura);
     pkg.writeString(character.color);
     pkg.writeString(character.clan);
     pkg.writeByte(character.navegando);
@@ -404,15 +407,18 @@ class HandleServer {
     pkg.setPackageID(pkg.clientPacketID.agregarUserInvItem);
     const user = v.personajes[idUser];
     const item = user.inv[idPos];
+    if (!item) return;
     const idItem = item.idItem;
+    const objData = v.datObj[idItem];
+    if (!objData) return;
     pkg.writeByte(Number(idPos));
     pkg.writeInt(idItem);
-    pkg.writeString(v.datObj[idItem].name);
+    pkg.writeString(objData.name);
     pkg.writeByte(item.equipped);
-    pkg.writeShort(v.datObj[idItem].grhIndex);
+    pkg.writeShort(objData.grhIndex);
     pkg.writeShort(item.cant);
-    pkg.writeInt(parseInt(String(v.datObj[idItem].valor / 3)));
-    pkg.writeByte(v.datObj[idItem].objType);
+    pkg.writeInt(parseInt(String(objData.valor / 3)));
+    pkg.writeByte(objData.objType);
     pkg.writeByte(itemValidUser(idUser, idItem));
     pkg.writeString(dataObj(idItem));
     getSocket().send(client);

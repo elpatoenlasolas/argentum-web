@@ -1637,7 +1637,7 @@ export default function PlayPage() {
                 {/* Minimap */}
                 <div
                   className={s.minimapWrap}
-                  style={{ backgroundImage: user.pos?.mapa ? `url('/static/imgs_mapas/${user.pos.mapa}.bmp')` : 'none' }}
+                  style={{ backgroundImage: user.pos?.mapa ? `url('/static/imgs_mapas/${user.pos.mapa}.png')` : 'none' }}
                 >
                   {user.pos && user.pos.x > 0 && (
                     <div

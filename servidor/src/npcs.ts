@@ -5,6 +5,7 @@
 import { vars } from './vars';
 import * as funct from './functions';
 import { generateRute } from './pathfinding';
+import { esZonaSegura } from './aoClassicMap';
 
 // Lazy requires para evitar dependencias circulares
 function getSocket() { return require('./socket'); }
@@ -139,8 +140,7 @@ class Npcs {
       const npcTypesNoAtacables = [v.npcType.sacerdote, v.npcType.banquero, v.npcType.noble, v.npcType.comerciante, v.npcType.entrenador, v.npcType.timbero, v.npcType.gobernador];
       if (npcTypesNoAtacables.includes(npc.npcType)) return false;
       // Bloquear ataque a cualquier NPC en zona segura salvo bichos hostiles (comun, dragon)
-      const cell = v.mapa[npc.map]?.[npc.pos.y]?.[npc.pos.x];
-      if (cell?.trigger === 6 && ![v.npcType.comun, v.npcType.dragon].includes(npc.npcType)) return false;
+      if (esZonaSegura(npc.map, npc.pos.x, npc.pos.y) && ![v.npcType.comun, v.npcType.dragon].includes(npc.npcType)) return false;
       const x = user.pos.x - npc.pos.x;
       const y = user.pos.y - npc.pos.y;
       return (x == 0 && y == 1) || (x == -1 && y == 0) || (x == 0 && y == -1) || (x == 1 && y == 0);
@@ -264,8 +264,7 @@ class Npcs {
           };
           handleProtocol.console(`${npc.nameCharacter} te ha pegado en ${bodyPartMsg[lugarCuerpo] ?? 'el cuerpo'} por ${dmg}`, 'red', 1, 0, v.clients[idUser]);
 
-          // Skills: jugador sube tácticas al recibir un golpe de NPC
-          game.subirSkillAuto(idUser, 'tacticas');
+          // Skills: deshabilitado subirSkillAuto
 
           if (user.hp <= 0) {
             if (user.privileges === 1 || user.privileges === 2) {
@@ -293,7 +292,7 @@ class Npcs {
           dmg = '¡Fallas!';
           if (rechazo) {
             handleProtocol.console('¡Has bloqueado el golpe con el escudo!', 'red', 1, 0, v.clients[idUser]);
-            game.subirSkillAuto(idUser, 'defensa');
+            // game.subirSkillAuto deshabilitado
           } else {
             handleProtocol.console(`${npc.nameCharacter} ha fallado un golpe.`, 'red', 1, 0, v.clients[idUser]);
           }

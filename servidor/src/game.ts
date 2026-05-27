@@ -3,7 +3,8 @@ import { vars } from './vars';
 import * as funct from './functions';
 import { CharacterService } from './db/CharacterService';
 import type WebSocket from 'ws';
-import { SKILL_CLASS_CAPS, SKILL_NEWBIE_CAP, SKILL_NORMAL_CAP, ITEMS_HACHA, ITEMS_PIQUETE, ITEMS_CANYA } from './vars';
+import { ITEMS_HACHA, ITEMS_PIQUETE, ITEMS_CANYA } from './vars';
+import { esZonaSegura, esTileBloqueado, esTileCaminable, esTileAgua } from './aoClassicMap';
 import type { SkillKey } from './vars';
 
 const characterService = new CharacterService();
@@ -29,64 +30,45 @@ function cancelarSalir(idUser: string) {
 function sorter(a: number, b: number) { return a - b; }
 
 class Game {
-    // Helper para guardar un solo personaje
-    async saveOneCharacter(idUser: string) {
-      try {
-        const user = vars.personajes[idUser] as any;
-        if (!user) return;
-        const tmpSpells = Object.keys(user.spells).map(idPos => ({ idPos, idSpell: user.spells[idPos].idSpell }));
-        const tmpItems = Object.keys(user.inv).map(idPos => {
-          const item = user.inv[idPos];
-          return { idPos, idItem: item.idItem, cant: item.cant, equipped: item.equipped };
-        });
-        const tmpVault = Object.keys(user.boveda || {}).map(idPos => {
-          const item = user.boveda[idPos];
-          return { idPos, idItem: item.idItem, cant: item.cant };
-        });
-        // Guardar SIEMPRE los stats base, nunca los buffeados
-        const saveBody = {
-          posX: user.pos.x, posY: user.pos.y, map: user.map, connected: false, dead: user.dead,
-          gold: user.gold, bovedaOro: user.bovedaOro || 0, criminal: user.criminal,
-          level: user.level, exp: user.exp, expNextLevel: user.expNextLevel,
-          hp: user.hp, maxHp: user.maxHp, mana: user.mana, maxMana: user.maxMana,
-          minHit: user.minHit, maxHit: user.maxHit,
-          npcMatados: user.npcMatados, ciudadanosMatados: user.ciudadanosMatados, criminalesMatados: user.criminalesMatados,
-          fianza: user.fianza, idBody: user.idBody, idWeapon: user.idWeapon, idHelmet: user.idHelmet, idShield: user.idShield,
-          attrFuerza: user.bkAttrFuerza ?? user.attrFuerza, // base fuerza
-          attrAgilidad: user.bkAttrAgilidad ?? user.attrAgilidad, // base agilidad
-          attrInteligencia: user.attrInteligencia,
-          attrConstitucion: user.attrConstitucion, attrCarisma: user.attrCarisma,
-          spells: tmpSpells, items: tmpItems, vault: tmpVault, updatedAt: new Date()
-        };
-        await characterService.update(String(user._id), saveBody);
-      } catch (err) { funct.dumpError(err); }
-    }
+  // Helper para guardar un solo personaje
+  async saveOneCharacter(idUser: string) {
+    try {
+      const user = vars.personajes[idUser] as any;
+      if (!user) return;
+      const tmpSpells = Object.keys(user.spells).map(idPos => ({ idPos, idSpell: user.spells[idPos].idSpell }));
+      const tmpItems = Object.keys(user.inv).map(idPos => {
+        const item = user.inv[idPos];
+        return { idPos, idItem: item.idItem, cant: item.cant, equipped: item.equipped };
+      });
+      const tmpVault = Object.keys(user.boveda || {}).map(idPos => {
+        const item = user.boveda[idPos];
+        return { idPos, idItem: item.idItem, cant: item.cant };
+      });
+      // Guardar SIEMPRE los stats base, nunca los buffeados
+      const saveBody = {
+        posX: user.pos.x, posY: user.pos.y, map: user.map, connected: false, dead: user.dead,
+        gold: user.gold, bovedaOro: user.bovedaOro || 0, criminal: user.criminal,
+        level: user.level, exp: user.exp, expNextLevel: user.expNextLevel,
+        hp: user.hp, maxHp: user.maxHp, mana: user.mana, maxMana: user.maxMana,
+        minHit: user.minHit, maxHit: user.maxHit,
+        npcMatados: user.npcMatados, ciudadanosMatados: user.ciudadanosMatados, criminalesMatados: user.criminalesMatados,
+        fianza: user.fianza, idBody: user.idBody, idWeapon: user.idWeapon, idHelmet: user.idHelmet, idShield: user.idShield,
+        attrFuerza: user.bkAttrFuerza ?? user.attrFuerza, // base fuerza
+        attrAgilidad: user.bkAttrAgilidad ?? user.attrAgilidad, // base agilidad
+        attrInteligencia: user.attrInteligencia,
+        attrConstitucion: user.attrConstitucion, attrCarisma: user.attrCarisma,
+        spells: tmpSpells, items: tmpItems, vault: tmpVault, updatedAt: new Date()
+      };
+      await characterService.update(String(user._id), saveBody);
+    } catch (err) { funct.dumpError(err); }
+  }
   legalPos(x: number, y: number, idMapa: number, aguaValida: boolean): boolean {
     try {
-      if (x >= 1 && y >= 1 && x <= 100 && y <= 100) {
-        let ret = true;
-        if (!vars.mapa[idMapa][y][x].blocked) {
-          const occupantId = vars.mapData[idMapa][y][x].id;
-          // Block if occupied by any character (player or NPC)
-          ret = !occupantId;
-        } else {
-          ret = false;
-        }
-        if (this.hayAgua(idMapa, { x, y })) {
-          if (aguaValida && !vars.mapData[idMapa][y][x].id) {
-            ret = true;
-          } else {
-            ret = false;
-          }
-        } else {
-          if (aguaValida) {
-            ret = false;
-          }
-        }
-        return ret;
-      } else {
-        return false;
-      }
+      if (x < 1 || y < 1 || x > 100 || y > 100) return false;
+      // AO clásico: tile caminable (sin bloqueos ni ocupantes)
+      if (aguaValida && esTileAgua(idMapa, x, y) && esTileCaminable(idMapa, x, y)) return true;
+      if (!aguaValida && esTileCaminable(idMapa, x, y) && !esTileAgua(idMapa, x, y)) return true;
+      return false;
     } catch (err) { funct.dumpError(err); return false; }
   }
 
@@ -103,7 +85,7 @@ class Game {
 
   isBlocked(idMap: number, pos: { x: number; y: number }): boolean {
     try {
-      return !!(vars.mapa[idMap]?.[pos.y]?.[pos.x]?.blocked);
+      return esTileBloqueado(idMap, pos.x, pos.y);
     } catch (err) { funct.dumpError(err); return false; }
   }
 
@@ -585,7 +567,7 @@ class Game {
     try {
       const handleProtocol = getHandleProtocol();
       const user = vars.personajes[ws.id] as any;
-      if (_hops > 0) {}
+      if (_hops > 0) { }
 
       // Block entry to NEWBIE-restricted maps for players above level 12
       if (_hops === 0 && (vars.mapData[numMap] as any)?.restringir === 'NEWBIE' && user.level > 12) {
@@ -795,18 +777,16 @@ class Game {
         user.level++;
         user.exp -= user.expNextLevel;
 
-        // Balance v3 — calibrado: nivel 41→43 ≈ 11hs farm activo
         const XP_TABLE: Record<number, number> = {
-           1:    1988,  2:    2_700,  3:  3_100,  4:  4_600,  5:  5_200,
-           6:  6_000,  7:  7_000,  8:  8_200,  9:  9_600, 10:  10_200,
-          11: 15_000, 12: 22_200, 13: 24_700, 14: 37_500, 15: 41_000,
-          16: 55_000, 17: 69_420, 18: 84_500, 19: 90_000, 20: 110_000,
-          21: 145_000, 22: 176_000, 23: 192_000, 24:210_000, 25:232_000,
-          26:357_000, 27:486_000, 28:519_000, 29:656_000, 30:798_000,
-          31:945_000, 32:1_397_000, 33:2_455_000, 34:3_520_000, 35:4_620_000,
-          36:5_735_000, 37:7_870_000, 38:8_020_000, 39:11_190_000, 40:12_390_000,
-          41:15_610_000, 42:18_870_000, 43:22_170_000, 44:32_520_000, 45:43_100_000,
-          46:53_800_000, 47:74_650_000, 48:85_650_000, 49:96_850_000, 50:0,
+          1: 1988, 2: 2_700, 3: 3_100, 4: 4_600, 5: 5_200, 6: 6_000, 7: 7_000,
+          8: 8_200, 9: 9_600, 10: 10_200, 11: 15_000, 12: 22_200, 13: 24_700,
+          14: 37_500, 15: 41_000, 16: 55_000, 17: 69_420, 18: 84_500, 19: 90_000,
+          20: 110_000, 21: 145_000, 22: 176_000, 23: 192_000, 24: 210_000, 25: 232_000,
+          26: 357_000, 27: 486_000, 28: 519_000, 29: 656_000, 30: 798_000, 31: 945_000,
+          32: 1_397_000, 33: 2_455_000, 34: 3_520_000, 35: 4_620_000, 36: 5_735_000,
+          37: 7_870_000, 38: 8_020_000, 39: 11_190_000, 40: 12_390_000, 41: 15_610_000,
+          42: 18_870_000, 43: 22_170_000, 44: 32_520_000, 45: 43_100_000, 46: 76_810_000, 
+          47: 145_110_000, 48: 230_485_000, 49: 332_935_000, 50: 452_460_000,
         };
         user.expNextLevel = XP_TABLE[user.level] ?? 0;
 
@@ -850,12 +830,7 @@ class Game {
         handleProtocol.playSound(idUser, (vars as any).arSounds.SND_NIVEL, client);
         handleProtocol.actMyLevel(idUser, client);
 
-        // Skill system: 5 puntos asignables por nivel, resetear auto por skill
-        user.pendingSkillPoints = (user.pendingSkillPoints ?? 0) + 5;
-        user.skillAutoThisLevel = {};
-        handleProtocol.openSkillModal(idUser, user.pendingSkillPoints, client);
-
-        if (user.level > 15) this.limpiarItemsNewbie(idUser, true);
+        if (user.level > 12) this.limpiarItemsNewbie(idUser, true);
       }
       handleProtocol.actExp(user.exp, client);
     } catch (err) { funct.dumpError(err); }
@@ -948,7 +923,7 @@ class Game {
       const v = vars as any;
 
       if (v.mapData[user.map].pk && !user.isNpc && idUser != idUserAttacked &&
-          (v.mapa[user.map][user.pos.y][user.pos.x].trigger != 6 || v.mapa[userAttacked.map][userAttacked.pos.y][userAttacked.pos.x].trigger != 6)) {
+        (!esZonaSegura(user.map, user.pos.x, user.pos.y) || !esZonaSegura(userAttacked.map, userAttacked.pos.x, userAttacked.pos.y))) {
         handleProtocol.console('No puedes atacar a otro usuario estando en una zona segura.', 'white', 0, 0, v.clients[idUser]);
         return 0;
       }
@@ -961,7 +936,7 @@ class Game {
       if (datSpell.paraliza) {
         if (idUser == idUserAttacked) { handleProtocol.console('¡No puedes atacarte a ti mismo!', 'white', 1, 0, v.clients[idUser]); return 0; }
         if (!user.criminal && !userAttacked.criminal) {
-          if (user.seguroActivado) { handleProtocol.console('Debes desactivar el seguro para poder atacar a ciudadanos (S). ¡Te convertiras en un criminal!', 'white', 1, 0, v.clients[idUser]); return 0; }
+          if (user.seguroActivado) { handleProtocol.console('Debes desactivar el seguro para poder atacar a ciudadanos. ¡Te convertiras en un criminal!', 'white', 1, 0, v.clients[idUser]); return 0; }
           this.hacerCriminal(idUser);
         }
         userAttacked.paralizado = 1; userAttacked.cooldownParalizado = +Date.now();
@@ -969,7 +944,7 @@ class Game {
       } else if (datSpell.inmoviliza) {
         if (idUser == idUserAttacked) { handleProtocol.console('¡No puedes atacarte a ti mismo!', 'white', 1, 0, v.clients[idUser]); return 0; }
         if (!user.criminal && !userAttacked.criminal) {
-          if (user.seguroActivado) { handleProtocol.console('Debes desactivar el seguro para poder atacar a ciudadanos (S). ¡Te convertiras en un criminal!', 'white', 1, 0, v.clients[idUser]); return 0; }
+          if (user.seguroActivado) { handleProtocol.console('Debes desactivar el seguro para poder atacar a ciudadanos. ¡Te convertiras en un criminal!', 'white', 1, 0, v.clients[idUser]); return 0; }
           this.hacerCriminal(idUser);
         }
         userAttacked.inmovilizado = 1; userAttacked.cooldownParalizado = +Date.now();
@@ -1025,7 +1000,7 @@ class Game {
         } else if (datSpell.subeHp == 2) {
           if (idUser == idUserAttacked) { handleProtocol.console('¡No puedes atacarte a ti mismo!', 'white', 1, 0, v.clients[idUser]); return 0; }
           if (!user.criminal && !userAttacked.criminal &&
-              (v.mapa[user.map][user.pos.y][user.pos.x].trigger != 6 || v.mapa[userAttacked.map][userAttacked.pos.y][userAttacked.pos.x].trigger != 6)) {
+            (v.mapa[user.map][user.pos.y][user.pos.x].trigger != 6 || v.mapa[userAttacked.map][userAttacked.pos.y][userAttacked.pos.x].trigger != 6)) {
             if (user.seguroActivado) { handleProtocol.console('Debes desactivar el seguro para poder atacar a ciudadanos (S). ¡Te convertiras en un criminal!', 'white', 1, 0, v.clients[idUser]); return 0; }
             this.hacerCriminal(idUser);
           }
@@ -1204,7 +1179,7 @@ class Game {
       if (idUser == idUserAttacked) { handleProtocol.console('¡No puedes atacarte a ti mismo!', 'white', 0, 0, v.clients[idUser]); return; }
       // Bloquear ataque si cualquiera de los dos está en zona segura
       if (v.mapData[user.map].pk && !userAttacked.isNpc && idUser != idUserAttacked &&
-          (v.mapa[user.map][user.pos.y][user.pos.x].trigger == 6 || v.mapa[userAttacked.map][userAttacked.pos.y][userAttacked.pos.x].trigger == 6)) {
+        (v.mapa[user.map][user.pos.y][user.pos.x].trigger == 6 || v.mapa[userAttacked.map][userAttacked.pos.y][userAttacked.pos.x].trigger == 6)) {
         handleProtocol.console('No puedes atacar a otro usuario estando en una zona segura.', 'white', 0, 0, v.clients[idUser]);
         return;
       }
@@ -1217,7 +1192,7 @@ class Game {
       let dmg: number | string = 0;
 
       if (!user.criminal && !userAttacked.criminal &&
-          (v.mapa[user.map][user.pos.y][user.pos.x].trigger != 6 || v.mapa[userAttacked.map][userAttacked.pos.y][userAttacked.pos.x].trigger != 6)) {
+        (v.mapa[user.map][user.pos.y][user.pos.x].trigger != 6 || v.mapa[userAttacked.map][userAttacked.pos.y][userAttacked.pos.x].trigger != 6)) {
         if (user.seguroActivado) { handleProtocol.console('Debes desactivar el seguro para poder atacar a ciudadanos (S). ¡Te convertiras en un criminal!', 'white', 1, 0, v.clients[idUser]); return; }
         this.hacerCriminal(idUser);
       }
@@ -1587,11 +1562,11 @@ class Game {
     try {
       const handleProtocol = getHandleProtocol();
       const socket = getSocket();
-        // Guardar personaje antes de cerrar conexión
-        this.saveOneCharacter(idUser).finally(() => {
-          handleProtocol.closeForce(idUser);
-          socket.close(vars.clients[idUser]);
-        });
+      // Guardar personaje antes de cerrar conexión
+      this.saveOneCharacter(idUser).finally(() => {
+        handleProtocol.closeForce(idUser);
+        socket.close(vars.clients[idUser]);
+      });
     } catch (err) { funct.dumpError(err); }
   }
 
@@ -1623,7 +1598,7 @@ class Game {
       const handleProtocol = getHandleProtocol();
       const user = vars.personajes[idUser] as any;
       if (user.navegando) {
-        const canLand = this.legalPos(user.pos.x-1,user.pos.y,user.map,false)||this.legalPos(user.pos.x,user.pos.y-1,user.map,false)||this.legalPos(user.pos.x+1,user.pos.y,user.map,false)||this.legalPos(user.pos.x,user.pos.y+1,user.map,false);
+        const canLand = this.legalPos(user.pos.x - 1, user.pos.y, user.map, false) || this.legalPos(user.pos.x, user.pos.y - 1, user.map, false) || this.legalPos(user.pos.x + 1, user.pos.y, user.map, false) || this.legalPos(user.pos.x, user.pos.y + 1, user.map, false);
         if (canLand) {
           if (user.dead) { user.idBody = 8; user.idHead = 500; } else { user.idBody = user.idLastBody; user.idHead = user.idLastHead; }
           user.idWeapon = user.idLastWeapon; user.idHelmet = user.idLastHelmet; user.idShield = user.idLastShield;
@@ -1634,7 +1609,7 @@ class Game {
           handleProtocol.console('¡Debes aproximarte a la costa para poder bajar del barco!', 'white', 0, 0, vars.clients[idUser]);
         }
       } else {
-        const canSail = this.legalPos(user.pos.x-1,user.pos.y,user.map,true)||this.legalPos(user.pos.x,user.pos.y-1,user.map,true)||this.legalPos(user.pos.x+1,user.pos.y,user.map,true)||this.legalPos(user.pos.x,user.pos.y+1,user.map,true);
+        const canSail = this.legalPos(user.pos.x - 1, user.pos.y, user.map, true) || this.legalPos(user.pos.x, user.pos.y - 1, user.map, true) || this.legalPos(user.pos.x + 1, user.pos.y, user.map, true) || this.legalPos(user.pos.x, user.pos.y + 1, user.map, true);
         if (canSail) {
           if (user.idHead != 500) user.idLastHead = JSON.parse(user.idHead);
           if (user.idBody != 8) user.idLastBody = JSON.parse(user.idBody);

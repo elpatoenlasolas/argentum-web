@@ -31,6 +31,20 @@ export class LoadMaps {
 
     vars.mapa[mapNum] = tmpMap[mapNum] as typeof vars.mapa[number];
 
+    // Normalizar formato: soportar archivos antiguos (graphics, blocked)
+    // y nuevos (g, b). Esto evita que el resto del código necesite
+    // detectar versiones distintas del formato de mapa.
+    const mapTiles = vars.mapa[mapNum];
+    for (let y = 1; y <= 100; y++) {
+      if (!mapTiles[y]) continue;
+      for (let x = 1; x <= 100; x++) {
+        const tile: any = mapTiles[y][x];
+        if (!tile) continue;
+        if (tile.g && !tile.graphics) tile.graphics = tile.g;
+        if (typeof tile.b !== 'undefined' && typeof tile.blocked === 'undefined') tile.blocked = tile.b;
+      }
+    }
+
     // Inicializar mapData con grid vacío
     const blockData: MapBlockData = [] as unknown as MapBlockData;
     for (let y = 1; y <= 100; y++) {

@@ -141,9 +141,7 @@ function requestOcultar(ws: any) {
     if (!game.existPjOrClose(ws)) return;
     const user = v.personajes[ws.id];
     if (user.dead) return;
-    if (user.invisible) return;
-
-
+    if (user.oculto) return;
 
     if (+Date.now() - (user.ocultarCooldown ?? 0) < 10000) {
       handleProtocol.console('Debés esperar para volverte a ocultar.', 'white', 0, 0, ws); return;
@@ -151,8 +149,8 @@ function requestOcultar(ws: any) {
 
     // Todas las clases pueden ocultarse
     user.ocultarCooldown = +Date.now();
-    user.invisible = 1;
-    handleProtocol.invisible(1, v.clients[ws.id]);
+    user.oculto = 1;
+    handleProtocol.invisible(1, v.clients[ws.id]); // Ocultar visualmente
     game.loopArea(ws, (target: any) => {
       if (!target.isNpc && target.id !== ws.id) {
         handleProtocol.deleteCharacter(ws.id, v.clients[target.id]);
@@ -161,11 +159,11 @@ function requestOcultar(ws: any) {
     // Duración: 60s asesino/cazador, 10s resto
     let duration = 10000;
     if (user.idClase === v.clases.asesino || user.idClase === v.clases.cazador) duration = 60000;
-    clearTimeout(user.invisibleTimer);
-    user.invisibleTimer = setTimeout(() => {
+    clearTimeout(user.ocultoTimer);
+    user.ocultoTimer = setTimeout(() => {
       const u = (vars as any).personajes[ws.id];
-      if (!u || !u.invisible) return;
-      u.invisible = 0;
+      if (!u || !u.oculto) return;
+      u.oculto = 0;
       handleProtocol.invisible(0, (vars as any).clients[ws.id]);
       game.loopArea((vars as any).clients[ws.id], (tgt: any) => {
         if (!tgt.isNpc && tgt.id !== ws.id) {
@@ -238,7 +236,7 @@ function eventClick(ws: any) {
           // Solo permitir talar y mostrar nombre si tiene hacha equipada
           const userObj = v.personajes[ws.id];
           const weaponId = game.getEquippedWeaponId(userObj);
-          if (weaponId && v.ITEMS_HACHA.includes(weaponId)) {
+          if (weaponId && Array.isArray(v.ITEMS_HACHA) && v.ITEMS_HACHA.includes(weaponId)) {
             game.accionTalar(ws.id, checkPos);
             return true;
           } else {

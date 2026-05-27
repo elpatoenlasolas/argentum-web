@@ -7,11 +7,30 @@ import * as funct from './functions';
 import { spawnNpcAt } from './loadNpcs';
 import game from './game';
 import handleProtocol from './handleProtocol';
+import { esZonaSegura } from './aoClassicMap';
 
 class Command {
   async msg(msg: string, ws: any) {
     try {
       const v = vars as any;
+
+      // --- DEBUG LOGS ---
+      try {
+        console.log('[GM CMD] msg:', msg, '| ws.id:', ws?.id);
+        if (ws && v && v.personajes && ws.id && v.personajes[ws.id]) {
+          const pj = v.personajes[ws.id];
+          console.log('[GM CMD] personaje:', {
+            id: ws.id,
+            name: pj.nameCharacter,
+            privileges: pj.privileges,
+            connected: pj.connected,
+            isNpc: pj.isNpc,
+          });
+        } else {
+          console.log('[GM CMD] personaje no encontrado o ws.id inválido');
+        }
+      } catch (e) { console.log('[GM CMD] error en debug log:', e); }
+      // --- END DEBUG LOGS ---
 
       const searchSpace = msg.indexOf(' ');
       const commandText = searchSpace < 0 ? msg : msg.slice(0, searchSpace);
@@ -28,7 +47,10 @@ class Command {
         });
       };
 
-      if (!game.existPjOrClose(ws)) return;
+      if (!game.existPjOrClose(ws)) {
+        console.log('[GM CMD] existPjOrClose(ws) = false');
+        return;
+      }
 
       switch (commandText) {
         case '/online':
@@ -177,9 +199,7 @@ class Command {
             handleProtocol.console('[Servidor] Desconexión cancelada.', '#AAAAAA', 0, 0, ws);
             break;
           }
-          const MAPAS_SEGUROS = new Set([1, 34, 256, 151, 150, 62, 64, 63, 60, 59, 61, 58, 66, 195, 196, 197, 156, 111, 112, 37, 167, 168, 264]);
-          const tile = v.mapa[user.map]?.[user.pos.y]?.[user.pos.x];
-          const enZonaSegura = MAPAS_SEGUROS.has(user.map) || (tile && tile.trigger == 6);
+          const enZonaSegura = esZonaSegura(user.map, user.pos.x, user.pos.y);
           if (enZonaSegura) {
             handleProtocol.console('[Servidor] Desconectando...', '#AAAAAA', 0, 0, ws);
             game.closeForce(ws.id);
