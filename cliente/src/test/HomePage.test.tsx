@@ -12,10 +12,12 @@ import HomePage from '../pages/home/HomePage';
 // ── Mocks ────────────────────────────────────────────────────────────────────
 
 vi.mock('../engine/inits', () => ({
-  Inits: vi.fn().mockImplementation(() => ({
+  default: {
     initialize: vi.fn().mockResolvedValue(undefined),
+    loadMaps: vi.fn().mockResolvedValue(undefined),
     loaded: false,
-  })),
+    mapa: {},
+  },
 }));
 
 vi.mock('../engine/renderCharacters', () => ({

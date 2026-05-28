@@ -101,11 +101,12 @@ export class Vars {
     guerrero: 3,
     asesino: 4,
     bardo: 6,
+    druida: 7,
     paladin: 9,
     cazador: 10,
   } as const;
 
-  nameClases: string[] = ['', 'Mago', 'Clérigo', 'Guerrero', 'Asesino', '', 'Bardo', '', '', 'Paladín', 'Cazador'];
+  nameClases: string[] = ['', 'Mago', 'Clérigo', 'Guerrero', 'Asesino', '', 'Bardo', 'Druida', '', 'Paladín', 'Cazador'];
 
   genero = { hombre: 1, mujer: 2 } as const;
 
@@ -148,8 +149,8 @@ export class Vars {
   } as const;
 
   // Modificadores de combate por clase (índice = idClase)
-  // clases: mago=1, clerigo=2, guerrero=3, asesino=4, bardo=6, paladin=9, cazador=10
-  // Slots vacíos: 0, 5, 7, 8
+  // clases: mago=1, clerigo=2, guerrero=3, asesino=4, bardo=6, druida=7, paladin=9, cazador=10
+  // Slots vacíos: 0, 5, 8
   modEscudo:           number[] = [0, 0.6,  0.85, 1,    0.8,  0,    0.75, 0,    0,    0.8,  0.75];
   modDmgWrestling:     number[] = [0, 0.4,  0.4,  0.4,  0.4,  0,    0.4,  0,    0,    0.4,  0.4 ];
   modDmgProyectiles:   number[] = [0, 0.5,  0.7,  0.9,  0.8,  0,    0.75, 0,    0,    1.1,  1.2 ];
@@ -207,6 +208,7 @@ export const SKILL_CLASS_CAPS: Record<number, Record<SkillKey, number>> = {
   3:  { tacticas:100, armas:100, aDistancia:80, punyaladas:60,  defensa:100, magia:0,   ocultar:100,  talar:50, mineria:50, pesca:50 }, // guerrero
   4:  { tacticas:90,  armas:90,  aDistancia:75, punyaladas:100, defensa:50,  magia:60,  ocultar:100, talar:50, mineria:50, pesca:50 }, // asesino
   6:  { tacticas:80,  armas:60,  aDistancia:0,  punyaladas:40,  defensa:70,  magia:80,  ocultar:100,  talar:50, mineria:50, pesca:50 }, // bardo
+  7:  { tacticas:80,  armas:60,  aDistancia:0,  punyaladas:40,  defensa:70,  magia:90,  ocultar:100,  talar:50, mineria:50, pesca:50 }, // druida
   9:  { tacticas:90,  armas:90,  aDistancia:75, punyaladas:60,  defensa:100, magia:60,  ocultar:100,  talar:50, mineria:50, pesca:50 }, // paladin
   10: { tacticas:90,  armas:80,  aDistancia:100,punyaladas:80,  defensa:60,  magia:0,   ocultar:100,talar:50, mineria:50, pesca:50 }, // cazador
 };

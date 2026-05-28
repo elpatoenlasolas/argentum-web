@@ -62,6 +62,7 @@ export class Engine {
   private timeMoveDescClient: number = 0;
   private timeWalk: number = 0;
   private stepAudio: HTMLAudioElement | null = null;
+  private stepToggle: boolean = false;
   private respawning: boolean = false;
 
   canvas: Record<CanvasLayer, CanvasLayerData> = {} as Record<CanvasLayer, CanvasLayerData>;
@@ -1316,12 +1317,19 @@ export class Engine {
       personaje.scrollDirectionY = this.sign(newY);
 
       if (!personaje.muerto && personaje.id === this.user?.id) {
+        const stepId = this.stepToggle ? 24 : 23;
         if (!this.stepAudio) {
-          this.stepAudio = new Audio('/static/audio/SoundsOgg/24.ogg');
-          this.stepAudio.volume = 0.4;
+          this.stepAudio = new Audio(`/static/audio/WAV/${stepId}.wav`);
         } else {
-          this.stepAudio.currentTime = 0;
+          try {
+            this.stepAudio.src = `/static/audio/WAV/${stepId}.wav`;
+            this.stepAudio.currentTime = 0;
+          } catch (e) {}
         }
+        try {
+          this.stepAudio.volume = typeof this.config.volume === 'number' ? this.config.volume : 0.5;
+        } catch (e) {}
+        this.stepToggle = !this.stepToggle;
         this.stepAudio.play().catch(() => {});
       }
 

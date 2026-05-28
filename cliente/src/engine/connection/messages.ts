@@ -495,9 +495,14 @@ export class Messages {
   playSound = (): void => {
     const idSound = this.pkg.getByte();
     if (idSound !== 0) {
-      const audio = new Audio(`/static/audio/SoundsOgg/${idSound}.ogg`);
-      audio.volume = 0.6;
-      audio.play().catch(() => {});
+      const src = `/static/audio/WAV/${idSound}.wav`;
+      try {
+        const audio = new Audio(src);
+        audio.volume = typeof this.config.volume === 'number' ? this.config.volume : 0.5;
+        audio.play().catch(() => {});
+      } catch (e) {
+        // ignore play errors
+      }
     }
   };
 

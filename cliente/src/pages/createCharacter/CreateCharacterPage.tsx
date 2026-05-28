@@ -20,6 +20,7 @@ const CLASES = [
   { id: 3,  name: 'Guerrero' },
   { id: 4,  name: 'Asesino' },
   { id: 6,  name: 'Bardo' },
+  { id: 7,  name: 'Druida' },
   { id: 9,  name: 'Paladín' },
   { id: 10, name: 'Cazador' },
 ];

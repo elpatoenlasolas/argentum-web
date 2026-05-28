@@ -178,6 +178,13 @@ export default function PlayPage() {
   const [showInventary, setShowInventary] = useState(true);
   const [showModalControlPanel, setShowModalControlPanel] = useState(false);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
+  const [volume, setVolume] = useState<number>(() => {
+    try {
+      const v = localStorage.getItem('ao_volume');
+      if (v !== null) return Number(v);
+    } catch (e) {}
+    return 0.5;
+  });
   const [tmpKeyCodeDefault, setTmpKeyCodeDefault] = useState<KeyCodeDefault>(() => ({ ...DEFAULT_KEYS }));
   const [charKeyCodeDefault, setCharKeyCodeDefault] = useState<Record<number, string>>({});
   const [gameToast, setGameToast] = useState<string | null>(null);
@@ -188,6 +195,15 @@ export default function PlayPage() {
     document.addEventListener('fullscreenchange', handler);
     return () => document.removeEventListener('fullscreenchange', handler);
   }, []);
+
+  // Sync volume to engine config and persist
+  useEffect(() => {
+    try {
+      const cfg = engineRef.current ? (engineRef.current as any).config : null;
+      if (cfg && typeof volume === 'number') cfg.volume = volume;
+    } catch (e) {}
+    try { localStorage.setItem('ao_volume', String(volume)); } catch (e) {}
+  }, [volume]);
 
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
@@ -1004,6 +1020,23 @@ export default function PlayPage() {
               ))}
             </div>
 
+            {/* Sound volume */}
+            <div style={{ marginTop: 14 }}>
+              <div style={{ color: '#444', fontSize: 10, fontWeight: 700, letterSpacing: 2.5, marginBottom: 8 }}>SONIDO</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={volume}
+                  onChange={e => setVolume(Number(e.target.value))}
+                  style={{ flex: 1 }}
+                />
+                <div style={{ width: 48, textAlign: 'right', color: '#9a8a7a', fontSize: 12 }}>{Math.round(volume * 100)}%</div>
+              </div>
+            </div>
+
             {/* Footer buttons */}
             <div style={{ display: 'flex', gap: 8, marginTop: 20, position: 'relative' }}>
               <button onClick={restoreDefaultKeys} style={{ flex: 1, padding: '8px 0', background: '#1c1c1c', border: '1px solid #333', borderRadius: 8, color: '#888', cursor: 'pointer', fontSize: 11, fontWeight: 700, letterSpacing: 1 }}>RESTAURAR</button>
@@ -1516,6 +1549,7 @@ export default function PlayPage() {
                   >{isFullscreen ? <FiMinimize2 size={18} /> : <FiMaximize2 size={18} />}</div>
                   <div
                     className={s.settingsBtn}
+                    title="Opciones"
                     onClick={() => { setShowModalControlPanel(true); buildCharKeyCodeDefault(keyCodeDefault); }}
                   ><FiSettings size={18} /></div>
                 </div>

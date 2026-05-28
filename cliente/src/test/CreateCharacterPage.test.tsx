@@ -21,7 +21,19 @@ vi.mock('../engine/inits', () => ({
     armas: {},
     escudos: {},
     graphics: {},
+    mapa: {},
   })),
+  default: {
+    initialize: vi.fn().mockResolvedValue(undefined),
+    loadMaps: vi.fn().mockResolvedValue(undefined),
+    loaded: false,
+    bodies: {},
+    heads: {},
+    armas: {},
+    escudos: {},
+    graphics: {},
+    mapa: {},
+  },
 }));
 
 vi.mock('../engine/renderCharacters', () => ({
