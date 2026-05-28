@@ -231,13 +231,23 @@ export async function connect(
     }
 
     const pj = vars.personajes[ws.id];
-    if (vars.mapData[pj.map][pj.pos.y][pj.pos.x].id) {
-      const pos = game.getFreeSpace(ws as WebSocket, pj.map, pj.pos.x, pj.pos.y);
-      pj.pos.y = pos.y;
-      pj.pos.x = pos.x;
+    // Guardar defensivamente: mapData puede no existir para mapas no cargados en dev
+    const mapForPJ = vars.mapData?.[pj.map];
+    if (mapForPJ && mapForPJ[pj.pos.y] && mapForPJ[pj.pos.y][pj.pos.x]) {
+      if (mapForPJ[pj.pos.y][pj.pos.x].id) {
+        const pos = game.getFreeSpace(ws as WebSocket, pj.map, pj.pos.x, pj.pos.y);
+        pj.pos.y = pos.y;
+        pj.pos.x = pos.x;
+      }
+      // Asignar id solo si la estructura existe
+      vars.mapData[pj.map][pj.pos.y][pj.pos.x].id = ws.id as unknown as number;
+    } else {
+      // Fallback seguro: si no existe mapData, asegurar posición básica
+      pj.map = pj.map || 272;
+      pj.pos.x = pj.pos.x || 50;
+      pj.pos.y = pj.pos.y || 50;
+      console.log(`[LOGIN] mapData ausente para mapa ${pj.map} — usando fallback pos ${pj.pos.x},${pj.pos.y}`);
     }
-
-    vars.mapData[pj.map][pj.pos.y][pj.pos.x].id = ws.id as unknown as number;
 
     personaje.ip = socket.getIp(ws as WebSocket);
 
