@@ -364,10 +364,15 @@ export default function PlayPage() {
   // ── Keyboard handler ──────────────────────────────────────────────────────────
 
   useEffect(() => {
-    if (consoleRef.current) {
+    // Scroll console when messages change. If PRIVADOS tab is active, watch privados array.
+    if (!consoleRef.current) return;
+    if (activeChatTab === 'PRIVADOS') {
+      // For column-reverse container, scroll to bottom so newest (DOM first) is visible at the bottom
+      consoleRef.current.scrollTop = consoleRef.current.scrollHeight;
+    } else {
       consoleRef.current.scrollTop = consoleRef.current.scrollHeight;
     }
-  }, [messagesConsole]);
+  }, [messagesConsole, messagesPrivados, activeChatTab]);
 
   useEffect(() => {
     const handleKeyUp = (e: KeyboardEvent) => {
@@ -1342,8 +1347,18 @@ export default function PlayPage() {
         {/* Top console bar — always visible */}
         <div className={s.topConsoleBar}>
           <div className={s.topConsoleLeft}>
-            <div ref={consoleRef} className={s.topConsoleMsgs}>
-              {activeChatTab === 'PRIVADOS' ? (messagesPrivados || []) : (messagesConsole || [])}
+            <div
+              ref={consoleRef}
+              className={`${s.topConsoleMsgs} ${activeChatTab === 'PRIVADOS' ? s.topConsoleMsgsPrivados : ''}`}
+            >
+              {activeChatTab === 'PRIVADOS'
+                ? (messagesPrivados || []).map((m: any, i: number) => (
+                    <div key={i} className={s.consoleLine}>{m.element || m}</div>
+                  ))
+                : (messagesConsole || []).map((m: any, i: number) => (
+                    <div key={i} className={s.consoleLine}>{m}</div>
+                  ))
+              }
             </div>
 
           </div>
@@ -1358,7 +1373,7 @@ export default function PlayPage() {
               className={`${s.chatTabBtn} ${activeChatTab === 'PRIVADOS' ? s.chatTabBtnActive : ''}`}
               onClick={() => setActiveChatTab('PRIVADOS')}
             >
-              PRIVADOS{unreadPrivados ? <span className={s.chatBadge}>{unreadPrivados}</span> : null}
+              PRIVADOS{unreadPrivados ? <span className={s.chatBadge}>{unreadPrivados > 9 ? '9+' : String(unreadPrivados)}</span> : null}
             </button>
             <button
               className={`${s.chatTabBtn} ${activeChatTab === 'PARTY' ? s.chatTabBtnActive : ''}`}

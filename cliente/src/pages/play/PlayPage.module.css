@@ -828,11 +828,20 @@
   padding: 4px 8px;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: flex-start;
   font-family: 'Nunito Sans', sans-serif;
   font-size: 12px;
   scrollbar-color: rgba(100,100,100,0.4) transparent;
   scrollbar-width: thin;
+}
+
+.topConsoleMsgsPrivados {
+  /* Render messages in column-reverse so newest (DOM first) appears at bottom */
+  flex-direction: column-reverse;
+}
+
+.consoleLine {
+  display: block;
 }
 .topConsoleInputRow {
   display: flex;

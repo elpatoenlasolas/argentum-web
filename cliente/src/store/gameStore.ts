@@ -262,7 +262,23 @@ export const useGameStore = create<GameStore>((set) => ({
   // Privados
   messagesPrivados: [],
   setMessagesPrivados: (msgs) => set({ messagesPrivados: msgs }),
-  addPrivateConsoleMessage: (msg) => set((s) => ({ messagesPrivados: [msg, ...s.messagesPrivados].slice(0, 200) })),
+  addPrivateConsoleMessage: (msg) => set((s) => {
+    try {
+      const newHtml = (msg as any)?.props?.dangerouslySetInnerHTML?.__html || String(msg);
+      const now = Date.now();
+      const prevFirst: any = s.messagesPrivados[0] || null;
+      const prevHtml = prevFirst ? prevFirst.html : null;
+      const prevTs = prevFirst ? prevFirst.ts : 0;
+      // If identical message arrived very recently (likely auto-duplicate), skip it.
+      if (newHtml && prevHtml && newHtml === prevHtml && (now - prevTs) < 800) {
+        return { messagesPrivados: s.messagesPrivados } as any;
+      }
+      const next = [{ html: newHtml, element: msg, ts: now }, ...s.messagesPrivados].slice(0, 200);
+      return { messagesPrivados: next } as any;
+    } catch (e) {
+      return { messagesPrivados: [msg, ...s.messagesPrivados].slice(0, 200) } as any;
+    }
+  }),
   unreadPrivados: 0,
   clearUnread: (tab) => set((s) => {
     if (tab === 'PRIVADOS') return { unreadPrivados: 0 };
