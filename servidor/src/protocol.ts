@@ -141,37 +141,14 @@ function requestOcultar(ws: any) {
     if (!game.existPjOrClose(ws)) return;
     const user = v.personajes[ws.id];
     if (user.dead) return;
-    if (user.oculto) return;
+    if (user.oculto) { handleProtocol.console('Ya estás oculto.', 'white', 0, 0, ws); return; }
 
-    if (+Date.now() - (user.ocultarCooldown ?? 0) < 10000) {
+    if (+Date.now() - (user.ocultarCooldown ?? 0) < (vars as any).BASE_HIDE_COOLDOWN_MS) {
       handleProtocol.console('Debés esperar para volverte a ocultar.', 'white', 0, 0, ws); return;
     }
 
-    // Todas las clases pueden ocultarse
-    user.ocultarCooldown = +Date.now();
-    user.oculto = 1;
-    handleProtocol.invisible(1, v.clients[ws.id]); // Ocultar visualmente
-    game.loopArea(ws, (target: any) => {
-      if (!target.isNpc && target.id !== ws.id) {
-        handleProtocol.deleteCharacter(ws.id, v.clients[target.id]);
-      }
-    });
-    // Duración: 60s asesino/cazador, 10s resto
-    let duration = 10000;
-    if (user.idClase === v.clases.asesino || user.idClase === v.clases.cazador) duration = 60000;
-    clearTimeout(user.ocultoTimer);
-    user.ocultoTimer = setTimeout(() => {
-      const u = (vars as any).personajes[ws.id];
-      if (!u || !u.oculto) return;
-      u.oculto = 0;
-      handleProtocol.invisible(0, (vars as any).clients[ws.id]);
-      game.loopArea((vars as any).clients[ws.id], (tgt: any) => {
-        if (!tgt.isNpc && tgt.id !== ws.id) {
-          handleProtocol.sendCharacter(u);
-          getSocket().send((vars as any).clients[tgt.id]);
-        }
-      });
-    }, duration);
+    // Iniciar intento de ocultarse (asíncrono)
+    game.startHideAttempt(ws.id);
   } catch (err) { funct.dumpError(err); }
 }
 
@@ -344,6 +321,10 @@ function equiparItem(ws: any) {
 
     if (user.dead) { handleProtocol.console('Los muertos no pueden equipar items.', 'white', 0, 0, ws); return; }
     if (user.meditar) { handleProtocol.console('Debes dejar de meditar para realizar esta acción.', 'white', 0, 0, ws); return; }
+
+    // Lanzar hechizos ofensivos interrumpe/rompe ocultamiento
+    if (user.hidingState === 'attempting') { game.cancelHideAttempt(ws.id, 'lanzar hechizo'); }
+    else if (user.hidingState === 'hidden') { game.forceReveal(ws.id, 'lanzar hechizo'); }
     if (user.navegando) { handleProtocol.console('Debes dejar de navegar para realizar esta acción.', 'white', 0, 0, ws); return; }
 
     const itemInventary = user.inv[idPos];
@@ -359,6 +340,11 @@ function equiparItem(ws: any) {
     }
     if (item.mujer && user.idGenero !== v.genero.mujer && item.objType == v.objType.armaduras) {
       handleProtocol.console('Solo las mujeres pueden equipar esa vestimenta.', 'white', 0, 0, ws); return;
+    }
+    // Hunter armor restriction: only cazador class can equip items flagged as hunterArmor
+    if (item.hunterArmor && user.idClase !== v.clases.cazador) {
+      handleProtocol.console('Solo los Cazadores pueden equipar esa armadura.', 'white', 0, 0, ws);
+      return;
     }
 
     let oldEquippedSlot: number | null = null;
@@ -510,6 +496,26 @@ function position(ws: any) {
       user.meditar = false;
       handleProtocol.console('Terminas de meditar.', 'white', 0, 0, ws);
       game.loopArea(ws, (client: any) => { if (!client.isNpc) handleProtocol.animFX(ws.id, 0, v.clients[client.id]); });
+    }
+
+    // Movimiento es una acción activa: interrumpe intentos o revela oculto
+    if (user.hidingState === 'attempting') { game.cancelHideAttempt(ws.id, 'mover'); }
+    else if (user.hidingState === 'hidden') {
+      // Allow moving while hidden ONLY if class is cazador AND wearing hunter armor (or item explicitly allows it)
+      let hasMoveFlagItem = false;
+      try {
+        const slots = ['idItemBody', 'idItemHelmet', 'idItemShield'];
+        for (const s of slots) {
+          const slot = (user as any)[s];
+          if (!slot) continue;
+          const itemIdEquipped = user.inv[slot].idItem;
+          const item = (vars as any).datObj[itemIdEquipped] as any;
+          if (!item) continue;
+          if (item.moveWhileHidden || item.hunterArmor) { hasMoveFlagItem = true; break; }
+        }
+      } catch (err) { /* ignore */ }
+      const allowMoveHidden = (user.idClase === (vars as any).clases.cazador) && hasMoveFlagItem;
+      if (!allowMoveHidden) game.forceReveal(ws.id, 'mover');
     }
 
     const oldX = user.pos.x, oldY = user.pos.y;
@@ -730,6 +736,14 @@ function attackMele(ws: any) {
     const user = v.personajes[ws.id];
     if (user.dead) { handleProtocol.console('Los muertos no pueden atacar.', 'white', 0, 0, ws); return; }
     if (user.meditar) { handleProtocol.console('Debes dejar de meditar para realizar esta acción.', 'white', 0, 0, ws); return; }
+
+    // Ataque a distancia revela o cancela ocultarse
+    if (user.hidingState === 'attempting') { game.cancelHideAttempt(ws.id, 'ataque'); }
+    else if (user.hidingState === 'hidden') { game.forceReveal(ws.id, 'ataque'); }
+
+    // Ataque es acción activa: interrumpe intento o revela
+    if (user.hidingState === 'attempting') { game.cancelHideAttempt(ws.id, 'ataque'); }
+    else if (user.hidingState === 'hidden') { game.forceReveal(ws.id, 'ataque'); }
 
     const itemWeapon = user.inv[user.idItemWeapon];
     if (itemWeapon && v.datObj[itemWeapon.idItem].proyectil) {

@@ -63,6 +63,7 @@ const NAME_KEY_CODE = {
   robar: 10,
   seguro: 11,
   meditar: 12,
+  ocultar: 13,
 } as const;
 
 const DEFAULT_KEYS: KeyCodeDefault = {
@@ -78,6 +79,7 @@ const DEFAULT_KEYS: KeyCodeDefault = {
   [NAME_KEY_CODE.robar]: 82,
   [NAME_KEY_CODE.seguro]: 70,
   [NAME_KEY_CODE.meditar]: 77,
+  [NAME_KEY_CODE.ocultar]: 72,
 };
 
 const DEFAULT_MACROS: Macro[] = [
@@ -421,8 +423,8 @@ export default function PlayPage() {
         general.sendDialog('/meditar');
       }
 
-      // Ocultar (H key — hardcoded for Asesino/Cazador)
-      if (keyCode === 72 && !showInputText) {
+      // Ocultar (configurable key)
+      if (keyCode === keyCodeDefault[NAME_KEY_CODE.ocultar] && !showInputText) {
         const instances = engineRef.current as any;
         if (instances) {
           instances.pkg.setPackageID(instances.pkg.serverPacketID.requestOcultar);
@@ -986,54 +988,67 @@ export default function PlayPage() {
               <button onClick={() => { setShowModalControlPanel(false); setShowExitConfirm(false); }} style={{ background: 'none', border: 'none', color: '#555', cursor: 'pointer', fontSize: 16, lineHeight: 1, padding: '2px 6px', borderRadius: 4 }}>✕</button>
             </div>
 
-            {/* Keybinds */}
-            <div style={{ color: '#444', fontSize: 10, fontWeight: 700, letterSpacing: 2.5, marginBottom: 12 }}>TECLAS</div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 20px' }}>
-              {[
-                { label: 'Arriba', key: NAME_KEY_CODE.flechaArriba },
-                { label: 'Abajo', key: NAME_KEY_CODE.flechaAbajo },
-                { label: 'Izquierda', key: NAME_KEY_CODE.flechaIzquierda },
-                { label: 'Derecha', key: NAME_KEY_CODE.flechaDerecha },
-                { label: 'Usar', key: NAME_KEY_CODE.usar },
-                { label: 'Atacar', key: NAME_KEY_CODE.atacar },
-                { label: 'Agarrar', key: NAME_KEY_CODE.agarrar },
-                { label: 'Tirar', key: NAME_KEY_CODE.tirar },
-                { label: 'Equipar', key: NAME_KEY_CODE.equipar },
-                { label: 'Seguro', key: NAME_KEY_CODE.seguro },
-                { label: 'Meditar', key: NAME_KEY_CODE.meditar },
-              ].map(({ label, key }) => (
-                <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <span style={{ flex: 1, color: '#9a8a7a', fontSize: 12 }}>{label}</span>
+            {/* Reorganized Settings: Sound, Movement, Actions */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              {/* SOUND (top) */}
+              <div>
+                <div style={{ color: '#444', fontSize: 10, fontWeight: 700, letterSpacing: 2.5, marginBottom: 8 }}>SONIDO</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#0f0f0f', padding: 10, borderRadius: 8, border: '1px solid #222' }}>
                   <input
-                    type="text"
-                    readOnly
-                    value={charKeyCodeDefault[key] || ''}
-                    onKeyUp={e => handleKeyDefault(e, key)}
-                    style={{
-                      width: 64, background: '#1a1a1a', border: '1px solid #333',
-                      borderRadius: 6, color: '#e0d0b0', textAlign: 'center',
-                      padding: '5px 4px', cursor: 'pointer', fontSize: 12, fontWeight: 600,
-                      outline: 'none',
-                    }}
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={volume}
+                    onChange={e => setVolume(Number(e.target.value))}
+                    style={{ flex: 1 }}
                   />
+                  <div style={{ width: 56, textAlign: 'right', color: '#cfc3a6', fontSize: 12, fontWeight: 700 }}>{Math.round(volume * 100)}%</div>
                 </div>
-              ))}
-            </div>
+              </div>
 
-            {/* Sound volume */}
-            <div style={{ marginTop: 14 }}>
-              <div style={{ color: '#444', fontSize: 10, fontWeight: 700, letterSpacing: 2.5, marginBottom: 8 }}>SONIDO</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.01}
-                  value={volume}
-                  onChange={e => setVolume(Number(e.target.value))}
-                  style={{ flex: 1 }}
-                />
-                <div style={{ width: 48, textAlign: 'right', color: '#9a8a7a', fontSize: 12 }}>{Math.round(volume * 100)}%</div>
+              {/* MOVEMENT */}
+              <div>
+                <div style={{ color: '#444', fontSize: 10, fontWeight: 700, letterSpacing: 2.5, marginBottom: 8 }}>MOVIMIENTO</div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 16px' }}>
+                  {[{ label: 'Arriba', key: NAME_KEY_CODE.flechaArriba }, { label: 'Abajo', key: NAME_KEY_CODE.flechaAbajo }, { label: 'Izquierda', key: NAME_KEY_CODE.flechaIzquierda }, { label: 'Derecha', key: NAME_KEY_CODE.flechaDerecha }].map(({ label, key }) => (
+                    <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <span style={{ flex: 1, color: '#bfb29a', fontSize: 13 }}>{label}</span>
+                      <input
+                        type="text"
+                        readOnly
+                        value={charKeyCodeDefault[key] || ''}
+                        onKeyUp={e => handleKeyDefault(e, key)}
+                        style={{
+                          width: 72, background: '#111', border: '1px solid #2a2a2a',
+                          borderRadius: 8, color: '#efe6cf', textAlign: 'center', padding: '6px 6px', cursor: 'pointer', fontSize: 13, fontWeight: 800,
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* ACTIONS */}
+              <div>
+                <div style={{ color: '#444', fontSize: 10, fontWeight: 700, letterSpacing: 2.5, marginBottom: 8 }}>ACCIONES</div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 16px' }}>
+                  {[{ label: 'Usar', key: NAME_KEY_CODE.usar }, { label: 'Atacar', key: NAME_KEY_CODE.atacar }, { label: 'Agarrar', key: NAME_KEY_CODE.agarrar }, { label: 'Tirar', key: NAME_KEY_CODE.tirar }, { label: 'Equipar', key: NAME_KEY_CODE.equipar }, { label: 'Seguro', key: NAME_KEY_CODE.seguro }, { label: 'Meditar', key: NAME_KEY_CODE.meditar }, { label: 'Ocultar', key: NAME_KEY_CODE.ocultar }].map(({ label, key }) => (
+                    <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <span style={{ flex: 1, color: '#bfb29a', fontSize: 13 }}>{label}</span>
+                      <input
+                        type="text"
+                        readOnly
+                        value={charKeyCodeDefault[key] || ''}
+                        onKeyUp={e => handleKeyDefault(e, key)}
+                        style={{
+                          width: 72, background: '#111', border: '1px solid #2a2a2a',
+                          borderRadius: 8, color: '#efe6cf', textAlign: 'center', padding: '6px 6px', cursor: 'pointer', fontSize: 13, fontWeight: 800,
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
 

@@ -61,6 +61,150 @@ class Game {
       await characterService.update(String(user._id), saveBody);
     } catch (err) { funct.dumpError(err); }
   }
+
+  // --- Ocultarse (hiding) control ----------------------------------------------
+  startHideAttempt(idUser: string) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const v = vars as any;
+      const user = v.personajes[idUser];
+      if (!user) return;
+      if (user.dead) { handleProtocol.console('No puedes ocultarte estando muerto.', 'white', 0, 0, v.clients[idUser]); return; }
+      if (user.hidingState === 'attempting' || user.hidingState === 'hidden') return;
+
+      const mult = (v.HIDE_CLASS_MULTIPLIER && v.HIDE_CLASS_MULTIPLIER[user.idClase]) || 1;
+      const skillVal = (user.skills && user.skills.ocultar) ? user.skills.ocultar : 0;
+      // Compute armor score from equipped items (avg def of body/helmet/shield)
+      let armorScore = 0;
+      try {
+        if (user.idItemBody) {
+          const ib = v.datObj[user.inv[user.idItemBody].idItem] as any;
+          armorScore += (((ib.minDef || 0) + (ib.maxDef || 0)) / 2);
+        }
+        if (user.idItemHelmet) {
+          const ih = v.datObj[user.inv[user.idItemHelmet].idItem] as any;
+          armorScore += (((ih.minDef || 0) + (ih.maxDef || 0)) / 2);
+        }
+        if (user.idItemShield) {
+          const is = v.datObj[user.inv[user.idItemShield].idItem] as any;
+          armorScore += (((is.minDef || 0) + (is.maxDef || 0)) / 2);
+        }
+      } catch (err) { /* ignore missing data */ }
+
+      const factorDuracion = 1 + (armorScore / 100); // increases attempt/duration penalty with heavier armor
+      const factorExito = Math.max(0.02, Math.min(0.99, 1 - (armorScore / 200)));
+
+      // Instant attempt with a short flavor delay so player sees feedback and failures can occur
+      // Use diminishing returns on skill to allow meaningful failure chances
+      const skillFactor = (skillVal) / (skillVal + 50); // maps 0->0, 100->0.666
+      const successChance = Math.min(0.9, Math.max(0.02, skillFactor * mult * factorExito));
+      user.hidingState = 'attempting';
+      user.hideAttemptStartedAt = +Date.now();
+      // handleProtocol.console('Intentas ocultarte...', 'white', 0, 0, v.clients[idUser]);
+      // Resolve immediately: show feedback then decide success/failure
+      try { (this as any).finishHideAttempt(idUser, successChance); } catch (err) { funct.dumpError(err); }
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  cancelHideAttempt(idUser: string, reason?: string) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const v = vars as any;
+      const user = v.personajes[idUser];
+      if (!user) return;
+      if (user.hidingState !== 'attempting') return;
+      clearTimeout(user.hidingAttemptTimer);
+      user.hidingAttemptTimer = undefined;
+      user.hidingState = 'idle';
+      handleProtocol.console(`Se canceló el intento de ocultarse${reason ? ' (' + reason + ')' : ''}.`, 'white', 0, 0, v.clients[idUser]);
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  finishHideAttempt(idUser: string, successChance: number) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const v = vars as any;
+      const user = v.personajes[idUser];
+      if (!user) return;
+      if (user.hidingState !== 'attempting') return;
+      clearTimeout(user.hidingAttemptTimer);
+      user.hidingAttemptTimer = undefined;
+
+      const mult = (v.HIDE_CLASS_MULTIPLIER && v.HIDE_CLASS_MULTIPLIER[user.idClase]) || 1;
+      const skillVal = (user.skills && user.skills.ocultar) ? user.skills.ocultar : 0;
+      // Recompute armor score to affect duration and failure penalty
+      let armorScore = 0;
+      try {
+        if (user.idItemBody) {
+          const ib = v.datObj[user.inv[user.idItemBody].idItem] as any;
+          armorScore += (((ib.minDef || 0) + (ib.maxDef || 0)) / 2);
+        }
+        if (user.idItemHelmet) {
+          const ih = v.datObj[user.inv[user.idItemHelmet].idItem] as any;
+          armorScore += (((ih.minDef || 0) + (ih.maxDef || 0)) / 2);
+        }
+        if (user.idItemShield) {
+          const is = v.datObj[user.inv[user.idItemShield].idItem] as any;
+          armorScore += (((is.minDef || 0) + (is.maxDef || 0)) / 2);
+        }
+      } catch (err) { /* ignore missing data */ }
+      const factorDuracion = 1 + (armorScore / 100);
+      const factorExito = Math.max(0.02, Math.min(0.99, 1 - (armorScore / 200)));
+      const roll = Math.random();
+      const success = roll < successChance;
+
+      user.hidingState = success ? 'hidden' : 'idle';
+      user.ocultarCooldown = +Date.now();
+
+      if (success) {
+        user.oculto = 1;
+        handleProtocol.invisible(1, v.clients[idUser]);
+        // Notify nearby clients to remove character
+        this.loopArea(v.clients[idUser], (target: any) => {
+          if (!target.isNpc && target.id !== idUser) {
+            handleProtocol.deleteCharacter(idUser, v.clients[target.id]);
+          }
+        });
+        // Duration depends on multiplier and skill, reduced by armor
+        const duration = Math.max(v.MIN_HIDE_DURATION_MS || 3000, Math.round((v.BASE_HIDE_DURATION_MS || 10000) * mult * (skillVal / 100) / factorDuracion));
+        clearTimeout(user.hidingDurationTimer);
+        user.hidingDurationTimer = setTimeout(() => { try { (this as any).forceReveal(idUser, 'duration'); } catch (err) { funct.dumpError(err); } }, duration);
+        handleProtocol.console('Te escondes entre las sombras...', 'white', 0, 0, v.clients[idUser]);
+      } else {
+        // Failure: set a short extra cooldown
+        user.oculto = 0;
+        const extra = Math.floor((v.BASE_HIDE_COOLDOWN_MS || 10000) / 2 * factorDuracion);
+        user.ocultarCooldown = +Date.now() + extra;
+        handleProtocol.console('No logras ocultarte...', 'white', 0, 0, v.clients[idUser]);
+      }
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  forceReveal(idUser: string, reason?: string) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const v = vars as any;
+      const user = v.personajes[idUser];
+      if (!user) return;
+      clearTimeout(user.hidingAttemptTimer);
+      clearTimeout(user.hidingDurationTimer);
+      user.hidingAttemptTimer = undefined;
+      user.hidingDurationTimer = undefined;
+      user.hidingState = 'idle';
+      if (user.oculto) {
+        user.oculto = 0;
+        handleProtocol.invisible(0, v.clients[idUser]);
+        // Reshow to nearby players
+        this.loopArea(v.clients[idUser], (tgt: any) => {
+          if (!tgt.isNpc && tgt.id !== idUser) {
+            handleProtocol.sendCharacter(user);
+            getSocket().send(v.clients[tgt.id]);
+          }
+        });
+        handleProtocol.console(`Dejas de estar oculto.`, 'white', 0, 0, v.clients[idUser]);
+      }
+    } catch (err) { funct.dumpError(err); }
+  }
   legalPos(x: number, y: number, idMapa: number, aguaValida: boolean): boolean {
     try {
       if (x >= 1 && y >= 1 && x <= 100 && y <= 100) {
@@ -1773,6 +1917,9 @@ class Game {
       const handleProtocol = getHandleProtocol();
       const user = vars.personajes[idUser] as any;
       if (!user || user.dead) return;
+      // Work actions are active: interrupt/cancel hide
+      if (user.hidingState === 'attempting') { this.cancelHideAttempt(idUser, 'talar'); }
+      else if (user.hidingState === 'hidden') { this.forceReveal(idUser, 'talar'); }
       if (+Date.now() - (user.talarCooldown ?? 0) < 1500) return;
 
       const weaponId = this.getEquippedWeaponId(user);
@@ -1819,6 +1966,8 @@ class Game {
       const handleProtocol = getHandleProtocol();
       const user = vars.personajes[idUser] as any;
       if (!user || user.dead) return;
+      if (user.hidingState === 'attempting') { this.cancelHideAttempt(idUser, 'minar'); }
+      else if (user.hidingState === 'hidden') { this.forceReveal(idUser, 'minar'); }
       if (+Date.now() - (user.minarCooldown ?? 0) < 1500) return;
 
       const weaponId = this.getEquippedWeaponId(user);
@@ -1855,6 +2004,8 @@ class Game {
       const handleProtocol = getHandleProtocol();
       const user = vars.personajes[idUser] as any;
       if (!user || user.dead) return;
+      if (user.hidingState === 'attempting') { this.cancelHideAttempt(idUser, 'pescar'); }
+      else if (user.hidingState === 'hidden') { this.forceReveal(idUser, 'pescar'); }
       if (+Date.now() - (user.pescarCooldown ?? 0) < 2000) return;
 
       const weaponId = this.getEquippedWeaponId(user);

@@ -217,3 +217,25 @@ export const SKILL_CLASS_CAPS: Record<number, Record<SkillKey, number>> = {
 export const ITEMS_HACHA   = [127, 128, 129];  // hachas de leñador
 export const ITEMS_PIQUETE = [562, 563, 564];  // piquetes de minero
 export const ITEMS_CANYA   = [138, 139];       // cañas de pescar
+
+// --- Ocultarse (hiding) defaults -------------------------------------------------
+export const BASE_HIDE_ATTEMPT_MS = 3000;   // tiempo base para completar intento (ms)
+export const BASE_HIDE_DURATION_MS = 10000; // duración base si tiene éxito (ms)
+export const BASE_HIDE_COOLDOWN_MS = 10000; // cooldown base después de intentar (ms)
+export const MIN_HIDE_DURATION_MS  = 3000;  // mínimo de duración de oculto (ms)
+
+// Multiplicadores por clase (indexado por idClase). Valores sugeridos por diseñador:
+// index: 0 unused, 1=Mago,2=Clerigo,3=Guerrero,4=Asesino,5=?,6=Bardo,7=Druida,8=?,9=Paladin,10=Cazador
+export const HIDE_CLASS_MULTIPLIER: number[] = [
+  1,    // 0 unused
+  1.0,  // 1 Mago
+  0.95, // 2 Clerigo (menos orientado a ocultarse)
+  0.9,  // 3 Guerrero (pesado)
+  1.6,  // 4 Asesino (mejor ocultamiento)
+  1.0,  // 5 unused
+  1.0,  // 6 Bardo
+  1.15, // 7 Druida
+  1.0,  // 8 unused
+  0.9,  // 9 Paladin (menos oculto por armadura/rol)
+  1.4,  //10 Cazador (buena capacidad para ocultarse)
+];
