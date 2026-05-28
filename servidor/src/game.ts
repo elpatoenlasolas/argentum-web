@@ -29,6 +29,14 @@ function cancelarSalir(idUser: string) {
 function sorter(a: number, b: number) { return a - b; }
 
 class Game {
+  private MAPAS_SEGUROS = new Set([1,34,256,151,150,62,64,63,60,59,61,58,66,195,196,197,156,111,112,37,167,168,264]);
+
+  isSafeZone(map: number, x: number, y: number) {
+    try {
+      const tile = (vars.mapa as any)[map]?.[y]?.[x];
+      return this.MAPAS_SEGUROS.has(map) || (!!tile && tile.trigger === 6);
+    } catch (err) { return false; }
+  }
   // Helper para guardar un solo personaje
   async saveOneCharacter(idUser: string) {
     try {
@@ -46,6 +54,7 @@ class Game {
       // Guardar SIEMPRE los stats base, nunca los buffeados
       const saveBody = {
         posX: user.pos.x, posY: user.pos.y, map: user.map, connected: false, dead: user.dead,
+        homeMap: user.homeMap || 0, homePosX: user.homePosX || 0, homePosY: user.homePosY || 0,
         gold: user.gold, bovedaOro: user.bovedaOro || 0, criminal: user.criminal,
         level: user.level, exp: user.exp, expNextLevel: user.expNextLevel,
         hp: user.hp, maxHp: user.maxHp, mana: user.mana, maxMana: user.maxMana,
@@ -59,6 +68,148 @@ class Game {
         spells: tmpSpells, items: tmpItems, vault: tmpVault, updatedAt: new Date()
       };
       await characterService.update(String(user._id), saveBody);
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  // --- Home (/hogar) helpers --------------------------------------------------
+  private MAP_ADJ: Record<number, Set<number>> | null = null;
+
+  private buildMapAdjacency() {
+    try {
+      if (this.MAP_ADJ) return this.MAP_ADJ;
+      const adj: Record<number, Set<number>> = {};
+      for (let m = 1; m < 291; m++) {
+        adj[m] = new Set();
+        const tiles = (vars.mapa as any)[m];
+        if (!tiles) continue;
+        for (let y = 1; y <= 100; y++) {
+          if (!tiles[y]) continue;
+          for (let x = 1; x <= 100; x++) {
+            const t = tiles[y][x] as any;
+            if (!t) continue;
+            const te = t.tileExit as any;
+            if (te && typeof te.map !== 'undefined') adj[m].add(Number(te.map));
+          }
+        }
+      }
+      this.MAP_ADJ = adj;
+      return adj;
+    } catch (err) { funct.dumpError(err); return {}; }
+  }
+
+  mapDistance(fromMap: number, toMap: number): number {
+    try {
+      if (fromMap === toMap) return 0;
+      const adj = this.buildMapAdjacency();
+      const visited = new Set<number>();
+      const q: Array<{ m: number; d: number }> = [{ m: fromMap, d: 0 }];
+      visited.add(fromMap);
+      while (q.length) {
+        const cur = q.shift();
+        if (!cur) break;
+        const neighbours = adj[cur.m] || new Set();
+        for (const nb of Array.from(neighbours)) {
+          if (nb === toMap) return cur.d + 1;
+          if (!visited.has(nb)) { visited.add(nb); q.push({ m: nb, d: cur.d + 1 }); }
+        }
+      }
+      // fallback: absolute difference
+      return Math.abs(fromMap - toMap);
+    } catch (err) { funct.dumpError(err); return Math.abs(fromMap - toMap); }
+  }
+
+  async setHomeFromGovernor(idUser: string) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const v = vars as any;
+      const user = v.personajes[idUser];
+      if (!user) return;
+      // Search nearby (radius 2) for NPC named 'Gobernador'
+      for (let yy = user.pos.y - 2; yy <= user.pos.y + 2; yy++) {
+        for (let xx = user.pos.x - 2; xx <= user.pos.x + 2; xx++) {
+          if (yy < 1 || yy > 100 || xx < 1 || xx > 100) continue;
+          const id = v.mapData[user.map]?.[yy]?.[xx]?.id;
+          if (!id) continue;
+          const npc = v.npcs[String(id)];
+          if (!npc || !npc.isNpc) continue;
+          if ((npc.nameCharacter || '').toLowerCase().includes('gobernador')) {
+            user.homeMap = user.map;
+            user.homePosX = npc.pos.x; user.homePosY = npc.pos.y;
+            await characterService.update(String(user._id), { homeMap: user.homeMap, homePosX: user.homePosX, homePosY: user.homePosY, updatedAt: new Date() });
+            handleProtocol.console('Hogar establecido en este pueblo. Puedes usar /hogar cuando estés muerto para volver aquí.', '#E69500', 0, 0, v.clients[idUser]);
+            return;
+          }
+        }
+      }
+      handleProtocol.console('No estás cerca de un Gobernador. Acércate al Gobernador y escribe /Hogar para establecer tu hogar.', '#FF4444', 0, 0, v.clients[idUser]);
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  startHogar(idUser: string) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const v = vars as any;
+      const user = v.personajes[idUser];
+      if (!user) return;
+      if (!user.dead) { handleProtocol.console('Sólo puedes usar /hogar cuando estás muerto.', 'white', 0, 0, v.clients[idUser]); return; }
+      if (v.hogarTimers && v.hogarTimers[idUser]) {
+        // Cancel existing and restart
+        this.cancelHogar(idUser, 'reiniciado');
+      }
+      if (!user.homeMap) { handleProtocol.console('No tienes hogar establecido. Habla con un Gobernador y escribe /Hogar para establecer uno.', '#FF4444', 0, 0, v.clients[idUser]); return; }
+
+      const seconds = 5; // fixed 5 seconds to reach the priest
+      let remaining = seconds;
+      const startX = user.pos.x, startY = user.pos.y, startMap = user.map;
+
+      handleProtocol.console(`[Servidor] Teletransportándote a tu hogar en ${remaining} segundos. No te muevas o se cancelará.`, '#E69500', 0, 0, v.clients[idUser]);
+      const interval = setInterval(() => {
+        const cur = v.personajes[idUser];
+        if (!cur || !v.hogarTimers || !v.hogarTimers[idUser]) { clearInterval(interval); return; }
+        // cancel if revived or moved
+        if (!cur.dead || cur.pos.x !== startX || cur.pos.y !== startY || cur.map !== startMap) { this.cancelHogar(idUser, 'movido'); clearInterval(interval); return; }
+        remaining--;
+        if (remaining > 0) handleProtocol.console(`[Servidor] Teletransportando en ${remaining}...`, '#E69500', 0, 0, v.clients[idUser]);
+      }, 1000);
+
+      const timeout = setTimeout(async () => {
+        try {
+          if (!v.hogarTimers || !v.hogarTimers[idUser]) return;
+          const cur = v.personajes[idUser];
+          if (!cur || !cur.dead || cur.pos.x !== startX || cur.pos.y !== startY || cur.map !== startMap) {
+            handleProtocol.console('[Servidor] Proceso de teletransporte cancelado por movimiento.', '#FF4444', 0, 0, v.clients[idUser]);
+            return;
+          }
+          delete v.hogarTimers[idUser];
+          // find sacerdote (cura) in homeMap
+          let targetPos = { x: 50, y: 50 };
+          for (const nid in v.npcs) {
+            const npc = v.npcs[nid];
+            if (!npc) continue;
+            if ((npc.nameCharacter || '').toLowerCase().includes('sacerdote') && npc.map === user.homeMap) {
+              targetPos = { x: npc.pos.x, y: npc.pos.y };
+              break;
+            }
+          }
+          if (v.clients && v.clients[idUser]) {
+            await (this as any).telep(v.clients[idUser], user.homeMap, targetPos.x, targetPos.y);
+          }
+        } catch (err) { funct.dumpError(err); }
+      }, seconds * 1000);
+      if (!v.hogarTimers) v.hogarTimers = {};
+      v.hogarTimers[idUser] = { interval, timeout };
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  cancelHogar(idUser: string, reason?: string) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const v = vars as any;
+      if (!v.hogarTimers || !v.hogarTimers[idUser]) return;
+      clearInterval(v.hogarTimers[idUser].interval);
+      clearTimeout(v.hogarTimers[idUser].timeout);
+      delete v.hogarTimers[idUser];
+      handleProtocol.console(`[Servidor] Proceso de /hogar cancelado.${reason ? ' (' + reason + ')' : ''}`, '#FF4444', 0, 0, v.clients[idUser]);
     } catch (err) { funct.dumpError(err); }
   }
 
@@ -1202,7 +1353,7 @@ class Game {
       const v = vars as any;
 
       if (v.mapData[user.map].pk && !user.isNpc && idUser != idUserAttacked &&
-          (v.mapa[user.map][user.pos.y][user.pos.x].trigger != 6 || v.mapa[userAttacked.map][userAttacked.pos.y][userAttacked.pos.x].trigger != 6)) {
+          (this.isSafeZone(user.map, user.pos.x, user.pos.y) || this.isSafeZone(userAttacked.map, userAttacked.pos.x, userAttacked.pos.y))) {
         handleProtocol.console('No puedes atacar a otro usuario estando en una zona segura.', 'white', 0, 0, v.clients[idUser]);
         return 0;
       }
@@ -1538,7 +1689,7 @@ class Game {
       if (idUser == idUserAttacked) { handleProtocol.console('¡No puedes atacarte a ti mismo!', 'white', 0, 0, v.clients[idUser]); return; }
       // Bloquear ataque si cualquiera de los dos está en zona segura
       if (v.mapData[user.map].pk && !userAttacked.isNpc && idUser != idUserAttacked &&
-        (v.mapa[user.map][user.pos.y][user.pos.x].trigger == 6 || v.mapa[userAttacked.map][userAttacked.pos.y][userAttacked.pos.x].trigger == 6)) {
+        (this.isSafeZone(user.map, user.pos.x, user.pos.y) || this.isSafeZone(userAttacked.map, userAttacked.pos.x, userAttacked.pos.y))) {
         handleProtocol.console('No puedes atacar a otro usuario estando en una zona segura.', 'white', 0, 0, v.clients[idUser]);
         return;
       }

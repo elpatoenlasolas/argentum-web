@@ -267,6 +267,19 @@ class Command {
           break;
         }
 
+        case '/hogar': {
+          const user = v.personajes[ws.id];
+          if (!user) break;
+          // If alive and near a Governor, set home
+          if (!user.dead) {
+            try { await game.setHomeFromGovernor(ws.id); } catch (err) { console.log(err); }
+            break;
+          }
+          // If dead, start teleport to home
+          try { game.startHogar(ws.id); } catch (err) { console.log(err); }
+          break;
+        }
+
         case '/unban':
           // Reservado para futura implementación con base de datos
           break;

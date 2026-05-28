@@ -183,6 +183,7 @@ export async function createCharacter(req: Request, res: Response) {
       idShield: Number(idShield) || 0,  idLastShield: Number(idShield) || 0,
       idHelmet: Number(idHelmet) || 0,  idLastHelmet: Number(idHelmet) || 0,
       map: 1, posX: 50, posY: 50, gold: 0,
+      homeMap: 1, homePosX: 50, homePosY: 50,
       hp: maxHp, maxHp, mana: maxMana, maxMana,
       minHit: hpMana.minHit, maxHit: hpMana.maxHit,
       ...finalAttrs,

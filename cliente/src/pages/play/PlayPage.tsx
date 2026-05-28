@@ -947,7 +947,6 @@ export default function PlayPage() {
             cursor: 'pointer', backgroundColor: '#1a1a1a', position: 'relative',
           }}
         >
-          {invalid && <div style={{ position: 'absolute', inset: 0, background: 'rgba(255,70,70,0.32)', pointerEvents: 'none' }} />}
           {item?.cant > 1 && <span style={{ position: 'absolute', bottom: 0, right: 1, fontSize: 9, color: '#fff' }}>{item.cant}</span>}
           {!!item?.equipped && <span style={{ position: 'absolute', top: 0, left: 1, fontSize: 9, color: '#d4a84b' }}>E</span>}
         </div>
@@ -1223,7 +1222,7 @@ export default function PlayPage() {
                         const v = Math.max(1, parseInt(e.target.value) || 1);
                         useGameStore.getState().setBoveda({ ...boveda, depositAmount: v, retirarAmount: v });
                       }}
-                      style={{ width: 56, textAlign: 'center', backgroundColor: '#0d0d0d', border: '1px solid #2e2e2e', color: '#e0e0e0', padding: '5px 6px', borderRadius: 4, fontSize: 12 }}
+                      style={{ width: 92, textAlign: 'center', backgroundColor: '#0d0d0d', border: '1px solid #2e2e2e', color: '#e0e0e0', padding: '6px 8px', borderRadius: 6, fontSize: 13 }}
                     />
                   </div>
                 </div>
@@ -1262,6 +1261,18 @@ export default function PlayPage() {
               >↑ DEPOSITAR</button>
             </div>
 
+            {/* Bulk actions (moved up for visibility) */}
+            <div style={{ display: 'flex', gap: 8, padding: '10px 18px 12px' }}>
+              <button
+                onClick={retirarBovedaTodo}
+                style={{ flex: 1, padding: '8px 0', backgroundColor: '#12232b', border: '1px solid #22485a', color: '#7fb7d0', cursor: 'pointer', borderRadius: 6, fontSize: 11, fontWeight: 700 }}
+              >↓ RETIRAR TODO</button>
+              <button
+                onClick={depositarBovedaTodo}
+                style={{ flex: 1, padding: '8px 0', backgroundColor: '#122b12', border: '1px solid #224a22', color: '#7fd07f', cursor: 'pointer', borderRadius: 6, fontSize: 11, fontWeight: 700 }}
+              >↑ DEPOSITAR TODO</button>
+            </div>
+
             {/* Gold section */}
             <div style={{ margin: '10px 18px 0', padding: '11px 14px', backgroundColor: '#0a0a0a', border: '1px solid #1a1a1a', borderRadius: 6 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 9 }}>
@@ -1288,17 +1299,7 @@ export default function PlayPage() {
               </div>
             </div>
 
-            {/* Bulk actions */}
-            <div style={{ display: 'flex', gap: 8, padding: '10px 18px 16px' }}>
-              <button
-                onClick={retirarBovedaTodo}
-                style={{ flex: 1, padding: '6px 0', backgroundColor: 'transparent', border: '1px solid #172333', color: '#3a6a8a', cursor: 'pointer', borderRadius: 4, fontSize: 10, letterSpacing: 1.5 }}
-              >↓ RETIRAR TODO</button>
-              <button
-                onClick={depositarBovedaTodo}
-                style={{ flex: 1, padding: '6px 0', backgroundColor: 'transparent', border: '1px solid #172617', color: '#3a7a3a', cursor: 'pointer', borderRadius: 4, fontSize: 10, letterSpacing: 1.5 }}
-              >↑ DEPOSITAR TODO</button>
-            </div>
+            {/* (bulk actions moved above) */}
 
           </div>
         </div>
