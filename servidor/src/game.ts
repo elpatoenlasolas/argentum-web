@@ -545,6 +545,24 @@ class Game {
             user.cooldownAgilidad = now;
             this.quitarUserInvItem(ws.id, idPos, 1);
             consumed = true;
+            // If the fuerza buff is already active, refresh its expiry too (do NOT activate it if it wasn't active)
+            const nowAny = Date.now();
+            if (user.buffFuerzaExpiry && user.buffFuerzaExpiry > nowAny) {
+              user.buffFuerzaExpiry = nowAny + (vars as any).cooldownFA;
+              clearTimeout(user.buffFuerzaTimer);
+              user.buffFuerzaTimer = setTimeout(() => {
+                const u = (vars as any).personajes[ws.id];
+                if (u) {
+                  const ts = u.buffFuerzaExpiry || 0;
+                  if (Date.now() >= ts) {
+                    u.attrFuerza = u.bkAttrFuerza;
+                    u.buffFuerzaExpiry = undefined;
+                    if ((vars as any).clients[ws.id]) handleProtocol.updateFuerza(u.attrFuerza, (vars as any).clients[ws.id], 0);
+                  }
+                }
+              }, (vars as any).cooldownFA);
+              handleProtocol.updateFuerza(user.attrFuerza, ws, (user.buffFuerzaExpiry - nowAny));
+            }
           } else if (obj.tipoPocion == (vars as any).typePociones.fuerza) {
             maxAttr = user.bkAttrFuerza + 19;
             if (user.attrFuerza < maxAttr) {
@@ -570,6 +588,24 @@ class Game {
             user.cooldownFuerza = nowF;
             this.quitarUserInvItem(ws.id, idPos, 1);
             consumed = true;
+            // If the agilidad buff is already active, refresh its expiry too (do NOT activate it if it wasn't active)
+            const nowAnyF = Date.now();
+            if (user.buffAgilidadExpiry && user.buffAgilidadExpiry > nowAnyF) {
+              user.buffAgilidadExpiry = nowAnyF + (vars as any).cooldownFA;
+              clearTimeout(user.buffAgilidadTimer);
+              user.buffAgilidadTimer = setTimeout(() => {
+                const u = (vars as any).personajes[ws.id];
+                if (u) {
+                  const ts = u.buffAgilidadExpiry || 0;
+                  if (Date.now() >= ts) {
+                    u.attrAgilidad = u.bkAttrAgilidad;
+                    u.buffAgilidadExpiry = undefined;
+                    if ((vars as any).clients[ws.id]) handleProtocol.updateAgilidad(u.attrAgilidad, (vars as any).clients[ws.id], 0);
+                  }
+                }
+              }, (vars as any).cooldownFA);
+              handleProtocol.updateAgilidad(user.attrAgilidad, ws, (user.buffAgilidadExpiry - nowAnyF));
+            }
           }
           // After handling a potion, if it was consumed and it's NOT an agility/fuerza potion
           // then refresh any existing agilidad/fuerza buff durations (indistinto qué poción se tomó)
@@ -1245,7 +1281,6 @@ class Game {
         if (aumentoMana) handleProtocol.console(`¡Has ganado ${aumentoMana} puntos de maná!`, 'red', 1, 0, client);
         handleProtocol.console(`¡Tu golpe máximo aumento en ${aumentoHIT} puntos!`, 'red', 1, 0, client);
         handleProtocol.console(`¡Tu golpe mínimo aumento en ${aumentoHIT} puntos!`, 'red', 1, 0, client);
-        handleProtocol.playSound(idUser, (vars as any).arSounds.SND_NIVEL, client);
         handleProtocol.actMyLevel(idUser, client);
 
         // If the player just crossed from newbie (<13) to 13+ while inside a NEWBIE map,
@@ -1516,6 +1551,25 @@ class Game {
             }
           }, v.cooldownFA);
           handleProtocol.updateAgilidad(userAttacked.attrAgilidad, v.clients[idUserAttacked], (userAttacked.buffAgilidadExpiry - nowAg));
+          // If the fuerza buff is already active on the target, refresh its expiry too (do NOT activate it if it wasn't active)
+          const nowAgAny = Date.now();
+          if (userAttacked.buffFuerzaExpiry && userAttacked.buffFuerzaExpiry > nowAgAny) {
+            userAttacked.buffFuerzaExpiry = nowAgAny + v.cooldownFA;
+            userAttacked.cooldownFuerza = nowAgAny;
+            clearTimeout(userAttacked.buffFuerzaTimer);
+            userAttacked.buffFuerzaTimer = setTimeout(() => {
+              const u = v.personajes[idUserAttacked];
+              if (u) {
+                const ts = u.buffFuerzaExpiry || 0;
+                if (Date.now() >= ts) {
+                  u.attrFuerza = u.bkAttrFuerza;
+                  u.buffFuerzaExpiry = undefined;
+                  if (v.clients[idUserAttacked]) handleProtocol.updateFuerza(u.attrFuerza, v.clients[idUserAttacked], 0);
+                }
+              }
+            }, v.cooldownFA);
+            handleProtocol.updateFuerza(userAttacked.attrFuerza, v.clients[idUserAttacked], (userAttacked.buffFuerzaExpiry - nowAgAny));
+          }
           dmg = 'Agilidad';
         } else if (datSpell.subeFz === 1) {
           maxAttr = userAttacked.bkAttrFuerza + 19;
@@ -1539,6 +1593,25 @@ class Game {
             }
           }, v.cooldownFA);
           handleProtocol.updateFuerza(userAttacked.attrFuerza, v.clients[idUserAttacked], (userAttacked.buffFuerzaExpiry - nowFz));
+          // If the agilidad buff is already active on the target, refresh its expiry too (do NOT activate it if it wasn't active)
+          const nowFAny = Date.now();
+          if (userAttacked.buffAgilidadExpiry && userAttacked.buffAgilidadExpiry > nowFAny) {
+            userAttacked.buffAgilidadExpiry = nowFAny + v.cooldownFA;
+            userAttacked.cooldownAgilidad = nowFAny;
+            clearTimeout(userAttacked.buffAgilidadTimer);
+            userAttacked.buffAgilidadTimer = setTimeout(() => {
+              const u = v.personajes[idUserAttacked];
+              if (u) {
+                const ts = u.buffAgilidadExpiry || 0;
+                if (Date.now() >= ts) {
+                  u.attrAgilidad = u.bkAttrAgilidad;
+                  u.buffAgilidadExpiry = undefined;
+                  if (v.clients[idUserAttacked]) handleProtocol.updateAgilidad(u.attrAgilidad, v.clients[idUserAttacked], 0);
+                }
+              }
+            }, v.cooldownFA);
+            handleProtocol.updateAgilidad(userAttacked.attrAgilidad, v.clients[idUserAttacked], (userAttacked.buffAgilidadExpiry - nowFAny));
+          }
           dmg = 'Fuerza';
         } else if (datSpell.subeAg === 2) {
           if (idUser == idUserAttacked) { handleProtocol.console('¡No puedes atacarte a ti mismo!', 'white', 1, 0, v.clients[idUser]); return 0; }
