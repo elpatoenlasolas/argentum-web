@@ -1348,10 +1348,32 @@ export default function PlayPage() {
 
           </div>
           <div className={s.topConsoleRight}>
-            <button className={s.chatTabBtn} onClick={() => setActiveChatTab('CONSOLA')}>CONSOLA</button>
-            <button className={s.chatTabBtn} onClick={() => setActiveChatTab('PRIVADOS')}>PRIVADOS{unreadPrivados ? <span className={s.chatBadge}>{unreadPrivados}</span> : null}</button>
-            <button className={s.chatTabBtn} disabled onClick={() => setActiveChatTab('PARTY')}>PARTY</button>
-            <button className={s.chatTabBtn} disabled onClick={() => setActiveChatTab('CLAN')}>CLAN</button>
+            <button
+              className={`${s.chatTabBtn} ${activeChatTab === 'CONSOLA' ? s.chatTabBtnActive : ''}`}
+              onClick={() => setActiveChatTab('CONSOLA')}
+            >
+              CONSOLA
+            </button>
+            <button
+              className={`${s.chatTabBtn} ${activeChatTab === 'PRIVADOS' ? s.chatTabBtnActive : ''}`}
+              onClick={() => setActiveChatTab('PRIVADOS')}
+            >
+              PRIVADOS{unreadPrivados ? <span className={s.chatBadge}>{unreadPrivados}</span> : null}
+            </button>
+            <button
+              className={`${s.chatTabBtn} ${activeChatTab === 'PARTY' ? s.chatTabBtnActive : ''}`}
+              disabled
+              onClick={() => setActiveChatTab('PARTY')}
+            >
+              PARTY
+            </button>
+            <button
+              className={`${s.chatTabBtn} ${activeChatTab === 'CLAN' ? s.chatTabBtnActive : ''}`}
+              disabled
+              onClick={() => setActiveChatTab('CLAN')}
+            >
+              CLAN
+            </button>
           </div>
         </div>
 
