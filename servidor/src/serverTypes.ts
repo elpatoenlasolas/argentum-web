@@ -71,6 +71,11 @@ export interface Personaje {
   hitUseItem: number;
   cooldownFuerza: number;
   cooldownAgilidad: number;
+  // Buff expiries (timestamps in ms since epoch) and active timer handles
+  buffFuerzaExpiry?: number;
+  buffAgilidadExpiry?: number;
+  buffFuerzaTimer?: NodeJS.Timeout | number;
+  buffAgilidadTimer?: NodeJS.Timeout | number;
 
   // Inventory
   items: Record<number, ItemSlotServer>;

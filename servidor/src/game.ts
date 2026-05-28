@@ -156,6 +156,7 @@ class Game {
       const idItem = item.idItem;
       const obj = vars.datObj[idItem] as any;
       let maxAttr = 0;
+      let consumed = false;
 
       switch (obj.objType) {
         case (vars as any).objType.pociones:
@@ -167,6 +168,7 @@ class Game {
               handleProtocol.updateHP(user.hp, ws);
             }
             this.quitarUserInvItem(ws.id, idPos, 1);
+            consumed = true;
           } else if (obj.tipoPocion == (vars as any).typePociones.mana) {
             if (user.maxMana === 0) {
               handleProtocol.console('Tu clase no usa maná.', 'white', 0, 0, ws);
@@ -178,40 +180,95 @@ class Game {
               handleProtocol.updateMana(user.mana, ws);
             }
             this.quitarUserInvItem(ws.id, idPos, 1);
+            consumed = true;
           } else if (obj.tipoPocion == (vars as any).typePociones.agilidad) {
             maxAttr = user.bkAttrAgilidad + 19;
             if (user.attrAgilidad < maxAttr) {
               user.attrAgilidad += funct.randomIntFromInterval(obj.minModificador, obj.maxModificador);
               if (user.attrAgilidad > maxAttr) user.attrAgilidad = maxAttr;
-              handleProtocol.updateAgilidad(user.attrAgilidad, ws, (vars as any).cooldownFA);
             }
-            user.cooldownAgilidad = +Date.now();
+            // Set or refresh expiry timestamp for agilidad buff
+            const now = Date.now();
+            user.buffAgilidadExpiry = now + (vars as any).cooldownFA;
             clearTimeout(user.buffAgilidadTimer);
+            // Schedule a removal that checks the expiry timestamp to avoid race conditions
             user.buffAgilidadTimer = setTimeout(() => {
               const u = (vars as any).personajes[ws.id];
               if (u) {
-                u.attrAgilidad = u.bkAttrAgilidad;
-                if ((vars as any).clients[ws.id]) handleProtocol.updateAgilidad(u.attrAgilidad, (vars as any).clients[ws.id], 0);
+                const ts = u.buffAgilidadExpiry || 0;
+                if (Date.now() >= ts) {
+                  u.attrAgilidad = u.bkAttrAgilidad;
+                  u.buffAgilidadExpiry = undefined;
+                  if ((vars as any).clients[ws.id]) handleProtocol.updateAgilidad(u.attrAgilidad, (vars as any).clients[ws.id], 0);
+                }
               }
             }, (vars as any).cooldownFA);
+            handleProtocol.updateAgilidad(user.attrAgilidad, ws, (user.buffAgilidadExpiry - now));
+            user.cooldownAgilidad = now;
             this.quitarUserInvItem(ws.id, idPos, 1);
+            consumed = true;
           } else if (obj.tipoPocion == (vars as any).typePociones.fuerza) {
             maxAttr = user.bkAttrFuerza + 19;
             if (user.attrFuerza < maxAttr) {
               user.attrFuerza += funct.randomIntFromInterval(obj.minModificador, obj.maxModificador);
               if (user.attrFuerza > maxAttr) user.attrFuerza = maxAttr;
-              handleProtocol.updateFuerza(user.attrFuerza, ws, (vars as any).cooldownFA);
             }
-            user.cooldownFuerza = +Date.now();
+            // Set or refresh expiry timestamp for fuerza buff
+            const nowF = Date.now();
+            user.buffFuerzaExpiry = nowF + (vars as any).cooldownFA;
             clearTimeout(user.buffFuerzaTimer);
             user.buffFuerzaTimer = setTimeout(() => {
               const u = (vars as any).personajes[ws.id];
               if (u) {
-                u.attrFuerza = u.bkAttrFuerza;
-                if ((vars as any).clients[ws.id]) handleProtocol.updateFuerza(u.attrFuerza, (vars as any).clients[ws.id], 0);
+                const ts = u.buffFuerzaExpiry || 0;
+                if (Date.now() >= ts) {
+                  u.attrFuerza = u.bkAttrFuerza;
+                  u.buffFuerzaExpiry = undefined;
+                  if ((vars as any).clients[ws.id]) handleProtocol.updateFuerza(u.attrFuerza, (vars as any).clients[ws.id], 0);
+                }
               }
             }, (vars as any).cooldownFA);
+            handleProtocol.updateFuerza(user.attrFuerza, ws, (user.buffFuerzaExpiry - nowF));
+            user.cooldownFuerza = nowF;
             this.quitarUserInvItem(ws.id, idPos, 1);
+            consumed = true;
+          }
+          // After handling a potion, if it was consumed and it's NOT an agility/fuerza potion
+          // then refresh any existing agilidad/fuerza buff durations (indistinto qué poción se tomó)
+          if (consumed && obj.tipoPocion != (vars as any).typePociones.agilidad && obj.tipoPocion != (vars as any).typePociones.fuerza) {
+            const nowAny = Date.now();
+            if (user.buffAgilidadExpiry && user.buffAgilidadExpiry > nowAny) {
+              user.buffAgilidadExpiry = nowAny + (vars as any).cooldownFA;
+              clearTimeout(user.buffAgilidadTimer);
+              user.buffAgilidadTimer = setTimeout(() => {
+                const u = (vars as any).personajes[ws.id];
+                if (u) {
+                  const ts = u.buffAgilidadExpiry || 0;
+                  if (Date.now() >= ts) {
+                    u.attrAgilidad = u.bkAttrAgilidad;
+                    u.buffAgilidadExpiry = undefined;
+                    if ((vars as any).clients[ws.id]) handleProtocol.updateAgilidad(u.attrAgilidad, (vars as any).clients[ws.id], 0);
+                  }
+                }
+              }, (vars as any).cooldownFA);
+              handleProtocol.updateAgilidad(user.attrAgilidad, ws, (user.buffAgilidadExpiry - nowAny));
+            }
+            if (user.buffFuerzaExpiry && user.buffFuerzaExpiry > nowAny) {
+              user.buffFuerzaExpiry = nowAny + (vars as any).cooldownFA;
+              clearTimeout(user.buffFuerzaTimer);
+              user.buffFuerzaTimer = setTimeout(() => {
+                const u = (vars as any).personajes[ws.id];
+                if (u) {
+                  const ts = u.buffFuerzaExpiry || 0;
+                  if (Date.now() >= ts) {
+                    u.attrFuerza = u.bkAttrFuerza;
+                    u.buffFuerzaExpiry = undefined;
+                    if ((vars as any).clients[ws.id]) handleProtocol.updateFuerza(u.attrFuerza, (vars as any).clients[ws.id], 0);
+                  }
+                }
+              }, (vars as any).cooldownFA);
+              handleProtocol.updateFuerza(user.attrFuerza, ws, (user.buffFuerzaExpiry - nowAny));
+            }
           }
           this.loopArea(ws, (client: any) => {
             if (!client.isNpc) handleProtocol.playSound(user.id, (vars as any).arSounds.SND_BEBER, vars.clients[client.id]);
@@ -862,7 +919,7 @@ class Game {
             if (mapInfo?.restringir === 'NEWBIE') {
               handleProtocol.console('Has alcanzado nivel 13 dentro de la Dungeon Newbie. Serás teletransportado a Ullathorpe.', 'yellow', 1, 0, client);
               // Ullathorpe es mapa_1 — posicion segura cerca del spawn
-              this.telep(client, 1, 50, 50);
+              this.telep(vars.clients[idUser] as unknown as WebSocket & { id: string }, 1, 50, 50);
             }
           } catch (e) { funct.dumpError(e); }
         }
@@ -1063,34 +1120,47 @@ class Game {
           if (userAttacked.attrAgilidad < maxAttr) {
             userAttacked.attrAgilidad += funct.randomIntFromInterval(datSpell.minAg, datSpell.maxAg);
             if (userAttacked.attrAgilidad > maxAttr) userAttacked.attrAgilidad = maxAttr;
-            handleProtocol.updateAgilidad(userAttacked.attrAgilidad, v.clients[idUserAttacked], v.cooldownFA);
           }
-          userAttacked.cooldownAgilidad = +Date.now();
+          // Set expiry timestamp and schedule removal
+          const nowAg = Date.now();
+          userAttacked.buffAgilidadExpiry = nowAg + v.cooldownFA;
+          userAttacked.cooldownAgilidad = nowAg;
           clearTimeout(userAttacked.buffAgilidadTimer);
           userAttacked.buffAgilidadTimer = setTimeout(() => {
             const u = v.personajes[idUserAttacked];
             if (u) {
-              u.attrAgilidad = u.bkAttrAgilidad;
-              if (v.clients[idUserAttacked]) handleProtocol.updateAgilidad(u.attrAgilidad, v.clients[idUserAttacked], 0);
+              const ts = u.buffAgilidadExpiry || 0;
+              if (Date.now() >= ts) {
+                u.attrAgilidad = u.bkAttrAgilidad;
+                u.buffAgilidadExpiry = undefined;
+                if (v.clients[idUserAttacked]) handleProtocol.updateAgilidad(u.attrAgilidad, v.clients[idUserAttacked], 0);
+              }
             }
           }, v.cooldownFA);
+          handleProtocol.updateAgilidad(userAttacked.attrAgilidad, v.clients[idUserAttacked], (userAttacked.buffAgilidadExpiry - nowAg));
           dmg = 'Agilidad';
         } else if (datSpell.subeFz === 1) {
           maxAttr = userAttacked.bkAttrFuerza + 19;
           if (userAttacked.attrFuerza < maxAttr) {
             userAttacked.attrFuerza += funct.randomIntFromInterval(datSpell.minFz, datSpell.maxFz);
             if (userAttacked.attrFuerza > maxAttr) userAttacked.attrFuerza = maxAttr;
-            handleProtocol.updateFuerza(userAttacked.attrFuerza, v.clients[idUserAttacked], v.cooldownFA);
           }
-          userAttacked.cooldownFuerza = +Date.now();
+          const nowFz = Date.now();
+          userAttacked.buffFuerzaExpiry = nowFz + v.cooldownFA;
+          userAttacked.cooldownFuerza = nowFz;
           clearTimeout(userAttacked.buffFuerzaTimer);
           userAttacked.buffFuerzaTimer = setTimeout(() => {
             const u = v.personajes[idUserAttacked];
             if (u) {
-              u.attrFuerza = u.bkAttrFuerza;
-              if (v.clients[idUserAttacked]) handleProtocol.updateFuerza(u.attrFuerza, v.clients[idUserAttacked], 0);
+              const ts = u.buffFuerzaExpiry || 0;
+              if (Date.now() >= ts) {
+                u.attrFuerza = u.bkAttrFuerza;
+                u.buffFuerzaExpiry = undefined;
+                if (v.clients[idUserAttacked]) handleProtocol.updateFuerza(u.attrFuerza, v.clients[idUserAttacked], 0);
+              }
             }
           }, v.cooldownFA);
+          handleProtocol.updateFuerza(userAttacked.attrFuerza, v.clients[idUserAttacked], (userAttacked.buffFuerzaExpiry - nowFz));
           dmg = 'Fuerza';
         } else if (datSpell.subeAg === 2) {
           if (idUser == idUserAttacked) { handleProtocol.console('¡No puedes atacarte a ti mismo!', 'white', 1, 0, v.clients[idUser]); return 0; }
@@ -1102,9 +1172,23 @@ class Game {
           if (userAttacked.attrAgilidad > minAg) {
             userAttacked.attrAgilidad -= funct.randomIntFromInterval(datSpell.minAg, datSpell.maxAg);
             if (userAttacked.attrAgilidad < minAg) userAttacked.attrAgilidad = minAg;
-            handleProtocol.updateAgilidad(userAttacked.attrAgilidad, v.clients[idUserAttacked], v.cooldownFA);
           }
-          userAttacked.cooldownAgilidad = +Date.now(); dmg = 'Torpeza';
+          const nowAgDeb = Date.now();
+          userAttacked.buffAgilidadExpiry = nowAgDeb + v.cooldownFA;
+          userAttacked.cooldownAgilidad = nowAgDeb; dmg = 'Torpeza';
+          handleProtocol.updateAgilidad(userAttacked.attrAgilidad, v.clients[idUserAttacked], (userAttacked.buffAgilidadExpiry - nowAgDeb));
+          clearTimeout(userAttacked.buffAgilidadTimer);
+          userAttacked.buffAgilidadTimer = setTimeout(() => {
+            const u = v.personajes[idUserAttacked];
+            if (u) {
+              const ts = u.buffAgilidadExpiry || 0;
+              if (Date.now() >= ts) {
+                u.attrAgilidad = u.bkAttrAgilidad;
+                u.buffAgilidadExpiry = undefined;
+                if (v.clients[idUserAttacked]) handleProtocol.updateAgilidad(u.attrAgilidad, v.clients[idUserAttacked], 0);
+              }
+            }
+          }, v.cooldownFA);
         } else if (datSpell.subeFz === 2) {
           if (idUser == idUserAttacked) { handleProtocol.console('¡No puedes atacarte a ti mismo!', 'white', 1, 0, v.clients[idUser]); return 0; }
           if (!user.criminal && !userAttacked.criminal) {
@@ -1115,9 +1199,22 @@ class Game {
           if (userAttacked.attrFuerza > minFz) {
             userAttacked.attrFuerza -= funct.randomIntFromInterval(datSpell.minFz, datSpell.maxFz);
             if (userAttacked.attrFuerza < minFz) userAttacked.attrFuerza = minFz;
-            handleProtocol.updateFuerza(userAttacked.attrFuerza, v.clients[idUserAttacked], v.cooldownFA);
           }
-          userAttacked.cooldownFuerza = +Date.now(); dmg = 'Debilidad';
+          const nowFzDeb = Date.now();
+          userAttacked.buffFuerzaExpiry = nowFzDeb + v.cooldownFA;
+          userAttacked.cooldownFuerza = nowFzDeb; dmg = 'Debilidad';
+          clearTimeout(userAttacked.buffFuerzaTimer);
+          userAttacked.buffFuerzaTimer = setTimeout(() => {
+            const u = v.personajes[idUserAttacked];
+            if (u) {
+              const ts = u.buffFuerzaExpiry || 0;
+              if (Date.now() >= ts) {
+                u.attrFuerza = u.bkAttrFuerza;
+                u.buffFuerzaExpiry = undefined;
+                if (v.clients[idUserAttacked]) handleProtocol.updateFuerza(u.attrFuerza, v.clients[idUserAttacked], 0);
+              }
+            }
+          }, v.cooldownFA);
         }
       }
 
