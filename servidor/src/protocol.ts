@@ -257,7 +257,18 @@ function eventClick(ws: any) {
     if (tileSelected.id) {
       let pjSelected = v.personajes[tileSelected.id] || v.npcs[tileSelected.id];
       if (!pjSelected) return;
+      // Only show the Dev tag for OTHER players (not when clicking your own character)
+      if (tileSelected.id !== ws.id && (pjSelected.privileges == 1 || pjSelected.privileges == 2)) {
+        let msg = `Ves a ${pjSelected.nameCharacter} <Dev>`;
+        handleProtocol.console(msg, '#baedff', 1, 0, ws);
+      }
       if (tileSelected.id === ws.id) {
+        // If you're a GM, show the Dev tag instead of the Ciudadano/Criminal suffix
+        if (user.privileges == 1 || user.privileges == 2) {
+          let msg = `Ves a ${user.nameCharacter} <Dev>`;
+          handleProtocol.console(msg, '#baedff', 1, 0, ws);
+          return;
+        }
         let msg = `Ves a ${user.nameCharacter} [${v.nameClases[user.idClase]}] [Nivel: ${user.level}]`;
         let color = '#3333ff';
         if (user.criminal) { msg += ' - Criminal'; color = 'red'; } else { msg += ' - Ciudadano'; }
@@ -289,7 +300,8 @@ function eventClick(ws: any) {
       }
 
       if (pjSelected.privileges == 1 || pjSelected.privileges == 2) {
-        handleProtocol.console(`Ves a ${pjSelected.nameCharacter} <Dev>`, '#baedff', 1, 0, ws);
+        let msg = `Ves a ${pjSelected.nameCharacter} <Dev>`;
+        handleProtocol.console(msg, '#baedff', 1, 0, ws);
       } else if (pjSelected.isNpc) {
         let msg = `Ves a ${pjSelected.nameCharacter} [NPC]`;
         if (pjSelected.maxHp > 0) msg += ` [Vida: ${pjSelected.hp}/${pjSelected.maxHp}]`;
