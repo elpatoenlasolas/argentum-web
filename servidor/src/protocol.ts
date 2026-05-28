@@ -142,6 +142,7 @@ function requestOcultar(ws: any) {
     const user = v.personajes[ws.id];
     if (user.dead) return;
     if (user.oculto) { handleProtocol.console('Ya estás oculto.', 'white', 0, 0, ws); return; }
+    if (user.invisible) { handleProtocol.console('No puedes ocultarte estando invisible.', 'white', 0, 0, ws); return; }
 
     if (+Date.now() - (user.ocultarCooldown ?? 0) < (vars as any).BASE_HIDE_COOLDOWN_MS) {
       handleProtocol.console('Debés esperar para volverte a ocultar.', 'white', 0, 0, ws); return;
@@ -784,18 +785,7 @@ function attackMele(ws: any) {
       if (!target.isNpc) handleProtocol.playSound(ws.id, v.arSounds.SND_SWING, v.clients[target.id]);
     });
 
-    // Break attacker's invisibility
-    if (user.invisible) {
-      user.invisible = 0;
-      clearTimeout(user.invisibleTimer);
-      handleProtocol.invisible(0, ws);
-      game.loopArea(ws, (target: any) => {
-        if (!target.isNpc && target.id !== ws.id) {
-          handleProtocol.sendCharacter(user);
-          getSocket().send(v.clients[target.id]);
-        }
-      });
-    }
+    // (intentionally left blank) attacking no longer cancels invisibility
 
     if (pjSelected.hp > 0) {
       const dmg = pjSelected.isNpc ? game.userDmgNpc(ws.id, pjSelected.id) : game.userDmgUser(ws.id, pjSelected.id);
@@ -842,18 +832,7 @@ function attackRange(ws: any) {
     if (+Date.now() - user.hitRange < 750) return;
     user.hitRange = +Date.now();
 
-    // Break attacker's invisibility
-    if (user.invisible) {
-      user.invisible = 0;
-      clearTimeout(user.invisibleTimer);
-      handleProtocol.invisible(0, ws);
-      game.loopArea(ws, (target: any) => {
-        if (!target.isNpc && target.id !== ws.id) {
-          handleProtocol.sendCharacter(user);
-          getSocket().send(v.clients[target.id]);
-        }
-      });
-    }
+    // (intentionally left blank) attacking no longer cancels invisibility
 
     const pos = { x: pkg.getByte(), y: pkg.getByte() };
     if (pos.x < 0 || pos.x > 100 || pos.y < 0 || pos.y > 100) return;

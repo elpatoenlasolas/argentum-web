@@ -159,6 +159,8 @@ class Game {
       if (success) {
         user.oculto = 1;
         handleProtocol.invisible(1, v.clients[idUser]);
+        // Remove from NPC tracking so NPCs stop detecting the hidden player
+        this.deleteUserToAllNpcs(idUser);
         // Notify nearby clients to remove character
         this.loopArea(v.clients[idUser], (target: any) => {
           if (!target.isNpc && target.id !== idUser) {
@@ -166,8 +168,46 @@ class Game {
           }
         });
         // Duration depends on multiplier and skill, reduced by armor
-        const duration = Math.max(v.MIN_HIDE_DURATION_MS || 3000, Math.round((v.BASE_HIDE_DURATION_MS || 10000) * mult * (skillVal / 100) / factorDuracion));
+        const baseMs = (user.idClase === v.clases.asesino || user.idClase === v.clases.cazador)
+          ? (v.SPECIAL_HIDE_DURATION_MS || 20000)
+          : (v.BASE_HIDE_DURATION_MS || 10000);
+        const duration = Math.max(v.MIN_HIDE_DURATION_MS || 3000, Math.round(baseMs * mult * (skillVal / 100) / factorDuracion));
         clearTimeout(user.hidingDurationTimer);
+
+        // schedule two brief ghost flashes during hide
+        const flashDuration = 600;
+        const t1 = Math.round(duration * 0.15);
+        const t2 = Math.round(duration * 0.30);
+        const t3 = Math.round(duration * 0.45);
+        const t4 = Math.round(duration * 0.66);
+        const scheduleFlash = (when: number) => {
+          setTimeout(() => {
+            const u = v.personajes[idUser];
+            if (!u || !u.oculto) return;
+            u.ghost = 1;
+            this.loopArea(v.clients[idUser], (target: any) => {
+              if (!target.isNpc && target.id !== idUser) {
+                handleProtocol.sendCharacter(u);
+                getSocket().send(v.clients[target.id]);
+              }
+            });
+            setTimeout(() => {
+              const uu = v.personajes[idUser];
+              if (!uu || !uu.oculto) return;
+              uu.ghost = 0;
+              this.loopArea(v.clients[idUser], (target: any) => {
+                if (!target.isNpc && target.id !== idUser) {
+                  handleProtocol.deleteCharacter(idUser, v.clients[target.id]);
+                }
+              });
+            }, flashDuration);
+          }, when);
+        };
+        scheduleFlash(t1);
+        scheduleFlash(t2);
+        scheduleFlash(t3);
+        scheduleFlash(t4);
+
         user.hidingDurationTimer = setTimeout(() => { try { (this as any).forceReveal(idUser, 'duration'); } catch (err) { funct.dumpError(err); } }, duration);
         handleProtocol.console('Te escondes entre las sombras...', 'white', 0, 0, v.clients[idUser]);
       } else {
@@ -194,11 +234,14 @@ class Game {
       if (user.oculto) {
         user.oculto = 0;
         handleProtocol.invisible(0, v.clients[idUser]);
-        // Reshow to nearby players
+        // Reshow to nearby players and re-add to NPC areas
         this.loopArea(v.clients[idUser], (tgt: any) => {
           if (!tgt.isNpc && tgt.id !== idUser) {
             handleProtocol.sendCharacter(user);
             getSocket().send(v.clients[tgt.id]);
+          }
+          if (tgt.isNpc && v.areaNpc[tgt.id]) {
+            if (v.areaNpc[tgt.id].indexOf(idUser) < 0) v.areaNpc[tgt.id].push(idUser);
           }
         });
         handleProtocol.console(`Dejas de estar oculto.`, 'white', 0, 0, v.clients[idUser]);
@@ -1196,20 +1239,60 @@ class Game {
           }
         });
         clearTimeout(userAttacked.invisibleTimer);
-        userAttacked.invisibleTimer = setTimeout(() => {
-          const u = v.personajes[idUserAttacked];
-          if (u) {
-            u.invisible = 0;
-            if (v.clients[idUserAttacked]) handleProtocol.invisible(0, v.clients[idUserAttacked]);
-            // Re-reveal to nearby players
+
+        const baseMs = (userAttacked.idClase === v.clases.asesino || userAttacked.idClase === v.clases.cazador)
+          ? (v.SPECIAL_HIDE_DURATION_MS || 20000)
+          : (v.BASE_HIDE_DURATION_MS || 10000);
+        const duration = baseMs;
+        const flashDuration = 600; // ms the ghost is visible
+        const t1 = Math.round(duration * 0.33);
+        const t2 = Math.round(duration * 0.66);
+
+        const scheduleFlash = (when: number) => {
+          setTimeout(() => {
+            const u = v.personajes[idUserAttacked];
+            if (!u || !u.invisible) return;
+            u.ghost = 1;
+            // show briefly to players with ghost flag
             this.loopArea(v.clients[idUserAttacked], (target: any) => {
               if (!target.isNpc && target.id !== idUserAttacked) {
                 handleProtocol.sendCharacter(u);
                 getSocket().send(v.clients[target.id]);
               }
             });
+            setTimeout(() => {
+              const uu = v.personajes[idUserAttacked];
+              if (!uu || !uu.invisible) return;
+              uu.ghost = 0;
+              this.loopArea(v.clients[idUserAttacked], (target: any) => {
+                if (!target.isNpc && target.id !== idUserAttacked) {
+                  handleProtocol.deleteCharacter(idUserAttacked, v.clients[target.id]);
+                }
+              });
+            }, flashDuration);
+          }, when);
+        };
+
+        scheduleFlash(t1);
+        scheduleFlash(t2);
+
+        userAttacked.invisibleTimer = setTimeout(() => {
+          const u = v.personajes[idUserAttacked];
+          if (u) {
+            u.invisible = 0;
+            if (v.clients[idUserAttacked]) handleProtocol.invisible(0, v.clients[idUserAttacked]);
+            // Re-reveal to nearby players and re-add to NPC areas
+            this.loopArea(v.clients[idUserAttacked], (target: any) => {
+              if (!target.isNpc && target.id !== idUserAttacked) {
+                handleProtocol.sendCharacter(u);
+                getSocket().send(v.clients[target.id]);
+              }
+              if (target.isNpc && v.areaNpc[target.id]) {
+                if (v.areaNpc[target.id].indexOf(idUserAttacked) < 0) v.areaNpc[target.id].push(idUserAttacked);
+              }
+            });
           }
-        }, 20000);
+        }, duration);
         dmg = 'Invisibilidad';
       } else if (datSpell.removerParalisis) {
         if (!userAttacked.paralizado && !userAttacked.inmovilizado) {

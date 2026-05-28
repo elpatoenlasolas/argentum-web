@@ -592,15 +592,37 @@ export class Engine {
             if (personaje) {
               const isSelf = personaje.id === this.user.id;
               const isInvisible = personaje.invisible || (isSelf && this.user.invisible);
+              const isGhost = !!personaje.ghost;
 
-              if (isInvisible && !isSelf) {
-                // Skip — invisible other player
-              } else if (isInvisible && isSelf) {
-                this.canvas.foreground.ctx.save();
-                this.canvas.foreground.ctx.globalAlpha = 0.5;
-                this.charRender(personaje, tempPixelOffsetX, tempPixelOffsetY);
-                this.canvas.foreground.ctx.restore();
-              } else {
+                if (isGhost && !isSelf) {
+                  // Smooth ghost fade animation (triangle: fade-in then fade-out)
+                  const now = Date.now();
+                  const start = personaje.ghostStart || 0;
+                  const dur = personaje.ghostDuration || 600;
+                  const peak = 0.2;
+                  let alpha = 0;
+                  const elapsed = now - start;
+                  if (elapsed > 0 && elapsed < dur) {
+                    const t = elapsed / dur;
+                    if (t <= 0.5) alpha = peak * (t * 2); // fade in
+                    else alpha = peak * (1 - (t - 0.5) * 2); // fade out
+                  } else {
+                    alpha = 0; // outside animation window
+                  }
+                  if (alpha > 0) {
+                    this.canvas.foreground.ctx.save();
+                    this.canvas.foreground.ctx.globalAlpha = alpha;
+                    this.charRender(personaje, tempPixelOffsetX, tempPixelOffsetY);
+                    this.canvas.foreground.ctx.restore();
+                  }
+                } else if (isInvisible && !isSelf) {
+                  // Skip — invisible other player
+                } else if (isInvisible && isSelf) {
+                  this.canvas.foreground.ctx.save();
+                  this.canvas.foreground.ctx.globalAlpha = 0.5;
+                  this.charRender(personaje, tempPixelOffsetX, tempPixelOffsetY);
+                  this.canvas.foreground.ctx.restore();
+                } else {
                 const spawnAge = Date.now() - (personaje.spawnTime ?? 0);
                 const SPAWN_FADE_MS = 600;
                 if (spawnAge < SPAWN_FADE_MS) {

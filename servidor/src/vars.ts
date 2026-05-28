@@ -220,7 +220,8 @@ export const ITEMS_CANYA   = [138, 139];       // cañas de pescar
 
 // --- Ocultarse (hiding) defaults -------------------------------------------------
 export const BASE_HIDE_ATTEMPT_MS = 3000;   // tiempo base para completar intento (ms)
-export const BASE_HIDE_DURATION_MS = 10000; // duración base si tiene éxito (ms)
+export const BASE_HIDE_DURATION_MS = 10000; // duración base si tiene éxito (ms) — valor por defecto para la mayoría de clases
+export const SPECIAL_HIDE_DURATION_MS = 20000; // duración para Asesino y Cazador
 export const BASE_HIDE_COOLDOWN_MS = 10000; // cooldown base después de intentar (ms)
 export const MIN_HIDE_DURATION_MS  = 3000;  // mínimo de duración de oculto (ms)
 

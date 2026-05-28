@@ -50,6 +50,10 @@ export interface Personaje {
   muerto?: boolean;
   dead?: number;
   invisible?: number;
+  ghost?: boolean;
+  // Ghost animation helpers: timestamp when a brief ghost flash started, and its duration in ms
+  ghostStart?: number;
+  ghostDuration?: number;
   spawnTime?: number;
   [key: string]: unknown;
 }

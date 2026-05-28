@@ -327,6 +327,7 @@ class HandleServer {
     pkg.writeByte(character.heading);
     pkg.writeString(character.color);
     pkg.writeString(character.clan);
+    pkg.writeByte(character.ghost ? 1 : 0);
   }
 
   actMyLevel(idUser: string, client: any) {

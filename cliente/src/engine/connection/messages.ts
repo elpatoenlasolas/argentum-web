@@ -269,6 +269,14 @@ export class Messages {
     tmpPersonaje.heading = this.pkg.getByte();
     tmpPersonaje.color = this.pkg.getString();
     tmpPersonaje.clan = this.pkg.getString();
+    // ghost flag (server-side brief low-opacity flashes)
+    const ghostFlag = this.pkg.getByte();
+    tmpPersonaje.ghost = !!ghostFlag;
+    if (ghostFlag) {
+      // Start a client-side fade animation. Keep duration in sync with server flash (~600ms).
+      tmpPersonaje.ghostStart = Date.now();
+      tmpPersonaje.ghostDuration = 600;
+    }
     tmpPersonaje.moveOffsetX = 0;
     tmpPersonaje.moveOffsetY = 0;
     tmpPersonaje.fxId = 0;
