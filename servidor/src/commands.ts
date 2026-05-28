@@ -13,22 +13,25 @@ class Command {
     try {
       const v = vars as any;
 
-      // --- DEBUG LOGS ---
+      // --- DEBUG LOGS (solo GMs o si AO_DEBUG_COMMANDS=1) ---
       try {
-        console.log('[GM CMD] msg:', msg, '| ws.id:', ws?.id);
-        if (ws && v && v.personajes && ws.id && v.personajes[ws.id]) {
-          const pj = v.personajes[ws.id];
-          console.log('[GM CMD] personaje:', {
-            id: ws.id,
-            name: pj.nameCharacter,
-            privileges: pj.privileges,
-            connected: pj.connected,
-            isNpc: pj.isNpc,
-          });
-        } else {
-          console.log('[GM CMD] personaje no encontrado o ws.id inválido');
+        const pj = v?.personajes?.[ws?.id];
+        if (process.env.AO_DEBUG_COMMANDS === '1' || (pj && (pj.privileges === 1 || pj.privileges === 2))) {
+          console.log('[GM CMD] msg:', msg, '| ws.id:', ws?.id);
+          if (ws && v && v.personajes && ws.id && v.personajes[ws.id]) {
+            const pj2 = v.personajes[ws.id];
+            console.log('[GM CMD] personaje:', {
+              id: ws.id,
+              name: pj2.nameCharacter,
+              privileges: pj2.privileges,
+              connected: pj2.connected,
+              isNpc: pj2.isNpc,
+            });
+          } else {
+            console.log('[GM CMD] personaje no encontrado o ws.id inválido');
+          }
         }
-      } catch (e) { console.log('[GM CMD] error en debug log:', e); }
+      } catch (e) { /* no spamear la terminal */ }
       // --- END DEBUG LOGS ---
 
       const searchSpace = msg.indexOf(' ');
@@ -452,20 +455,7 @@ class Command {
           }
           break;
 
-        case '/dm': {
-          const wParts = nextText.split(' ');
-          const wNick = wParts[0]?.trim();
-          const wMsg = wParts.slice(1).join(' ').trim();
-          if (!wNick || !wMsg) {
-            handleProtocol.console('[GM] Sintaxis: /dm NICK MENSAJE', '#FF4444', 0, 0, ws);
-            break;
-          }
-          const wId = Object.keys(v.personajes).find(i => !v.personajes[i].isNpc && v.personajes[i].nameCharacter?.toLowerCase() === wNick.toLowerCase());
-          if (!wId) { handleProtocol.console('[GM] Jugador no encontrado.', '#FF4444', 0, 0, ws); break; }
-          handleProtocol.console(`[W] ${v.personajes[ws.id].nameCharacter} → ${v.personajes[wId].nameCharacter}: ${wMsg}`, '#E69500', 0, 0, ws);
-          handleProtocol.console(`[W] ${v.personajes[ws.id].nameCharacter} → ${v.personajes[wId].nameCharacter}: ${wMsg}`, '#E69500', 0, 0, v.clients[wId]);
-          break;
-        }
+        // Command '/dm' removed — use '/w' instead.
 
         case '/w': {
           // Allow players and GMs to whisper to another player.
@@ -477,9 +467,47 @@ class Command {
             break;
           }
           const wId = findOnlinePlayerIdByName(wNick);
-          if (!wId) { handleProtocol.console('Jugador no encontrado.', '#FF4444', 0, 0, ws); break; }
-          handleProtocol.console(`${v.personajes[ws.id].nameCharacter}: ${wMsg}`, '#75dfa6d3', 0, 0, ws);
-          handleProtocol.console(`${v.personajes[ws.id].nameCharacter}: ${wMsg}`, '#75dfa6d3', 0, 0, v.clients[wId]);
+          const formatted = `${v.personajes[ws.id].nameCharacter}: ${wMsg}`;
+          // If target is online, send and store in both inboxes
+          if (wId) {
+            // store for receiver
+            const target = v.personajes[wId];
+            if (target) {
+              (target.privados = target.privados || []).push({ fromId: ws.id, fromName: v.personajes[ws.id].nameCharacter, toId: wId, text: wMsg, ts: +Date.now() });
+              if ((target.privados as any).length > 100) (target.privados as any).shift();
+            }
+            // store for sender
+            const sender = v.personajes[ws.id];
+            if (sender) {
+              (sender.privados = sender.privados || []).push({ fromId: ws.id, fromName: v.personajes[ws.id].nameCharacter, toId: wId, text: wMsg, ts: +Date.now() });
+              if ((sender.privados as any).length > 100) (sender.privados as any).shift();
+            }
+            handleProtocol.console(formatted, '#75dfa6d3', 0, 0, ws, true);
+            handleProtocol.console(formatted, '#75dfa6d3', 0, 0, v.clients[wId], true);
+          } else {
+            // Target offline: try to find by name among all characters to store for delivery
+            const normalizedTarget = normalize(wNick);
+            const anyId = Object.keys(v.personajes).find(i => {
+              const pj = v.personajes[i];
+              if (!pj || pj.isNpc) return false;
+              const n = normalize(pj.nameCharacter || '');
+              return n === normalizedTarget;
+            });
+            if (!anyId) {
+              handleProtocol.console('Jugador no encontrado.', '#FF4444', 0, 0, ws);
+              break;
+            }
+            const target = v.personajes[anyId];
+            (target.privados = target.privados || []).push({ fromId: ws.id, fromName: v.personajes[ws.id].nameCharacter, toId: anyId, text: wMsg, ts: +Date.now() });
+            if ((target.privados as any).length > 100) (target.privados as any).shift();
+            // Echo to sender so they see the message immediately
+            const sender = v.personajes[ws.id];
+            if (sender) {
+              (sender.privados = sender.privados || []).push({ fromId: ws.id, fromName: v.personajes[ws.id].nameCharacter, toId: anyId, text: wMsg, ts: +Date.now() });
+              if ((sender.privados as any).length > 100) (sender.privados as any).shift();
+            }
+            handleProtocol.console(formatted, '#75dfa6d3', 0, 0, ws, true);
+          }
           break;
         }
 

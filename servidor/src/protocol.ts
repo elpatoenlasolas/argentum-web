@@ -225,7 +225,9 @@ function eventClick(ws: any) {
           game.accionMinar(ws.id, checkPos);
           return true;
         } else {
-          handleProtocol.console(`${obj.name} - ${objMap.amount}`, 'white', 1, 0, ws);
+          // No mostrar nombre del objeto en consola cuando el jugador "choca".
+          // Antes se enviaba: handleProtocol.console(`${obj.name} - ${objMap.amount}`, ...)
+          // Ahora solo consideramos que la interacción fue manejada sin imprimir.
           return true;
         }
       }
@@ -252,6 +254,9 @@ function eventClick(ws: any) {
     if (tileSelected.id) {
       let pjSelected = v.personajes[tileSelected.id] || v.npcs[tileSelected.id];
       if (!pjSelected) return;
+      // Evitar mostrar información del propio jugador cuando el tile seleccionado
+      // corresponde al jugador que envía el evento (por ejemplo, al chocar con un cartel).
+      if (tileSelected.id === ws.id) return;
 
       if (pjSelected.isNpc && pjSelected.desc) {
         handleProtocol.dialog(tileSelected.id, pjSelected.desc, '', 'white', 0, ws);

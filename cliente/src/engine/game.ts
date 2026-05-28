@@ -53,7 +53,7 @@ export class Game {
     this.config.ws!.send(this.pkg.dataSend());
   };
 
-  writeConsole = (msg: string, color?: string, bold?: number, italic?: number): void => {
+  writeConsole = (msg: string, color?: string, bold?: number, italic?: number, isPrivate?: boolean): void => {
     const store = useGameStore.getState();
     const { messagesConsole } = store;
 
@@ -70,6 +70,32 @@ export class Game {
         dangerouslySetInnerHTML: { __html: msg },
       }
     );
+
+    // Determine if message is private: prefer explicit flag, fallback to legacy heuristics
+    const legacyPrivate = (msg || '').startsWith('[W]') || (msg || '').startsWith('[PRIVADO]') || (resolvedColor && resolvedColor.includes('75dfa'));
+    const privateFlag = !!isPrivate || legacyPrivate;
+
+    if (privateFlag) {
+      try {
+        // Add to privados list
+        store.addPrivateConsoleMessage(element as unknown as string);
+        const from = ((msg || '').replace(/^\[(PRIVADO|W)\]\s*/i, '').split(':') || [])[0] || '';
+        const myName = store.user?.name || '';
+        if (from && from !== myName) {
+          if (store.activeChatTab !== 'PRIVADOS') {
+            const prev = store.unreadPrivados || 0;
+            useGameStore.setState({ unreadPrivados: prev + 1 });
+          } else {
+            store.clearUnread('PRIVADOS');
+          }
+        } else {
+          store.clearUnread('PRIVADOS');
+        }
+      } catch (e) {
+        // swallow errors to avoid breaking game loop
+      }
+      return;
+    }
 
     const updated = [...messagesConsole, element as unknown as string].slice(-50);
     store.setMessagesConsole(updated);

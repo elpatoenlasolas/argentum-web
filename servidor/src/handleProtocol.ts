@@ -88,12 +88,14 @@ class HandleServer {
     getSocket().send(client);
   }
 
-  console(msg: string, color: string, bold: number, italica: number, client: any) {
+  console(msg: string, color: string, bold: number, italica: number, client: any, isPrivate = false) {
     pkg.setPackageID(pkg.clientPacketID.console);
     pkg.writeString(msg);
     if (color) { pkg.writeByte(1); pkg.writeString(color); } else { pkg.writeByte(0); }
     pkg.writeByte(bold);
     pkg.writeByte(italica);
+    // New flag: indicate this console packet is a private/whisper message
+    pkg.writeByte(isPrivate ? 1 : 0);
     getSocket().send(client);
   }
 
@@ -103,6 +105,8 @@ class HandleServer {
     if (color) { pkg.writeByte(1); pkg.writeString(color); } else { pkg.writeByte(0); }
     pkg.writeByte(bold);
     pkg.writeByte(italica);
+    // Broadcast messages are never private
+    pkg.writeByte(0);
     getSocket().sendAll(pkg.dataSend());
   }
 

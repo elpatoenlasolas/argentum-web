@@ -31,6 +31,7 @@ function getSocket() {
 function getHandleProtocol() {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   return require('./handleProtocol') as {
+    console: (msg: string, color: string, bold: number, italica: number, client: WebSocket | any, isPrivate?: boolean) => void;
     error: (msg: string, ws: WebSocket) => void;
     sendMyCharacter: (pj: Personaje) => void;
     actOnline: (n: number) => void;
@@ -285,6 +286,22 @@ export async function connect(
 
     handleProtocol.sendMyCharacter(personajeWS);
     socket.send(ws as WebSocket);
+
+    // Deliver any pending private messages stored while the player was offline
+    try {
+      const pending = (personajeWS as any).privados as Array<any> | undefined;
+      if (pending && Array.isArray(pending) && pending.length > 0) {
+        for (const pm of pending) {
+          const formatted = `${pm.fromName}: ${pm.text}`;
+          // send as private console packet
+          handleProtocol.console(formatted, '#75dfa6d3', 0, 0, ws as WebSocket, true);
+        }
+        // Clear delivered messages
+        (personajeWS as any).privados = [];
+      }
+    } catch (e) {
+      // ignore delivery errors
+    }
 
     sendTelegramMessage(`[Servidor] Usuario ${personajeWS.nameCharacter} conectado en mapa ${pj.map}.`);
 

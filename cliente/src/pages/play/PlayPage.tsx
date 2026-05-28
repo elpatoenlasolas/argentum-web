@@ -143,6 +143,10 @@ export default function PlayPage() {
     selectItem,
     selectedSpell,
     buffTick,
+    activeChatTab,
+    setActiveChatTab,
+    messagesPrivados,
+    unreadPrivados,
   } = useGameStore();
   // buffTick subscription forces re-render each second so buff countdown display stays accurate
   void buffTick;
@@ -1339,16 +1343,15 @@ export default function PlayPage() {
         <div className={s.topConsoleBar}>
           <div className={s.topConsoleLeft}>
             <div ref={consoleRef} className={s.topConsoleMsgs}>
-              {messagesConsole}
+              {activeChatTab === 'PRIVADOS' ? (messagesPrivados || []) : (messagesConsole || [])}
             </div>
 
           </div>
           <div className={s.topConsoleRight}>
-            <div className={s.chatTabLabel}>Chat</div>
-            <button className={s.chatTabBtn} disabled>GLOBAL</button>
-            <button className={s.chatTabBtn} disabled>PARTY</button>
-            <button className={s.chatTabBtn} disabled>CLAN</button>
-            <button className={s.chatTabBtn} disabled>PRIVADOS</button>
+            <button className={s.chatTabBtn} onClick={() => setActiveChatTab('CONSOLA')}>CONSOLA</button>
+            <button className={s.chatTabBtn} onClick={() => setActiveChatTab('PRIVADOS')}>PRIVADOS{unreadPrivados ? <span className={s.chatBadge}>{unreadPrivados}</span> : null}</button>
+            <button className={s.chatTabBtn} disabled onClick={() => setActiveChatTab('PARTY')}>PARTY</button>
+            <button className={s.chatTabBtn} disabled onClick={() => setActiveChatTab('CLAN')}>CLAN</button>
           </div>
         </div>
 

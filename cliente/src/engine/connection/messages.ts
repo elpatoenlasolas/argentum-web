@@ -487,7 +487,16 @@ export class Messages {
     }
     const bold = this.pkg.getByte();
     const italic = this.pkg.getByte();
-    this.game.writeConsole(msg, color, bold, italic);
+    // New protocol: read isPrivate flag (written as a byte by server)
+    let isPrivate = false;
+    try {
+      const privByte = this.pkg.getByte();
+      isPrivate = !!privByte;
+    } catch (e) {
+      // If server didn't send flag, fallback to false
+      isPrivate = false;
+    }
+    this.game.writeConsole(msg, color, bold, italic, isPrivate);
   };
 
   pong = (): void => {

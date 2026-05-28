@@ -149,6 +149,16 @@ interface GameStore {
   setMessagesConsole: (msgs: string[]) => void;
   addConsoleMessage: (msg: string) => void;
 
+  activeChatTab: string;
+  setActiveChatTab: (tab: string) => void;
+
+  // Private messages (PRIVADOS)
+  messagesPrivados: string[];
+  setMessagesPrivados: (msgs: string[]) => void;
+  addPrivateConsoleMessage: (msg: string) => void;
+  unreadPrivados: number;
+  clearUnread: (tab: string) => void;
+
   textDialog: string;
   setTextDialog: (v: string) => void;
 
@@ -240,6 +250,26 @@ export const useGameStore = create<GameStore>((set) => ({
   setMessagesConsole: (msgs) => set({ messagesConsole: msgs }),
   addConsoleMessage: (msg) =>
     set((s) => ({ messagesConsole: [msg, ...s.messagesConsole].slice(0, 100) })),
+  // Chat tabs
+  activeChatTab: 'CONSOLA',
+  setActiveChatTab: (tab) => set((s) => {
+    const a: any = { activeChatTab: tab };
+    if (tab === 'PRIVADOS') a.unreadPrivados = 0;
+    if (tab === 'CLAN') a.unreadClan = 0;
+    if (tab === 'PARTY') a.unreadParty = 0;
+    return a;
+  }),
+  // Privados
+  messagesPrivados: [],
+  setMessagesPrivados: (msgs) => set({ messagesPrivados: msgs }),
+  addPrivateConsoleMessage: (msg) => set((s) => ({ messagesPrivados: [msg, ...s.messagesPrivados].slice(0, 200) })),
+  unreadPrivados: 0,
+  clearUnread: (tab) => set((s) => {
+    if (tab === 'PRIVADOS') return { unreadPrivados: 0 };
+    if (tab === 'CLAN') return { unreadClan: 0 } as any;
+    if (tab === 'PARTY') return { unreadParty: 0 } as any;
+    return {} as any;
+  }),
   textDialog: '',
   setTextDialog: (v) => set({ textDialog: v }),
 
