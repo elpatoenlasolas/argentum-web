@@ -1353,20 +1353,23 @@ export class Engine {
       personaje.scrollDirectionY = this.sign(newY);
 
       if (!personaje.muerto && personaje.id === this.user?.id) {
-        const stepId = this.stepToggle ? 24 : 23;
-        if (!this.stepAudio) {
-          this.stepAudio = new Audio(`/static/audio/WAV/${stepId}.wav`);
-        } else {
+        // Do not play walking steps while navegando (on a boat)
+        if (!this.user?.navegando) {
+          const stepId = this.stepToggle ? 24 : 23;
+          if (!this.stepAudio) {
+            this.stepAudio = new Audio(`/static/audio/WAV/${stepId}.wav`);
+          } else {
+            try {
+              this.stepAudio.src = `/static/audio/WAV/${stepId}.wav`;
+              this.stepAudio.currentTime = 0;
+            } catch (e) {}
+          }
           try {
-            this.stepAudio.src = `/static/audio/WAV/${stepId}.wav`;
-            this.stepAudio.currentTime = 0;
+            this.stepAudio.volume = typeof this.config.volume === 'number' ? this.config.volume : 0.5;
           } catch (e) {}
+          this.stepToggle = !this.stepToggle;
+          this.stepAudio.play().catch(() => {});
         }
-        try {
-          this.stepAudio.volume = typeof this.config.volume === 'number' ? this.config.volume : 0.5;
-        } catch (e) {}
-        this.stepToggle = !this.stepToggle;
-        this.stepAudio.play().catch(() => {});
       }
 
       if (!dontSend) {

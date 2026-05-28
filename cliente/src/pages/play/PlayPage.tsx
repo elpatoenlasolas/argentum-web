@@ -366,9 +366,9 @@ export default function PlayPage() {
   useEffect(() => {
     // Scroll console when messages change. If PRIVADOS tab is active, watch privados array.
     if (!consoleRef.current) return;
+    // If PRIVADOS uses column-reverse, scrollTop 0 is the bottom.
     if (activeChatTab === 'PRIVADOS') {
-      // For column-reverse container, scroll to bottom so newest (DOM first) is visible at the bottom
-      consoleRef.current.scrollTop = consoleRef.current.scrollHeight;
+      consoleRef.current.scrollTop = 0;
     } else {
       consoleRef.current.scrollTop = consoleRef.current.scrollHeight;
     }
@@ -414,6 +414,8 @@ export default function PlayPage() {
           if (textDialog.trim()) general.sendDialog(textDialog);
           useGameStore.getState().setTextDialog('');
           useGameStore.getState().setShowInputText(false);
+          // Remove focus from input so engine movement keys resume immediately
+          try { inputChatRef.current?.blur(); } catch (err) { /* ignore */ }
         } else {
           useGameStore.getState().setTextDialog('');
           useGameStore.getState().setShowConsole(true);
@@ -425,6 +427,7 @@ export default function PlayPage() {
       // ESC
       if (keyCode === 27 && showInputText) {
         useGameStore.getState().setShowInputText(false);
+        try { inputChatRef.current?.blur(); } catch (err) { /* ignore */ }
       }
 
       // Meditar
@@ -1429,6 +1432,13 @@ export default function PlayPage() {
                   className={s.chatInputField}
                   value={textDialog}
                   onChange={e => useGameStore.getState().setTextDialog(e.target.value)}
+                  onBlur={() => {
+                    // If chat is still open, immediately refocus so typing works while moving
+                    try {
+                      if (useGameStore.getState().showInputText) requestAnimationFrame(() => inputChatRef.current?.focus());
+                    } catch (e) {}
+                  }}
+                  onFocus={() => { /* keep for future hooks */ }}
                   placeholder="Escribí un mensaje..."
                 />
               </div>

@@ -241,7 +241,10 @@ function eventClick(ws: any) {
 
     // Pesca: si click en tile de agua con caña equipada
     if (game.hayAgua(user.map, pos)) {
-      game.accionPescar(ws.id, pos);
+      // Do not allow fishing while navigating
+      if (!user.navegando) {
+        game.accionPescar(ws.id, pos);
+      }
     }
 
     const mapRows = v.mapData[user.map];
@@ -555,7 +558,6 @@ function position(ws: any) {
         return;
       }
       if (user.debug) handleProtocol.console(`[DBG] EXIT mapa${user.map}(${posX},${posY}) → mapa${tileExit.map}(${tileExit.x},${tileExit.y})`, '#ff9900', 0, 0, ws);
-      handleProtocol.playSound(ws.id, v.arSounds.SND_WARP, ws);
       npcs.deleteUserToAllNpcs(ws.id);
       game.telep(ws, tileExit.map, tileExit.x, tileExit.y);
       return;
