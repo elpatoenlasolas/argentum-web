@@ -363,16 +363,24 @@ export default function PlayPage() {
 
   // ── Keyboard handler ──────────────────────────────────────────────────────────
 
+  // Auto-scroll when new messages arrive, but only if user is near bottom
   useEffect(() => {
-    // Scroll console when messages change. If PRIVADOS tab is active, watch privados array.
-    if (!consoleRef.current) return;
-    // If PRIVADOS uses column-reverse, scrollTop 0 is the bottom.
-    if (activeChatTab === 'PRIVADOS') {
-      consoleRef.current.scrollTop = 0;
-    } else {
-      consoleRef.current.scrollTop = consoleRef.current.scrollHeight;
+    const el = consoleRef.current;
+    if (!el) return;
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+    if (nearBottom) {
+      el.scrollTop = el.scrollHeight;
     }
-  }, [messagesConsole, messagesPrivados, activeChatTab]);
+  }, [messagesConsole, messagesPrivados]);
+
+  // When switching to PRIVADOS tab, always jump to bottom so newest messages are visible
+  useEffect(() => {
+    const el = consoleRef.current;
+    if (!el) return;
+    if (activeChatTab === 'PRIVADOS') {
+      el.scrollTop = el.scrollHeight;
+    }
+  }, [activeChatTab]);
 
   useEffect(() => {
     const handleKeyUp = (e: KeyboardEvent) => {

@@ -838,7 +838,7 @@
 }
 
 .topConsoleMsgsPrivados {
-  flex-direction: column-reverse;
+  /* now uses standard DOM order (oldest first) so newest message appears at bottom */
 }
 
 .consoleLine {
