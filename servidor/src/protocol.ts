@@ -254,9 +254,13 @@ function eventClick(ws: any) {
     if (tileSelected.id) {
       let pjSelected = v.personajes[tileSelected.id] || v.npcs[tileSelected.id];
       if (!pjSelected) return;
-      // Evitar mostrar información del propio jugador cuando el tile seleccionado
-      // corresponde al jugador que envía el evento (por ejemplo, al chocar con un cartel).
-      if (tileSelected.id === ws.id) return;
+      if (tileSelected.id === ws.id) {
+        let msg = `Ves a ${user.nameCharacter} [${v.nameClases[user.idClase]}] [Nivel: ${user.level}]`;
+        let color = '#3333ff';
+        if (user.criminal) { msg += ' - Criminal'; color = 'red'; } else { msg += ' - Ciudadano'; }
+        handleProtocol.console(msg, color, 1, 0, ws);
+        return;
+      }
 
       if (pjSelected.isNpc && pjSelected.desc) {
         handleProtocol.dialog(tileSelected.id, pjSelected.desc, '', 'white', 0, ws);
