@@ -77,8 +77,20 @@ export class Engine {
     this.game = game;
     this.refCanvas = refCanvas;
 
+    const isTypingElement = (el: Element | null) => {
+      if (!el) return false;
+      const tag = (el as HTMLElement).tagName;
+      if (!tag) return false;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+      // contenteditable check
+      if ((el as HTMLElement).getAttribute && (el as HTMLElement).getAttribute('contenteditable') === 'true') return true;
+      return false;
+    };
+
     document.addEventListener('keydown', e => {
       const { keyCodeDefault, showInputText } = useGameStore.getState();
+      // If an input/textarea/select/contenteditable has focus, don't treat keys as movement
+      if (isTypingElement(document.activeElement)) return;
       const dirKeys = [0, 1, 2, 3].map(i => keyCodeDefault[i]);
       if (dirKeys.includes(e.keyCode)) {
         // Prevent browser accent-picker on Mac and prevent typing into inputs while walking
@@ -95,6 +107,8 @@ export class Engine {
     });
 
     document.addEventListener('keyup', e => {
+      // Ignore if typing into an input-like element
+      if (isTypingElement(document.activeElement)) return;
       const keys = useGameStore.getState().keyCodeDefault;
       if ([0, 1, 2, 3, 4].map(i => keys[i]).includes(e.keyCode)) {
         this.keydown[e.keyCode] = false;

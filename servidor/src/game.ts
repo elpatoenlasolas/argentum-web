@@ -588,9 +588,14 @@ class Game {
       if (_hops > 0) { }
 
       // Block entry to NEWBIE-restricted maps for players above level 12
+      // Allow GMs (privileges 1 or 2) to enter mapa_286 even if level > 12
       if (_hops === 0 && (vars.mapData[numMap] as any)?.restringir === 'NEWBIE' && user.level > 12) {
-        handleProtocol.console('No puedes entrar a la Dungeon Newbie siendo mayor a nivel 12.', 'white', 1, 0, ws);
-        return;
+        const isGM = user.privileges === 1 || user.privileges === 2;
+        const allowGmFor286 = isGM && Number(numMap) === 286;
+        if (!allowGmFor286) {
+          handleProtocol.console('No puedes entrar a la Dungeon Newbie siendo mayor a nivel 12.', 'white', 1, 0, ws);
+          return;
+        }
       }
 
       if (_hops === 0) {
@@ -787,9 +792,9 @@ class Game {
       const user = vars.personajes[idUser] as any;
       const client = vars.clients[idUser];
       const v = vars as any;
-
       if (user.exp < user.expNextLevel) { handleProtocol.actExp(user.exp, client); return; }
 
+      const wasNewbie = user.level < 13; // NEWBIE = levels 1..12
       while (user.exp >= user.expNextLevel) {
         if (user.level >= 50) break;
         user.level++;
@@ -848,7 +853,19 @@ class Game {
         handleProtocol.playSound(idUser, (vars as any).arSounds.SND_NIVEL, client);
         handleProtocol.actMyLevel(idUser, client);
 
+        // If the player just crossed from newbie (<13) to 13+ while inside a NEWBIE map,
+        // remove newbie items and teleport them to Ullathorpe (mapa_1).
         if (user.level > 12) this.limpiarItemsNewbie(idUser, true);
+        if (wasNewbie && user.level >= 13) {
+          try {
+            const mapInfo = (vars as any).mapData[user.map] as any;
+            if (mapInfo?.restringir === 'NEWBIE') {
+              handleProtocol.console('Has alcanzado nivel 13 dentro de la Dungeon Newbie. Serás teletransportado a Ullathorpe.', 'yellow', 1, 0, client);
+              // Ullathorpe es mapa_1 — posicion segura cerca del spawn
+              this.telep(client, 1, 50, 50);
+            }
+          } catch (e) { funct.dumpError(e); }
+        }
       }
       handleProtocol.actExp(user.exp, client);
     } catch (err) { funct.dumpError(err); }

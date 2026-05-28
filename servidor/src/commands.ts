@@ -34,16 +34,57 @@ class Command {
       const searchSpace = msg.indexOf(' ');
       const commandText = searchSpace < 0 ? msg : msg.slice(0, searchSpace);
       const nextText = searchSpace < 0 ? '' : msg.slice(searchSpace + 1);
+      const normalize = (s: string) =>
+        s
+          .trim()
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/\p{Diacritic}/gu, '')
+          .replace(/[^a-z0-9\s]/g, '')
+          .replace(/\s+/g, ' ');
+
       const findOnlinePlayerIdByName = (rawName: string): string | undefined => {
-        const normalized = rawName.trim().toLowerCase();
+        const normalized = normalize(rawName);
         if (!normalized) return undefined;
-        return Object.keys(v.personajes).find((i) => {
+
+        // Helper to test pj
+        const matchable = (pjName: string | undefined) => {
+          if (!pjName) return '';
+          return normalize(pjName);
+        };
+
+        // 1) exact match
+        let id = Object.keys(v.personajes).find((i) => {
           const pj = v.personajes[i];
-          return !pj?.isNpc
-            && pj?.nameCharacter?.toLowerCase() === normalized
-            && pj?.connected !== false
-            && !!v.clients[i];
+          const n = matchable(pj?.nameCharacter);
+          return !pj?.isNpc && n === normalized && pj?.connected !== false && !!v.clients[i];
         });
+        if (id) return id;
+
+        // 2) contains
+        id = Object.keys(v.personajes).find((i) => {
+          const pj = v.personajes[i];
+          const n = matchable(pj?.nameCharacter);
+          return !pj?.isNpc && n.includes(normalized) && pj?.connected !== false && !!v.clients[i];
+        });
+        if (id) return id;
+
+        // 3) startsWith
+        id = Object.keys(v.personajes).find((i) => {
+          const pj = v.personajes[i];
+          const n = matchable(pj?.nameCharacter);
+          return !pj?.isNpc && n.startsWith(normalized) && pj?.connected !== false && !!v.clients[i];
+        });
+
+        // debug info when not found
+        console.log(`[GM CMD] findOnlinePlayerIdByName('${rawName}') -> ${id}`);
+        if (!id) {
+          const online = Object.keys(v.personajes)
+            .filter(i => !v.personajes[i].isNpc && v.personajes[i].connected !== false && !!v.clients[i])
+            .map(i => ({ raw: v.personajes[i].nameCharacter, norm: normalize(v.personajes[i].nameCharacter || '') }));
+          console.log('[GM CMD] jugadores online (raw/norm):', online);
+        }
+        return id;
       };
 
       if (!game.existPjOrClose(ws)) {

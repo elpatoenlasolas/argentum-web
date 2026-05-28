@@ -220,6 +220,8 @@ export async function connect(
 
     vars.personajes[ws.id] = personaje;
     vars.clients[ws.id] = ws as unknown as typeof vars.clients[string];
+    // Mark as connected so GM/player lookups and online lists work reliably
+    personaje.connected = true;
 
     // Fallback de mapa en dev
     if (!vars.mapData[vars.personajes[ws.id].map]) {

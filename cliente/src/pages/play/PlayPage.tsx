@@ -1360,6 +1360,7 @@ export default function PlayPage() {
                   const usr = engineRef.current ? (engineRef.current as any).user : null;
                   if (usr && (usr.privileges === 1 || usr.privileges === 2)) {
                     setGmPanel({ x: e.clientX, y: e.clientY });
+                    useGameStore.getState().setShowInputText(true);
                   }
                 }}
                 style={{ position: 'absolute', top: 0, left: 0, cursor: crosshair ? 'crosshair' : 'default' }}
@@ -1736,11 +1737,12 @@ export default function PlayPage() {
         <GmPanel
           x={gmPanel.x}
           y={gmPanel.y}
-          onClose={() => setGmPanel(null)}
+          onClose={() => { setGmPanel(null); useGameStore.getState().setShowInputText(false); }}
           onSend={cmd => {
             const general = engineRef.current ? (engineRef.current as any).general : null;
             if (general) general.sendDialog(cmd);
             setGmPanel(null);
+            useGameStore.getState().setShowInputText(false);
           }}
         />
       )}
