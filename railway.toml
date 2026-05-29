@@ -1,5 +1,6 @@
 [build]
 builder = "nixpacks"
+command = "pnpm -w run build:maps && pnpm -w run build:protocol && pnpm -w run build:servidor && pnpm -w run build:cliente"
 
 [deploy]
 startCommand = "pnpm --filter @ao/servidor start"
