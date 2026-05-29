@@ -902,6 +902,12 @@ function attackRange(ws: any) {
     if (!user.hitRange) user.hitRange = 0;
     if (+Date.now() - user.hitRange < 750) return;
     user.hitRange = +Date.now();
+ 
+    // Consumir una flecha al disparar (incluso si falla el tiro)
+    try {
+      const game = getGame();
+      if (user.idItemArrow) game.quitarUserInvItem(ws.id, user.idItemArrow, 1);
+    } catch (e) { /* ignore */ }
 
     // (intentionally left blank) attacking no longer cancels invisibility
 
