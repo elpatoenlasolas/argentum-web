@@ -4,7 +4,6 @@ const path = require('path');
 
 const MAPS_DIR = path.join(__dirname, 'mapas');
 const OUT_DIR = path.join(__dirname, '..', 'cliente', 'public', 'static', 'mapas');
-const OUT_PATH = path.join(OUT_DIR, 'all-maps.json');
 const SHARD_COUNT = 8;
 const MANIFEST_PATH = path.join(OUT_DIR, 'all-maps-manifest.json');
 
@@ -14,11 +13,7 @@ function loadMap(n) {
   return JSON.parse(fs.readFileSync(p, 'utf8'))[n];
 }
 
-function saveAllMaps(allMaps) {
-  if (!fs.existsSync(OUT_DIR)) fs.mkdirSync(OUT_DIR, { recursive: true });
-  fs.writeFileSync(OUT_PATH, JSON.stringify(allMaps, null, 2), 'utf8');
-  console.log('Wrote', OUT_PATH);
-}
+
 
 function saveShards(shards) {
   if (!fs.existsSync(OUT_DIR)) fs.mkdirSync(OUT_DIR, { recursive: true });
@@ -81,8 +76,6 @@ function buildAllMaps() {
     const shardIndex = n % SHARD_COUNT;
     shards[shardIndex][n] = clientTiles;
   }
-  // also write a monolithic file for compatibility if needed
-  saveAllMaps(all);
   // write shards + manifest
   saveShards(shards);
 }
