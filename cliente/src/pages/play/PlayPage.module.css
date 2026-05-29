@@ -593,8 +593,8 @@
   position: absolute;
   top: 1px;
   right: 2px;
-  font-size: 9px;
-  color: var(--pp-accent);
+  font-size: 10px;
+  color: #ffffff;
   font-weight: bold;
   font-family: 'Nunito Sans', sans-serif;
 }

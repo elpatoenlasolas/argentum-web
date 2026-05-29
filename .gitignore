@@ -5,6 +5,5 @@ dist/
 .env.*.local
 .log
 .DS_Store
-cliente/public/static/mapas/all-maps.json
 cliente/public/static/mapas/all-maps-*.json
 cliente/public/static/mapas/all-maps-manifest.json

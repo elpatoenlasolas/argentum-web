@@ -902,7 +902,7 @@ export default function PlayPage() {
         >
           {invalid && <div style={{ position: 'absolute', inset: 0, background: 'rgba(255,70,70,0.32)', pointerEvents: 'none' }} />}
           {item?.cant > 1 && <span style={{ position: 'absolute', bottom: 0, right: 1, fontSize: 9, color: '#fff' }}>{item.cant}</span>}
-          {!!item?.equipped && <span style={{ position: 'absolute', top: 0, left: 1, fontSize: 9, color: '#d4a84b' }}>E</span>}
+          {!!item?.equipped && <span style={{ position: 'absolute', top: 0, left: 1, fontSize: 9, color: '#ffffff', border: '1px solid #000' }}>E</span>}
         </div>
       );
     }
@@ -948,7 +948,7 @@ export default function PlayPage() {
           }}
         >
           {item?.cant > 1 && <span style={{ position: 'absolute', bottom: 0, right: 1, fontSize: 9, color: '#fff' }}>{item.cant}</span>}
-          {!!item?.equipped && <span style={{ position: 'absolute', top: 0, left: 1, fontSize: 9, color: '#d4a84b' }}>E</span>}
+          {!!item?.equipped && <span style={{ position: 'absolute', top: 0, left: 1, fontSize: 10, color: '#ffffff' }}>E</span>}
         </div>
       );
     }
