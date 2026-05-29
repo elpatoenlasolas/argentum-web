@@ -268,24 +268,7 @@ function eventClick(ws: any) {
         game.openDoor(ws.id, checkPos, objMap, obj);
         return true;
       }
-
-      if (obj.objType == v.objType.arboles) {
-        const weaponId = game.getEquippedWeaponId(user);
-        if (weaponId && Array.isArray(v.ITEMS_HACHA) && v.ITEMS_HACHA.includes(weaponId)) {
-          game.accionTalar(ws.id, checkPos);
-          return true;
-        }
-        return false;
-      }
-
-      if (obj.objType == v.objType.yacimientos) {
-        game.accionMinar(ws.id, checkPos);
-        return true;
-      }
-
-      try {
-        handleProtocol.console(`${obj.name} - ${objMap.amount}`, 'white', 1, 0, ws);
-      } catch (e) { /* ignore */ }
+      
       return true;
     };
 
@@ -301,6 +284,7 @@ function eventClick(ws: any) {
         game.accionPescar(ws.id, pos);
       }
     }
+    if (handled) return;
 
     const mapRows = v.mapData[user.map];
     if (!mapRows || !mapRows[y]) return;
