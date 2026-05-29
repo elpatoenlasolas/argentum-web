@@ -4,4 +4,4 @@ dist/
 .env.local
 .env.*.local
 *.log
-.DS_Store
+.DS_Storecliente/public/static/mapas/all-maps.json

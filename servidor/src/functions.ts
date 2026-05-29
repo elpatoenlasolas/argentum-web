@@ -16,6 +16,24 @@ export function jsonDecode<T = unknown>(data: string): T {
   return JSON.parse(data) as T;
 }
 
+export function safeParseNumber(value: unknown, fallback = 0): number {
+  if (value === null || typeof value === 'undefined') return fallback;
+  if (typeof value === 'number' && Number.isFinite(value)) return value as number;
+  try {
+    if (typeof value === 'string') {
+      // Try plain number parse
+      const n = Number(value);
+      if (!Number.isNaN(n)) return n;
+      // Try JSON parse in case value is a JSON-encoded number
+      try {
+        const parsed = JSON.parse(value);
+        if (typeof parsed === 'number' && Number.isFinite(parsed)) return parsed;
+      } catch (_e) { /* ignore */ }
+    }
+  } catch (_err) { /* ignore */ }
+  return fallback;
+}
+
 export function dumpError(err: unknown): void {
   if (err && typeof err === 'object') {
     const e = err as { message?: string; stack?: string };

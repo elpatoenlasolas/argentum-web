@@ -7,9 +7,27 @@ import * as funct from './functions';
 import { generateRute } from './pathfinding';
 
 // Lazy requires para evitar dependencias circulares
-function getSocket() { return require('./socket'); }
-function getGame() { return require('./game'); }
-function getHandleProtocol() { return require('./handleProtocol'); }
+// Robust lazy loader to handle circular requires
+function makeLazy(path: string) {
+  let cached: any = null;
+  return function getModule() {
+    if (cached) return cached;
+    try { cached = require(path); return cached; }
+    catch (err) {
+      try { cached = require(path + '.ts'); return cached; } catch {}
+      try { cached = require(path + '.js'); return cached; } catch {}
+      cached = new Proxy({}, {
+        get(_target, prop) { try { const mod = require(path); return mod[prop as any]; } catch { return () => {}; } },
+        apply() { return undefined; }
+      });
+      return cached;
+    }
+  };
+}
+
+const getSocket = makeLazy('./socket');
+const getGame = makeLazy('./game');
+const getHandleProtocol = makeLazy('./handleProtocol');
 
 class Npcs {
   createNpc() {

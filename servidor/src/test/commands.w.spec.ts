@@ -1,8 +1,8 @@
 import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
-import command from '../src/commands';
-import handleProtocol from '../src/handleProtocol';
-import { vars } from '../src/vars';
-import game from '../src/game';
+import command from '../commands';
+import handleProtocol from '../handleProtocol';
+import { vars } from '../vars';
+import game from '../game';
 
 describe('/w command', () => {
   let wsSender: any;

@@ -4363,6 +4363,12 @@
   },
   {
     "mapNum": 34,
+    "y": 27,
+    "x": 10,
+    "npcIndex": 91
+  },
+  {
+    "mapNum": 34,
     "y": 30,
     "x": 30,
     "npcIndex": 35
@@ -4402,6 +4408,12 @@
     "y": 30,
     "x": 75,
     "npcIndex": 70
+  },
+  {
+    "mapNum": 34,
+    "y": 41,
+    "x": 10,
+    "npcIndex": 91
   },
   {
     "mapNum": 34,
@@ -4507,39 +4519,27 @@
   },
   {
     "mapNum": 34,
-    "y": 79,
-    "x": 71,
-    "npcIndex": 3
-  },
-  {
-    "mapNum": 34,
-    "y": 84,
-    "x": 40,
-    "npcIndex": 938
-  },
-  {
-    "mapNum": 34,
-    "y": 27,
-    "x": 10,
-    "npcIndex": 91
-  },
-  {
-    "mapNum": 34,
-    "y": 41,
-    "x": 10,
-    "npcIndex": 91
-  },
-  {
-    "mapNum": 34,
     "y": 74,
     "x": 21,
     "npcIndex": 91
   },
   {
     "mapNum": 34,
+    "y": 79,
+    "x": 71,
+    "npcIndex": 3
+  },
+  {
+    "mapNum": 34,
     "y": 83,
     "x": 22,
     "npcIndex": 91
+  },
+  {
+    "mapNum": 34,
+    "y": 84,
+    "x": 40,
+    "npcIndex": 938
   },
   {
     "mapNum": 35,
@@ -5269,6 +5269,12 @@
   },
   {
     "mapNum": 39,
+    "y": 14,
+    "x": 88,
+    "npcIndex": 536
+  },
+  {
+    "mapNum": 39,
     "y": 17,
     "x": 49,
     "npcIndex": 506
@@ -5446,12 +5452,6 @@
     "y": 89,
     "x": 41,
     "npcIndex": 535
-  },
-  {
-    "mapNum": 39,
-    "y": 14,
-    "x": 88,
-    "npcIndex": 536
   },
   {
     "mapNum": 40,
@@ -5665,6 +5665,12 @@
   },
   {
     "mapNum": 46,
+    "y": 34,
+    "x": 14,
+    "npcIndex": 514
+  },
+  {
+    "mapNum": 46,
     "y": 35,
     "x": 83,
     "npcIndex": 506
@@ -5716,6 +5722,12 @@
     "y": 54,
     "x": 35,
     "npcIndex": 506
+  },
+  {
+    "mapNum": 46,
+    "y": 55,
+    "x": 18,
+    "npcIndex": 536
   },
   {
     "mapNum": 46,
@@ -5820,18 +5832,6 @@
     "npcIndex": 506
   },
   {
-    "mapNum": 46,
-    "y": 34,
-    "x": 14,
-    "npcIndex": 514
-  },
-  {
-    "mapNum": 46,
-    "y": 55,
-    "x": 18,
-    "npcIndex": 536
-  },
-  {
     "mapNum": 47,
     "y": 19,
     "x": 18,
@@ -5857,9 +5857,21 @@
   },
   {
     "mapNum": 47,
+    "y": 36,
+    "x": 80,
+    "npcIndex": 518
+  },
+  {
+    "mapNum": 47,
     "y": 37,
     "x": 16,
     "npcIndex": 569
+  },
+  {
+    "mapNum": 47,
+    "y": 49,
+    "x": 60,
+    "npcIndex": 518
   },
   {
     "mapNum": 47,
@@ -5890,18 +5902,6 @@
     "y": 73,
     "x": 41,
     "npcIndex": 569
-  },
-  {
-    "mapNum": 47,
-    "y": 36,
-    "x": 80,
-    "npcIndex": 518
-  },
-  {
-    "mapNum": 47,
-    "y": 49,
-    "x": 60,
-    "npcIndex": 518
   },
   {
     "mapNum": 48,
@@ -6445,6 +6445,12 @@
   },
   {
     "mapNum": 58,
+    "y": 17,
+    "x": 43,
+    "npcIndex": 501
+  },
+  {
+    "mapNum": 58,
     "y": 23,
     "x": 40,
     "npcIndex": 955
@@ -6478,6 +6484,12 @@
     "y": 33,
     "x": 52,
     "npcIndex": 67
+  },
+  {
+    "mapNum": 58,
+    "y": 34,
+    "x": 21,
+    "npcIndex": 501
   },
   {
     "mapNum": 58,
@@ -6530,6 +6542,12 @@
   {
     "mapNum": 58,
     "y": 56,
+    "x": 60,
+    "npcIndex": 501
+  },
+  {
+    "mapNum": 58,
+    "y": 56,
     "x": 81,
     "npcIndex": 66
   },
@@ -6577,6 +6595,12 @@
   },
   {
     "mapNum": 58,
+    "y": 65,
+    "x": 22,
+    "npcIndex": 501
+  },
+  {
+    "mapNum": 58,
     "y": 69,
     "x": 47,
     "npcIndex": 504
@@ -6598,30 +6622,6 @@
     "y": 89,
     "x": 52,
     "npcIndex": 504
-  },
-  {
-    "mapNum": 58,
-    "y": 17,
-    "x": 43,
-    "npcIndex": 501
-  },
-  {
-    "mapNum": 58,
-    "y": 34,
-    "x": 21,
-    "npcIndex": 501
-  },
-  {
-    "mapNum": 58,
-    "y": 56,
-    "x": 60,
-    "npcIndex": 501
-  },
-  {
-    "mapNum": 58,
-    "y": 65,
-    "x": 22,
-    "npcIndex": 501
   },
   {
     "mapNum": 59,
@@ -7057,21 +7057,15 @@
   },
   {
     "mapNum": 62,
-    "y": 26,
-    "x": 47,
+    "y": 25,
+    "x": 59,
     "npcIndex": 91
   },
   {
     "mapNum": 62,
     "y": 29,
-    "x": 50,
+    "x": 54,
     "npcIndex": 95
-  },
-  {
-    "mapNum": 62,
-    "y": 31,
-    "x": 44,
-    "npcIndex": 941
   },
   {
     "mapNum": 62,
@@ -7081,6 +7075,12 @@
   },
   {
     "mapNum": 62,
+    "y": 33,
+    "x": 35,
+    "npcIndex": 79
+  },
+  {
+    "mapNum": 62,
     "y": 38,
     "x": 44,
     "npcIndex": 79
@@ -7088,50 +7088,44 @@
   {
     "mapNum": 62,
     "y": 38,
-    "x": 54,
+    "x": 62,
     "npcIndex": 31
   },
   {
     "mapNum": 62,
     "y": 38,
-    "x": 55,
+    "x": 63,
     "npcIndex": 32
   },
   {
     "mapNum": 62,
     "y": 38,
-    "x": 56,
+    "x": 64,
     "npcIndex": 39
   },
   {
     "mapNum": 62,
     "y": 44,
-    "x": 62,
-    "npcIndex": 67
-  },
-  {
-    "mapNum": 62,
-    "y": 44,
-    "x": 66,
+    "x": 74,
     "npcIndex": 152
   },
   {
     "mapNum": 62,
     "y": 45,
-    "x": 34,
+    "x": 43,
     "npcIndex": 91
   },
   {
     "mapNum": 62,
-    "y": 49,
-    "x": 63,
-    "npcIndex": 113
+    "y": 48,
+    "x": 64,
+    "npcIndex": 67
   },
   {
     "mapNum": 62,
-    "y": 55,
-    "x": 26,
-    "npcIndex": 943
+    "y": 49,
+    "x": 71,
+    "npcIndex": 113
   },
   {
     "mapNum": 62,
@@ -7141,50 +7135,38 @@
   },
   {
     "mapNum": 62,
-    "y": 56,
-    "x": 23,
-    "npcIndex": 79
-  },
-  {
-    "mapNum": 62,
     "y": 57,
-    "x": 36,
+    "x": 44,
     "npcIndex": 56
   },
   {
     "mapNum": 62,
     "y": 73,
-    "x": 52,
-    "npcIndex": 938
-  },
-  {
-    "mapNum": 62,
-    "y": 73,
-    "x": 59,
+    "x": 67,
     "npcIndex": 80
   },
   {
     "mapNum": 62,
     "y": 74,
-    "x": 39,
+    "x": 47,
     "npcIndex": 69
   },
   {
     "mapNum": 62,
     "y": 80,
-    "x": 53,
+    "x": 61,
     "npcIndex": 43
   },
   {
     "mapNum": 62,
     "y": 80,
-    "x": 61,
+    "x": 69,
     "npcIndex": 62
   },
   {
     "mapNum": 62,
     "y": 81,
-    "x": 19,
+    "x": 32,
     "npcIndex": 91
   },
   {
@@ -11239,6 +11221,12 @@
   },
   {
     "mapNum": 159,
+    "y": 50,
+    "x": 35,
+    "npcIndex": 556
+  },
+  {
+    "mapNum": 159,
     "y": 52,
     "x": 39,
     "npcIndex": 539
@@ -11266,12 +11254,6 @@
     "y": 86,
     "x": 63,
     "npcIndex": 539
-  },
-  {
-    "mapNum": 159,
-    "y": 50,
-    "x": 35,
-    "npcIndex": 556
   },
   {
     "mapNum": 160,
@@ -11431,6 +11413,18 @@
   },
   {
     "mapNum": 162,
+    "y": 32,
+    "x": 57,
+    "npcIndex": 549
+  },
+  {
+    "mapNum": 162,
+    "y": 34,
+    "x": 57,
+    "npcIndex": 549
+  },
+  {
+    "mapNum": 162,
     "y": 37,
     "x": 55,
     "npcIndex": 510
@@ -11458,18 +11452,6 @@
     "y": 85,
     "x": 28,
     "npcIndex": 510
-  },
-  {
-    "mapNum": 162,
-    "y": 32,
-    "x": 57,
-    "npcIndex": 549
-  },
-  {
-    "mapNum": 162,
-    "y": 34,
-    "x": 57,
-    "npcIndex": 549
   },
   {
     "mapNum": 163,
@@ -11551,6 +11533,12 @@
   },
   {
     "mapNum": 165,
+    "y": 21,
+    "x": 86,
+    "npcIndex": 530
+  },
+  {
+    "mapNum": 165,
     "y": 23,
     "x": 39,
     "npcIndex": 551
@@ -11569,6 +11557,18 @@
   },
   {
     "mapNum": 165,
+    "y": 35,
+    "x": 91,
+    "npcIndex": 530
+  },
+  {
+    "mapNum": 165,
+    "y": 44,
+    "x": 80,
+    "npcIndex": 530
+  },
+  {
+    "mapNum": 165,
     "y": 47,
     "x": 78,
     "npcIndex": 537
@@ -11584,24 +11584,6 @@
     "y": 83,
     "x": 33,
     "npcIndex": 548
-  },
-  {
-    "mapNum": 165,
-    "y": 21,
-    "x": 86,
-    "npcIndex": 530
-  },
-  {
-    "mapNum": 165,
-    "y": 35,
-    "x": 91,
-    "npcIndex": 530
-  },
-  {
-    "mapNum": 165,
-    "y": 44,
-    "x": 80,
-    "npcIndex": 530
   },
   {
     "mapNum": 166,
@@ -12421,6 +12403,12 @@
   },
   {
     "mapNum": 171,
+    "y": 34,
+    "x": 49,
+    "npcIndex": 5
+  },
+  {
+    "mapNum": 171,
     "y": 35,
     "x": 70,
     "npcIndex": 124
@@ -12474,12 +12462,6 @@
     "npcIndex": 956
   },
   {
-    "mapNum": 171,
-    "y": 34,
-    "x": 49,
-    "npcIndex": 5
-  },
-  {
     "mapNum": 172,
     "y": 69,
     "x": 19,
@@ -12529,6 +12511,54 @@
   },
   {
     "mapNum": 173,
+    "y": 23,
+    "x": 61,
+    "npcIndex": 504
+  },
+  {
+    "mapNum": 173,
+    "y": 23,
+    "x": 64,
+    "npcIndex": 504
+  },
+  {
+    "mapNum": 173,
+    "y": 23,
+    "x": 67,
+    "npcIndex": 504
+  },
+  {
+    "mapNum": 173,
+    "y": 23,
+    "x": 69,
+    "npcIndex": 504
+  },
+  {
+    "mapNum": 173,
+    "y": 27,
+    "x": 61,
+    "npcIndex": 500
+  },
+  {
+    "mapNum": 173,
+    "y": 27,
+    "x": 64,
+    "npcIndex": 500
+  },
+  {
+    "mapNum": 173,
+    "y": 27,
+    "x": 67,
+    "npcIndex": 500
+  },
+  {
+    "mapNum": 173,
+    "y": 27,
+    "x": 69,
+    "npcIndex": 500
+  },
+  {
+    "mapNum": 173,
     "y": 46,
     "x": 22,
     "npcIndex": 529
@@ -12568,54 +12598,6 @@
     "y": 63,
     "x": 60,
     "npcIndex": 595
-  },
-  {
-    "mapNum": 173,
-    "y": 23,
-    "x": 61,
-    "npcIndex": 504
-  },
-  {
-    "mapNum": 173,
-    "y": 23,
-    "x": 64,
-    "npcIndex": 504
-  },
-  {
-    "mapNum": 173,
-    "y": 23,
-    "x": 67,
-    "npcIndex": 504
-  },
-  {
-    "mapNum": 173,
-    "y": 23,
-    "x": 69,
-    "npcIndex": 504
-  },
-  {
-    "mapNum": 173,
-    "y": 27,
-    "x": 61,
-    "npcIndex": 500
-  },
-  {
-    "mapNum": 173,
-    "y": 27,
-    "x": 64,
-    "npcIndex": 500
-  },
-  {
-    "mapNum": 173,
-    "y": 27,
-    "x": 67,
-    "npcIndex": 500
-  },
-  {
-    "mapNum": 173,
-    "y": 27,
-    "x": 69,
-    "npcIndex": 500
   },
   {
     "mapNum": 174,
@@ -12793,6 +12775,12 @@
   },
   {
     "mapNum": 176,
+    "y": 63,
+    "x": 35,
+    "npcIndex": 595
+  },
+  {
+    "mapNum": 176,
     "y": 66,
     "x": 38,
     "npcIndex": 592
@@ -12862,12 +12850,6 @@
     "y": 87,
     "x": 63,
     "npcIndex": 503
-  },
-  {
-    "mapNum": 176,
-    "y": 63,
-    "x": 35,
-    "npcIndex": 595
   },
   {
     "mapNum": 177,
@@ -14995,15 +14977,15 @@
   },
   {
     "mapNum": 206,
-    "y": 72,
-    "x": 52,
-    "npcIndex": 518
-  },
-  {
-    "mapNum": 206,
     "y": 47,
     "x": 41,
     "npcIndex": 568
+  },
+  {
+    "mapNum": 206,
+    "y": 72,
+    "x": 52,
+    "npcIndex": 518
   },
   {
     "mapNum": 207,

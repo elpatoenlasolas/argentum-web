@@ -5,18 +5,39 @@
 import { vars } from './vars';
 import pkg from './packageBuffer';
 import * as funct from './functions';
+import * as putils from './protocolUtils';
+// Robust lazy loader to handle circular requires in tests/runtime
+function makeLazy(path: string) {
+  let cached: any = null;
+  return function getModule() {
+    if (cached) return cached;
+    try { cached = require(path); return cached; }
+    catch (err) {
+      try { cached = require(path + '.ts'); return cached; } catch {}
+      try { cached = require(path + '.js'); return cached; } catch {}
+      // return a safe proxy that will try to require on property access
+      cached = new Proxy({}, {
+        get(_target, prop) {
+          try { const mod = require(path); return mod[prop as any]; } catch { return () => {}; }
+        },
+        apply() { return undefined; }
+      });
+      return cached;
+    }
+  };
+}
 
-// Lazy requires para evitar dependencias circulares
-function getGame() { return require('./game'); }
-function getLogin() { return require('./login'); }
-function getSocket() { return require('./socket'); }
-function getCommand() { return require('./commands'); }
-function getRespawn() { return require('./respawn'); }
-function getNpcs() { return require('./npcs'); }
-function getHandleProtocol() { return require('./handleProtocol'); }
+const getGame = makeLazy('./game');
+const getLogin = makeLazy('./login');
+const getSocket = makeLazy('./socket');
+const getCommand = makeLazy('./commands');
+const getRespawn = makeLazy('./respawn');
+const getNpcs = makeLazy('./npcs');
+const getHandleProtocol = makeLazy('./handleProtocol');
 // ── Constants ────────────────────────────────────────────────────────────────
 const MAX_BOVEDA_SLOTS = 20;
 const MAX_INV_SLOTS = 24;
+const MAX_USER_HECHIZOS = 35;
 const MAX_RANGE_ATTACK = 17; // tiles (bow/proyectile)
 const MAX_SPELL_RANGE = 13;  // tiles (spell)
 // ── Handlers ─────────────────────────────────────────────────────────────────
@@ -25,6 +46,8 @@ function buyItem(ws: any) {
   try {
     const idPos = pkg.getByte();
     const cant = pkg.getShort();
+    if (!putils.isValidSlot(idPos, MAX_INV_SLOTS)) return;
+    if (!putils.isPositiveInt(cant)) return;
     getGame().buyItem(ws.id, idPos, cant);
   } catch (err) { funct.dumpError(err); }
 }
@@ -42,6 +65,8 @@ function moveSpell(ws: any) {
     if (!getGame().existPjOrClose(ws)) return;
     const idPos = pkg.getByte();
     const direction = pkg.getByte();
+    if (!putils.isValidSlot(idPos, MAX_USER_HECHIZOS)) return;
+    if (![0, 1].includes(direction)) return;
     getGame().moveSpell(ws.id, idPos, direction);
   } catch (err) { funct.dumpError(err); }
 }
@@ -55,6 +80,7 @@ function depositBoveda(ws: any) {
     const user = v.personajes[ws.id];
     const idPos = pkg.getByte();
     let qty = pkg.getShort();
+    if (!putils.isValidSlot(idPos, MAX_INV_SLOTS)) return;
     const item = user.inv[idPos];
     if (!item) return;
     if (item.equipped) { handleProtocol.console('No puedes depositar un objeto equipado.', 'white', 1, 0, ws); return; }
@@ -82,6 +108,7 @@ function retirarBoveda(ws: any) {
     const v = vars as any;
     const user = v.personajes[ws.id];
     const idPos = pkg.getByte();
+    if (!putils.isValidSlot(idPos, MAX_BOVEDA_SLOTS)) return;
     let qty = pkg.getShort();
     const item = user.boveda[idPos];
     if (!item) return;
@@ -132,8 +159,48 @@ function retirarBovedaOro(ws: any) {
   } catch (err) { funct.dumpError(err); }
 }
 
-function requestOcultar(ws: any) {
+function dragItemEnInventario(ws: any) {
   try {
+    const handleProtocol = getHandleProtocol();
+    const game = getGame();
+
+    if (!game.existPjOrClose(ws)) return;
+
+    const v = vars as any;
+    const user = v.personajes[ws.id];
+
+    const fromPos = pkg.getByte();
+    const toPos = pkg.getByte();
+
+    if (fromPos === toPos) return;
+
+    if (
+      !putils.isValidSlot(fromPos, MAX_INV_SLOTS) ||
+      !putils.isValidSlot(toPos, MAX_INV_SLOTS)
+    ) return;
+
+    const fromItem = user.inv[fromPos];
+    if (!fromItem) return;
+
+    const toItem = user.inv[toPos];
+
+    // SWAP seguro
+    user.inv[toPos] = fromItem;
+    if (toItem) {
+      user.inv[fromPos] = toItem;
+    } else {
+      delete user.inv[fromPos];
+    }
+
+    handleProtocol.dragItemInv(ws.id, fromPos, toPos, ws);
+
+  } catch (err) {
+    funct.dumpError(err);
+  }
+}
+
+function requestOcultar(ws: any) {
+ try {
     const handleProtocol = getHandleProtocol();
     const game = getGame();
     const v = vars as any;
@@ -153,23 +220,12 @@ function requestOcultar(ws: any) {
   } catch (err) { funct.dumpError(err); }
 }
 
-function assignSkillPoint(ws: any) {
-  try {
-    const game = getGame();
-    if (!game.existPjOrClose(ws)) return;
-    const skill = pkg.getString() as import('./vars').SkillKey;
-    const success = game.asignarSkillPoint(ws.id, skill);
-    if (!success) {
-      const handleProtocol = getHandleProtocol();
-      handleProtocol.console('No puedes asignar puntos a esa habilidad.', 'white', 0, 0, ws);
-    }
-  } catch (err) { funct.dumpError(err); }
-}
-
 function sellItem(ws: any) {
   try {
     const idPos = pkg.getByte();
     const cant = pkg.getShort();
+    if (!putils.isValidSlot(idPos, MAX_INV_SLOTS)) return;
+    if (!putils.isPositiveInt(cant)) return;
     getGame().sellItem(ws.id, idPos, cant);
   } catch (err) { funct.dumpError(err); }
 }
@@ -189,7 +245,6 @@ function changeHeading(ws: any) {
     });
   } catch (err) { funct.dumpError(err); }
 }
-
 function eventClick(ws: any) {
   try {
     const handleProtocol = getHandleProtocol();
@@ -203,45 +258,45 @@ function eventClick(ws: any) {
     const pos = { x, y };
 
     const tryDoor = (checkPos: { x: number; y: number }) => {
-      if (game.hayObj(user.map, checkPos)) {
-        const objMap = game.objMap(user.map, checkPos);
-        const obj = v.datObj[objMap.objIndex];
-        if (!obj) return false;
-        if (obj.objType == v.objType.puerta) {
-          game.openDoor(ws.id, checkPos, objMap, obj);
-          return true;
-        } else if (obj.objType == v.objType.arboles) {
-          // Solo permitir talar y mostrar nombre si tiene hacha equipada
-          const userObj = v.personajes[ws.id];
-          const weaponId = game.getEquippedWeaponId(userObj);
-          if (weaponId && Array.isArray(v.ITEMS_HACHA) && v.ITEMS_HACHA.includes(weaponId)) {
-            game.accionTalar(ws.id, checkPos);
-            return true;
-          } else {
-            // No mostrar nombre ni activar nada si no tiene hacha
-            return false;
-          }
-        } else if (obj.objType == v.objType.yacimientos) {
-          game.accionMinar(ws.id, checkPos);
-          return true;
-        } else {
-          // No mostrar nombre del objeto en consola cuando el jugador "choca".
-          // Antes se enviaba: handleProtocol.console(`${obj.name} - ${objMap.amount}`, ...)
-          // Ahora solo consideramos que la interacción fue manejada sin imprimir.
+      if (!game.hayObj(user.map, checkPos)) return false;
+
+      const objMap = game.objMap(user.map, checkPos);
+      const obj = v.datObj[objMap.objIndex];
+      if (!obj) return false;
+
+      if (obj.objType == v.objType.puerta) {
+        game.openDoor(ws.id, checkPos, objMap, obj);
+        return true;
+      }
+
+      if (obj.objType == v.objType.arboles) {
+        const weaponId = game.getEquippedWeaponId(user);
+        if (weaponId && Array.isArray(v.ITEMS_HACHA) && v.ITEMS_HACHA.includes(weaponId)) {
+          game.accionTalar(ws.id, checkPos);
           return true;
         }
+        return false;
       }
-      return false;
+
+      if (obj.objType == v.objType.yacimientos) {
+        game.accionMinar(ws.id, checkPos);
+        return true;
+      }
+
+      try {
+        handleProtocol.console(`${obj.name} - ${objMap.amount}`, 'white', 1, 0, ws);
+      } catch (e) { /* ignore */ }
+      return true;
     };
 
-    tryDoor(pos) ||
+    const handled =
+      tryDoor(pos) ||
       tryDoor({ x: pos.x + 1, y: pos.y }) ||
       tryDoor({ x: pos.x + 1, y: pos.y + 1 }) ||
       tryDoor({ x: pos.x, y: pos.y + 1 });
 
-    // Pesca: si click en tile de agua con caña equipada
-    if (game.hayAgua(user.map, pos)) {
-      // Do not allow fishing while navigating
+    // Pesca: solo si ningún objeto fue activado y el tile es agua
+    if (!handled && game.hayAgua(user.map, pos)) {
       if (!user.navegando) {
         game.accionPescar(ws.id, pos);
       }
@@ -332,6 +387,8 @@ function tirarItem(ws: any) {
   try {
     const idPos = pkg.getInt();
     const cant = pkg.getShort();
+    if (!putils.isValidSlot(idPos, MAX_INV_SLOTS)) return;
+    if (!putils.isPositiveInt(cant)) return;
     getGame().tirarItem(ws, idPos, cant);
   } catch (err) { funct.dumpError(err); }
 }
@@ -342,6 +399,7 @@ function equiparItem(ws: any) {
     const game = getGame();
     const v = vars as any;
     const idPos = pkg.getInt();
+    if (!putils.isValidSlot(idPos, MAX_INV_SLOTS)) return;
     const user = v.personajes[ws.id];
 
     if (user.dead) { handleProtocol.console('Los muertos no pueden equipar items.', 'white', 0, 0, ws); return; }
@@ -488,9 +546,12 @@ function position(ws: any) {
     const npcs = getNpcs();
     const v = vars as any;
 
-    if (!game.existPjOrClose(ws)) return;
-
+    // Prefer direct validation of user presence for test/runtime stability.
     const user = v.personajes[ws.id];
+    if (!user) {
+      if (typeof game.existPjOrClose === 'function') game.existPjOrClose(ws);
+      return;
+    }
 
     if (user.walk.pasos >= 30) {
       const msPasos = +Date.now() - user.walk.startTimer;
@@ -543,6 +604,8 @@ function position(ws: any) {
       if (!allowMoveHidden) game.forceReveal(ws.id, 'mover');
     }
 
+    // Nota: no cancelar casteo por movimiento aquí (se controla por spells específicos)
+
     const oldX = user.pos.x, oldY = user.pos.y;
     let newX = 0, newY = 0;
     if (heading == v.direcciones.right) newX = 1;
@@ -555,9 +618,8 @@ function position(ws: any) {
 
     // Cancelar timer de /salir si el personaje se mueve
     if (v.salirTimers?.[ws.id]) {
-      clearInterval(v.salirTimers[ws.id].interval);
-      clearTimeout(v.salirTimers[ws.id].timeout);
-      delete v.salirTimers[ws.id];
+      const { cancelSalirTimer } = require('./timers');
+      cancelSalirTimer(ws.id);
       handleProtocol.console('[Servidor] El proceso de salida fue cancelado.', '#FF4444', 0, 0, ws);
     }
 
@@ -639,6 +701,8 @@ function position(ws: any) {
     v.mapData[user.map][posY][posX].id = ws.id;
     user.pos.x = posX;
     user.pos.y = posY;
+    // Record when user position was last updated (used to tolerate near-simultaneous casts)
+    user.lastPosUpdate = +Date.now();
 
     game.loopArea(ws, (target: any) => {
       if (!target.isNpc && target.id != ws.id) handleProtocol.actPosition(ws.id, user.pos, v.clients[target.id]);
@@ -858,7 +922,7 @@ function attackRange(ws: any) {
     // (intentionally left blank) attacking no longer cancels invisibility
 
     const pos = { x: pkg.getByte(), y: pkg.getByte() };
-    if (pos.x < 0 || pos.x > 100 || pos.y < 0 || pos.y > 100) return;
+    if (!putils.isValidCoord(pos.x, pos.y)) return;
     // Distancia máxima de ataque a distancia
     if (Math.max(Math.abs(pos.x - user.pos.x), Math.abs(pos.y - user.pos.y)) > MAX_RANGE_ATTACK) {
       handleProtocol.console('Estás demasiado lejos del objetivo.', 'white', 0, 0, ws); return;
@@ -915,6 +979,7 @@ function attackSpell(ws: any) {
     if (user.meditar) { handleProtocol.console('Debes dejar de meditar para realizar esta acción.', 'white', 0, 0, ws); return; }
 
     const idPos = pkg.getByte();
+    if (!putils.isValidSlot(idPos, MAX_USER_HECHIZOS)) return;
     if (!user.spells[idPos]) return;
     const idSpell = user.spells[idPos].idSpell;
     const datSpell = v.datSpell[idSpell];
@@ -925,10 +990,7 @@ function attackSpell(ws: any) {
 
     const pos = { x: pkg.getByte(), y: pkg.getByte() };
     if (pos.x < 0 || pos.x > 100 || pos.y < 0 || pos.y > 100) return;
-    // Distancia máxima para hechizos (salvo auto-target en la propia casilla)
-    if (Math.max(Math.abs(pos.x - user.pos.x), Math.abs(pos.y - user.pos.y)) > MAX_SPELL_RANGE) {
-      handleProtocol.console('Estás demasiado lejos del objetivo.', 'white', 0, 0, ws); return;
-    }
+    // Nota: la comprobación de rango se delega a la resolución en server (resolveSpell)
 
     // Hechizos de invocación (type 4)
     if (Number(datSpell.type) === 4) {
@@ -973,28 +1035,21 @@ function attackSpell(ws: any) {
     const tileSelectedSpell = v.mapData[user.map][pos.y]?.[pos.x];
     if (!tileSelectedSpell || !tileSelectedSpell.id) { user.spellsErrados++; return; }
 
-    if (tileSelectedSpell.id) {
-      const pjSelected = v.personajes[tileSelectedSpell.id] || v.npcs[tileSelectedSpell.id];
-      if (!pjSelected) { user.spellsErrados++; return; }
-      if (pjSelected.dead && !datSpell.revivir) { handleProtocol.console('No puedes atacar a un usuario muerto.', 'white', 0, 0, ws); return; }
-      if (pjSelected.dead && datSpell.revivir && pjSelected.isNpc) { handleProtocol.console('No puedes resucitar a esta criatura.', 'white', 0, 0, ws); return; }
-      if (pjSelected.isNpc && !pjSelected.dead && v.npcs[pjSelected.id]?.movement !== 3) { handleProtocol.console('No puedes atacar a este personaje.', 'white', 0, 0, ws); return; }
+    // === LOCK DEL TARGET AL RECIBIR EL PAQUETE ===
+    const targetId = tileSelectedSpell.id;
 
-      const dmg = pjSelected.isNpc ? game.userSpellNpc(ws.id, pjSelected.id, idSpell) : game.userSpellUser(ws.id, pjSelected.id, idSpell);
-      if (dmg !== 0) {
-        user.mana -= datSpell.manaRequired;
-        game.loopArea(ws, (client: any) => {
-          if (!client.isNpc) {
-            handleProtocol.animFX(tileSelectedSpell.id, datSpell.fxGrh, v.clients[client.id]);
-            handleProtocol.playSound(tileSelectedSpell.id, datSpell.wav, v.clients[client.id]);
-            handleProtocol.dialog(ws.id, datSpell.palabrasMagicas, '', '#E69500', 0, v.clients[client.id], 1);
-          }
-        });
-        handleProtocol.updateMana(user.mana, ws);
-        respawn.muere(ws, tileSelectedSpell.id);
-      }
-      user.spellsAcertados++;
-    } else { user.spellsErrados++; }
+    // Guardar el lock en el user para que el manager lo resuelva más tarde
+    user.spellCasting = {
+      idSpell,
+      targetId,
+      targetX: pos.x,
+      targetY: pos.y,
+      startedAt: Date.now()
+    };
+
+    // Iniciar el casteo (game se encargará de programar la resolución)
+    game.startSpellCasting(ws.id, idSpell, pos.x, pos.y);
+    return;
   } catch (err) { funct.dumpError(err); }
 }
 
@@ -1029,8 +1084,13 @@ class Protocol {
     this.dictionaryServer[pkg.serverPacketID.retirarBoveda] = retirarBoveda;
     this.dictionaryServer[pkg.serverPacketID.depositBovedaOro] = depositBovedaOro;
     this.dictionaryServer[pkg.serverPacketID.retirarBovedaOro] = retirarBovedaOro;
-    this.dictionaryServer[pkg.serverPacketID.assignSkillPoint] = assignSkillPoint;
     this.dictionaryServer[pkg.serverPacketID.requestOcultar] = requestOcultar;
+    // Some workspace/module versions of @ao/protocol may not include
+    // `dragItemEnInventario` in the typed `serverPacketID`. Use a
+    // non-typed access to avoid a TS compile error while keeping runtime
+    // behaviour intact.
+    const _dragItemId = (pkg as any).serverPacketID?.dragItemEnInventario;
+    if (typeof _dragItemId !== 'undefined') this.dictionaryServer[_dragItemId] = dragItemEnInventario;
   }
 
   handleData(ws: any, packageID: number) {

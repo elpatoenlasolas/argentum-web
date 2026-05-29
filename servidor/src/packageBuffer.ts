@@ -12,12 +12,27 @@ class PackageBuffer {
   private bufferRcv: ByteBuffer = new ByteBuffer(ByteBuffer.DEFAULT_CAPACITY, true);
   private bufferSnd: ByteBuffer = new ByteBuffer(ByteBuffer.DEFAULT_CAPACITY, true);
 
+  // Helper to assert there are at least `bytes` available to read
+  private ensureAvailable(bytes: number) {
+    if (!this.bufferRcv) throw new RangeError('No buffer');
+    // ByteBuffer.remaining() returns remaining bytes available to read
+    const rem = (this.bufferRcv as any).remaining ? (this.bufferRcv as any).remaining() : ((this.bufferRcv as any).limit - (this.bufferRcv as any).offset);
+    if (rem < bytes) throw new RangeError('Buffer underrun');
+  }
+
   setData(data: Buffer): void {
     this.bufferRcv = ByteBuffer.wrap(data, 'utf8', true);
   }
 
   getPackageID(): number {
-    return this.getByte();
+    try {
+      if (!this.bufferRcv) return 0;
+      const rem = (this.bufferRcv as any).remaining ? (this.bufferRcv as any).remaining() : ((this.bufferRcv as any).limit - (this.bufferRcv as any).offset);
+      if (rem < 1) return 0;
+      return this.getByte();
+    } catch (err) {
+      return 0;
+    }
   }
 
   setPackageID(packageID: number): void {
@@ -58,28 +73,39 @@ class PackageBuffer {
   }
 
   getByte(signed = false): number {
+    this.ensureAvailable(1);
     return signed ? this.bufferRcv.readInt8() : this.bufferRcv.readUint8();
   }
 
   getShort(signed = false): number {
+    this.ensureAvailable(2);
     return signed ? this.bufferRcv.readInt16() : this.bufferRcv.readUint16();
   }
 
   getInt(signed = false): number {
+    this.ensureAvailable(4);
     return signed ? this.bufferRcv.readInt32() : this.bufferRcv.readUint32();
   }
 
   getFloat(): number {
+    this.ensureAvailable(4);
     return this.bufferRcv.readFloat();
   }
 
   getDouble(): number {
+    this.ensureAvailable(8);
     return this.bufferRcv.readDouble();
   }
 
   getString(): string {
+    // Ensure at least two bytes to read the length
+    this.ensureAvailable(2);
     const length = this.getShort();
-    return this.bufferRcv.readString(length, ByteBuffer.METRICS_CHARS);
+    try {
+      return this.bufferRcv.readString(length, ByteBuffer.METRICS_CHARS);
+    } catch (err) {
+      throw new RangeError('Buffer underrun');
+    }
   }
 
   dataSend(): Buffer {

@@ -5,6 +5,7 @@
 import type { WebSocket } from 'ws';
 import { vars } from './vars';
 import { dumpError, sendTelegramMessage } from './functions';
+import { clearAllUserTimers } from './timers';
 import { CharacterService } from './db/CharacterService';
 
 const characterService = new CharacterService();
@@ -13,13 +14,18 @@ import type { Personaje, Npc } from './serverTypes';
 // Lazy imports para evitar circulares
 function getPkg() {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  return require('./packageBuffer') as {
+    try { return require('./packageBuffer') as {
     setPackageID: (id: number) => void;
     writeShort: (n: number) => void;
     writeDouble: (n: unknown) => void;
     dataSend: () => Buffer;
     clientPacketID: Record<string, number>;
   };
+    } catch (err) {
+      try { return require('./packageBuffer.ts'); } catch {}
+      try { return require('./packageBuffer.js'); } catch {}
+      return {} as any;
+    }
 }
 
 export function send(ws: WebSocket): void {
@@ -130,14 +136,8 @@ export function deleteUserToAllNpcs(idUser: string): void {
 export const closePj = async (ws: WebSocket & { id?: string }): Promise<void> => {
   try {
     if (ws.id === undefined) return;
-
-    // Cancelar timer de /salir si estaba corriendo
-    const salirTimers = (vars as unknown as { salirTimers?: Record<string, { interval: ReturnType<typeof setInterval>; timeout: ReturnType<typeof setTimeout> }> }).salirTimers;
-    if (salirTimers?.[ws.id]) {
-      clearInterval(salirTimers[ws.id].interval);
-      clearTimeout(salirTimers[ws.id].timeout);
-      delete salirTimers[ws.id];
-    }
+    // Clear any timers for this user (logout timer, buff/dialog/hit timers, etc.)
+    try { clearAllUserTimers(ws.id); } catch (e) { /* ignore cleanup errors */ }
 
     const personajeWS = vars.personajes[ws.id];
 

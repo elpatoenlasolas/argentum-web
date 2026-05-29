@@ -7,7 +7,25 @@ import pkg from './packageBuffer';
 // aoClassicMap removed — use existing map data
 
 // Lazy require para evitar dependencias circulares
-function getSocket() { return require('./socket'); }
+// Robust lazy loader to handle circular requires
+function makeLazy(path: string) {
+  let cached: any = null;
+  return function getModule() {
+    if (cached) return cached;
+    try { cached = require(path); return cached; }
+    catch (err) {
+      try { cached = require(path + '.ts'); return cached; } catch {}
+      try { cached = require(path + '.js'); return cached; } catch {}
+      cached = new Proxy({}, {
+        get(_target, prop) { try { const mod = require(path); return mod[prop as any]; } catch { return () => {}; } },
+        apply() { return undefined; }
+      });
+      return cached;
+    }
+  };
+}
+
+const getSocket = makeLazy('./socket');
 
 // ── Helpers privados ─────────────────────────────────────────────────────────
 

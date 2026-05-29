@@ -236,9 +236,9 @@ class Command {
         case '/salir': {
           const user = v.personajes[ws.id];
           if (v.salirTimers && v.salirTimers[ws.id]) {
-            clearInterval(v.salirTimers[ws.id].interval);
-            clearTimeout(v.salirTimers[ws.id].timeout);
-            delete v.salirTimers[ws.id];
+            // use centralized helper
+            const { cancelSalirTimer } = require('./timers');
+            cancelSalirTimer(ws.id);
             handleProtocol.console('[Servidor] Desconexión cancelada.', '#AAAAAA', 0, 0, ws);
             break;
           }
@@ -251,18 +251,13 @@ class Command {
           } else {
             let segsRestantes = 10;
             handleProtocol.console(`[Servidor] Zona insegura. Saliendo en ${segsRestantes} segundos... No te muevas o se cancelará la desconexión.`, '#E69500', 0, 0, ws);
-            const interval = setInterval(() => {
-              if (!v.personajes[ws.id] || !v.salirTimers[ws.id]) { clearInterval(interval); return; }
-              segsRestantes--;
-              if (segsRestantes > 0) handleProtocol.console(`[Servidor] Saliendo en ${segsRestantes}...`, '#E69500', 0, 0, ws);
-            }, 1000);
-            const timeout = setTimeout(() => {
-              if (!v.salirTimers[ws.id]) return;
-              delete v.salirTimers[ws.id];
-              if (v.personajes[ws.id]) game.closeForce(ws.id);
-            }, 10000);
-            if (!v.salirTimers) v.salirTimers = {};
-            v.salirTimers[ws.id] = { interval, timeout };
+            const { startSalirTimer } = require('./timers');
+            startSalirTimer(
+              ws.id,
+              (remaining) => { if (remaining > 0) handleProtocol.console(`[Servidor] Saliendo en ${remaining}...`, '#E69500', 0, 0, ws); },
+              () => { if (v.personajes[ws.id]) game.closeForce(ws.id); },
+              10,
+            );
           }
           break;
         }

@@ -443,7 +443,7 @@ export default function PlayPage() {
         general.sendDialog('/meditar');
       }
 
-      // Ocultar (configurable key)
+      // Ocultar
       if (keyCode === keyCodeDefault[NAME_KEY_CODE.ocultar] && !showInputText) {
         const instances = engineRef.current as any;
         if (instances) {

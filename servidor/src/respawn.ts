@@ -9,25 +9,27 @@ import type { Personaje, Npc } from './serverTypes';
 // Lazy imports para evitar circulares
 function getGame() {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  return require('./game') as {
+    try { return require('./game') as {
     getName: (id: string) => string;
     putBodyAndHeadDead: (id: string) => void;
     tirarItemsUser: (id: string) => void;
     checkUserLevel: (id: string) => void;
     loopArea: (ws: WebSocket, cb: (e: { id: string; isNpc: boolean }) => void) => void;
   };
-}
+    } catch (err) { try { return require('./game.ts'); } catch {} try { return require('./game.js'); } catch {} return {} as any; }
+  }
 function getNpcs() {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  return require('./npcs') as {
+    try { return require('./npcs') as {
     deleteUserToAllNpcs: (id: string) => void;
     tirarItems: (id: string, ws: WebSocket) => void;
     muereNpc: (id: string) => void;
   };
-}
+    } catch (err) { try { return require('./npcs.ts'); } catch {} try { return require('./npcs.js'); } catch {} return {} as any; }
+  }
 function getHandleProtocol() {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  return require('./handleProtocol') as {
+    try { return require('./handleProtocol') as {
     console: (msg: string, color: string, a: number, b: number, ws: WebSocket) => void;
     actGold: (gold: number, ws: WebSocket) => void;
     inmo: (id: string, val: number, ws: WebSocket) => void;
@@ -35,7 +37,8 @@ function getHandleProtocol() {
     animFX: (id: string, val: number, ws: WebSocket) => void;
     playSound: (idUser: string, idSound: number, ws: WebSocket) => void;
   };
-}
+    } catch (err) { try { return require('./handleProtocol.ts'); } catch {} try { return require('./handleProtocol.js'); } catch {} return {} as any; }
+  }
 
 export function validaciones(
   ws: WebSocket & { id: string },
@@ -126,7 +129,7 @@ export function muere(
 
     handleProtocol.console(`${nameWs} te ha matado!`, 'red', 1, 0, clientPersonaje);
     handleProtocol.console(`¡Has matado a ${recibeName}!`, 'red', 1, 0, ws);
-    game.loopArea(clientPersonaje as WebSocket & { id: string }, (target) => {
+    game.loopArea(clientPersonaje as WebSocket & { id: string }, (target: { id: string; isNpc: boolean }) => {
       if (!target.isNpc) handleProtocol.playSound(idPersonaje, (vars as any).arSounds.SND_USERMUERTE, vars.clients[target.id]);
     });
   }
@@ -135,7 +138,7 @@ export function muere(
     if (user.meditar) {
       user.meditar = false;
       handleProtocol.console('Terminas de meditar.', 'gray', 0, 0, ws);
-      game.loopArea(ws, (client) => {
+      game.loopArea(ws, (client: { id: string; isNpc: boolean }) => {
         if (!client.isNpc) {
           handleProtocol.animFX(ws.id, 0, vars.clients[client.id]);
         }

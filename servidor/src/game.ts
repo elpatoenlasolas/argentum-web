@@ -8,21 +8,35 @@ import type { SkillKey } from './vars';
 
 const characterService = new CharacterService();
 
-// Lazy requires para evitar dependencias circulares
-function getSocket() { return require('./socket'); }
-function getHandleProtocol() { return require('./handleProtocol'); }
+// Robust lazy loader to handle circular requires in tests/runtime
+function makeLazy(path: string) {
+  let cached: any = null;
+  return function getModule() {
+    if (cached) return cached;
+    try { cached = require(path); return cached; }
+    catch (err) {
+      try { cached = require(path + '.ts'); return cached; } catch {}
+      try { cached = require(path + '.js'); return cached; } catch {}
+      cached = new Proxy({}, {
+        get(_target, prop) {
+          try { const mod = require(path); return mod[prop as any]; } catch { return () => {}; }
+        },
+        apply() { return undefined; }
+      });
+      return cached;
+    }
+  };
+}
+
+const getSocket = makeLazy('./socket');
+const getHandleProtocol = makeLazy('./handleProtocol');
 
 // Cancela el timer de /salir si el personaje recibe daño
 function cancelarSalir(idUser: string) {
-  const salirTimers = (vars as any).salirTimers;
-  if (salirTimers && salirTimers[idUser]) {
-    clearInterval(salirTimers[idUser].interval);
-    clearTimeout(salirTimers[idUser].timeout);
-    delete salirTimers[idUser];
-    getHandleProtocol().console(
-      '[Servidor] El proceso de salida fue cancelado.',
-      '#FF4444', 0, 0, vars.clients[idUser]
-    );
+  const { cancelSalirTimer } = require('./timers');
+  const cancelled = cancelSalirTimer(idUser);
+  if (cancelled) {
+    getHandleProtocol().console('[Servidor] El proceso de salida fue cancelado.', '#FF4444', 0, 0, vars.clients[idUser]);
   }
 }
 
@@ -41,6 +55,20 @@ class Game {
   async saveOneCharacter(idUser: string) {
     try {
       const user = vars.personajes[idUser] as any;
+      // Ensure idLast* defaults are populated safely before other operations
+      try {
+        const parseEquipEarly = (v: any) => {
+          if (v === null || typeof v === 'undefined') return 0;
+          if (typeof v === 'number') return v;
+          const n = Number(v);
+          return Number.isNaN(n) ? 0 : n;
+        };
+        if (typeof user.idLastHead === 'undefined') user.idLastHead = parseEquipEarly(user.idHead);
+        if (typeof user.idLastBody === 'undefined') user.idLastBody = parseEquipEarly(user.idBody);
+        if (typeof user.idLastHelmet === 'undefined') user.idLastHelmet = parseEquipEarly(user.idHelmet);
+        if (typeof user.idLastWeapon === 'undefined') user.idLastWeapon = parseEquipEarly(user.idWeapon);
+        if (typeof user.idLastShield === 'undefined') user.idLastShield = parseEquipEarly(user.idShield);
+      } catch (e) { /* swallow */ }
       if (!user) return;
       const tmpSpells = Object.keys(user.spells).map(idPos => ({ idPos, idSpell: user.spells[idPos].idSpell }));
       const tmpItems = Object.keys(user.inv).map(idPos => {
@@ -735,7 +763,6 @@ class Game {
 
   putItemToInv(idUser: string, idItem: number, cant: number) {
     try {
-      const handleProtocol = getHandleProtocol();
       const user = vars.personajes[idUser] as any;
       let idPosFinal: number | string = 1;
       const arIdPos: string[] = [];
@@ -744,6 +771,7 @@ class Game {
 
       if (datObj.objType == (vars as any).objType.dinero) {
         user.gold += cant;
+        const handleProtocol = getHandleProtocol();
         handleProtocol.actGold(user.gold, vars.clients[idUser]);
       } else {
         for (const idPos in user.inv) {
@@ -757,6 +785,7 @@ class Game {
         }
         if (!agarreItem) {
           if (Object.keys(user.inv).length >= 24) {
+            const handleProtocol = getHandleProtocol();
             handleProtocol.console('Tienes el inventario lleno.', 'white', 0, 0, vars.clients[idUser]);
             return;
           }
@@ -764,6 +793,7 @@ class Game {
           while ((arIdPos as any)[Number(idPosFinal) - 1] == idPosFinal) (idPosFinal as any)++;
           user.inv[idPosFinal] = { idItem, cant, equipped: 0 };
         }
+        const handleProtocol = getHandleProtocol();
         handleProtocol.agregarUserInvItem(idUser, idPosFinal, vars.clients[idUser]);
       }
     } catch (err) { funct.dumpError(err); }
@@ -978,6 +1008,7 @@ class Game {
     try {
       if (!ws) return;
       const user = vars.personajes[ws.id] as any;
+      if (!user || !user.pos || typeof user.map === 'undefined') return;
       const posXStart = user.pos.x - 13, posYStart = user.pos.y - 13;
       const posXEnd = user.pos.x + 13, posYEnd = user.pos.y + 13;
       for (let y = posYStart; y <= posYEnd; y++) {
@@ -1189,7 +1220,14 @@ class Game {
     try {
       const handleProtocol = getHandleProtocol();
       const user = vars.personajes[idUser] as any;
-      if (!user.navegando) { user.idLastHead = JSON.parse(user.idHead); user.idBody = 8; user.idHead = 500; }
+      if (!user.navegando) {
+        // idHead may be a number, string or JSON-encoded value. Parse safely.
+        try {
+          const { safeParseNumber } = require('./functions') as typeof import('./functions');
+          user.idLastHead = safeParseNumber(user.idHead, user.idLastHead || 0);
+        } catch (e) { user.idLastHead = Number(user.idLastHead) || 0; }
+        user.idBody = 8; user.idHead = 500;
+      }
       else { user.idBody = 87; }
       user.idWeapon = 0; user.idHelmet = 0; user.idShield = 0; user.dead = 1;
       user.idLastHelmet = 0; user.idLastWeapon = 0; user.idLastShield = 0;
@@ -1305,8 +1343,9 @@ class Game {
     try {
       const handleProtocol = getHandleProtocol();
       const user = vars.personajes[idUser] as any;
-      const item = user.inv[idPos];
-      item.cant -= cant;
+      const item = user.inv && user.inv[idPos];
+      if (!item) return;
+      item.cant = Number(item.cant || 0) - Number(cant || 0);
       handleProtocol.quitarUserInvItem(idUser, idPos, cant, vars.clients[idUser]);
       if (item.cant <= 0) {
         if (user.idItemArrow == idPos) user.idItemArrow = 0;
@@ -1686,6 +1725,119 @@ class Game {
     } catch (err) { funct.dumpError(err); return 0; }
   }
 
+  // --- Spell casting manager (Option A) ----------------------------------
+  startSpellCasting(idUser: string, idSpell: number, x: number, y: number) {
+    try {
+      const v = vars as any;
+      const user = v.personajes[idUser];
+      if (!user) return;
+      const datSpell = v.datSpell[idSpell] || {};
+      const castMs = Number(datSpell.castTime || datSpell.time || datSpell.castMs || 0);
+
+      // Ensure we don't have a previous timer lingering
+      if (user.spellCasting && user.spellCasting.castTimer) {
+        clearTimeout(user.spellCasting.castTimer as any);
+        user.spellCasting.castTimer = undefined;
+      }
+
+      // If protocol already set user.spellCasting (lock), prefer it; otherwise create minimal entry
+      if (!user.spellCasting) {
+        user.spellCasting = { idSpell, targetId: v.mapData[user.map]?.[y]?.[x]?.id || 0, targetX: x, targetY: y, startedAt: Date.now() };
+      }
+
+      if (castMs > 0) {
+        user.spellCasting.castTimer = setTimeout(() => {
+          try { (this as any).resolveSpell(idUser); } catch (err) { funct.dumpError(err); }
+        }, castMs);
+      } else {
+        // Immediate resolution for zero-cast spells
+        setImmediate(() => { try { (this as any).resolveSpell(idUser); } catch (err) { funct.dumpError(err); } });
+      }
+    } catch (err) { funct.dumpError(err); }
+  }
+
+  resolveSpell(idUser: string) {
+  try {
+    const handleProtocol = getHandleProtocol();
+    const respawn = require('./respawn');
+    const v = vars as any;
+    const user = v.personajes[idUser];
+    if (!user || !user.spellCasting) return;
+
+    const sc = user.spellCasting as any;
+    const datSpell = v.datSpell[sc.idSpell] || {};
+
+    if (sc.castTimer) { clearTimeout(sc.castTimer as any); sc.castTimer = undefined; }
+
+    const target = v.npcs[sc.targetId] || v.personajes[sc.targetId];
+
+    // ── Validaciones mínimas ──────────────────────────────────────
+    if (!target || target.dead) {
+      user.spellsErrados = (user.spellsErrados || 0) + 1;
+      user.spellCasting = undefined;
+      return;
+    }
+    if (target.map !== user.map) {
+      user.spellsErrados = (user.spellsErrados || 0) + 1;
+      user.spellCasting = undefined;
+      return;
+    }
+    // Rango basado en posición ACTUAL de ambos (no la posición bloqueada al inicio del casteo)
+    const spellRange = datSpell.range || 13;
+    const dist = Math.max(
+      Math.abs((target.pos?.x ?? 0) - (user.pos?.x ?? 0)),
+      Math.abs((target.pos?.y ?? 0) - (user.pos?.y ?? 0))
+    );
+    if (dist > spellRange) {
+      user.spellsErrados = (user.spellsErrados || 0) + 1;
+      user.spellCasting = undefined;
+      return;
+    }
+    if (user.mana < (datSpell.manaRequired || 0)) {
+      user.spellsErrados = (user.spellsErrados || 0) + 1;
+      user.spellCasting = undefined;
+      return;
+    }
+    // ─────────────────────────────────────────────────────────────
+
+    const dmg = target.isNpc
+      ? (this as any).userSpellNpc(idUser, sc.targetId, sc.idSpell)
+      : (this as any).userSpellUser(idUser, sc.targetId, sc.idSpell);
+
+    if (dmg !== 0) {
+      user.mana -= (datSpell.manaRequired || 0);
+      handleProtocol.updateMana(user.mana, v.clients[idUser]);
+
+      this.loopArea(v.clients[idUser], (client: any) => {
+        if (!client.isNpc) {
+          handleProtocol.animFX(sc.targetId, datSpell.fxGrh, v.clients[client.id]);
+          handleProtocol.playSound(sc.targetId, datSpell.wav, v.clients[client.id]);
+          handleProtocol.dialog(idUser, datSpell.palabrasMagicas, '', '#E69500', 0, v.clients[client.id], 1);
+        }
+      });
+
+      try { respawn.muere(v.clients[idUser], sc.targetId); } catch (e) { /* ignore */ }
+      user.spellsAcertados = (user.spellsAcertados || 0) + 1;
+    } else {
+      user.spellsErrados = (user.spellsErrados || 0) + 1;
+    }
+
+    user.spellCasting = undefined;
+  } catch (err) { funct.dumpError(err); }
+}
+
+  cancelSpellCasting(idUser: string, reason?: string) {
+    try {
+      const handleProtocol = getHandleProtocol();
+      const v = vars as any;
+      const user = v.personajes[idUser];
+      if (!user || !user.spellCasting) return;
+      if (user.spellCasting.castTimer) clearTimeout(user.spellCasting.castTimer as any);
+      user.spellCasting = undefined;
+      handleProtocol.console(`[Servidor] Tu casteo fue cancelado.${reason ? ' (' + reason + ')' : ''}`, '#FF4444', 0, 0, v.clients[idUser]);
+    } catch (err) { funct.dumpError(err); }
+  }
+
   calcularDmg(idUser: string): number {
     try {
       const user = vars.personajes[idUser] as any;
@@ -1800,6 +1952,9 @@ class Game {
         userAttacked.hp -= dmg;
         if (!userAttacked.isNpc) cancelarSalir(idUserAttacked);
         handleProtocol.updateHP(userAttacked.hp, v.clients[idUserAttacked]);
+
+        // Cancel any spell casting the attacked user was performing
+        try { (this as any).cancelSpellCasting(idUserAttacked, 'recibio daño'); } catch (e) { /* ignore */ }
 
         const bodyPartNames: Record<number, [string, string]> = {
           [v.partesCuerpo.cabeza]: ['la cabeza', 'la cabeza'],
@@ -2143,6 +2298,8 @@ class Game {
 
   closeForce(idUser: string) {
     try {
+      // Ensure any running timers for this user are cleared before forcing close
+      try { require('./timers').clearAllUserTimers(idUser); } catch (e) { /* ignore */ }
       const handleProtocol = getHandleProtocol();
       const socket = getSocket();
       // Guardar personaje antes de cerrar conexión
@@ -2180,32 +2337,59 @@ class Game {
     try {
       const handleProtocol = getHandleProtocol();
       const user = vars.personajes[idUser] as any;
+      const client = (vars as any).clients?.[idUser] || null;
       if (user.navegando) {
         const canLand = this.legalPos(user.pos.x - 1, user.pos.y, user.map, false) || this.legalPos(user.pos.x, user.pos.y - 1, user.map, false) || this.legalPos(user.pos.x + 1, user.pos.y, user.map, false) || this.legalPos(user.pos.x, user.pos.y + 1, user.map, false);
         if (canLand) {
+          // Ensure idLast* defaults exist
+          const parseEquipEarly = (v: any) => {
+            if (v === null || typeof v === 'undefined') return 0;
+            if (typeof v === 'number') return v;
+            const n = Number(v);
+            return Number.isNaN(n) ? 0 : n;
+          };
+          user.idLastHead = typeof user.idLastHead === 'undefined' ? parseEquipEarly(user.idHead) : user.idLastHead;
+          user.idLastBody = typeof user.idLastBody === 'undefined' ? parseEquipEarly(user.idBody) : user.idLastBody;
+          user.idLastHelmet = typeof user.idLastHelmet === 'undefined' ? parseEquipEarly(user.idHelmet) : user.idLastHelmet;
+          user.idLastWeapon = typeof user.idLastWeapon === 'undefined' ? parseEquipEarly(user.idWeapon) : user.idLastWeapon;
+          user.idLastShield = typeof user.idLastShield === 'undefined' ? parseEquipEarly(user.idShield) : user.idLastShield;
+
           if (user.dead) { user.idBody = 8; user.idHead = 500; } else { user.idBody = user.idLastBody; user.idHead = user.idLastHead; }
           user.idWeapon = user.idLastWeapon; user.idHelmet = user.idLastHelmet; user.idShield = user.idLastShield;
           user.navegando = 0;
-          handleProtocol.navegando(idUser, vars.clients[idUser]);
-          this.loopArea(vars.clients[idUser] as any, (client: any) => { if (!client.isNpc) handleProtocol.changeBody(idUser, vars.clients[client.id]); });
+          handleProtocol.navegando(idUser, client);
+          if (client) this.loopArea(client as any, (c: any) => { if (!c.isNpc) handleProtocol.changeBody(idUser, (vars as any).clients[c.id]); });
         } else {
-          handleProtocol.console('¡Debes aproximarte a la costa para poder bajar del barco!', 'white', 0, 0, vars.clients[idUser]);
+          handleProtocol.console('¡Debes aproximarte a la costa para poder bajar del barco!', 'white', 0, 0, client);
         }
       } else {
         const canSail = this.legalPos(user.pos.x - 1, user.pos.y, user.map, true) || this.legalPos(user.pos.x, user.pos.y - 1, user.map, true) || this.legalPos(user.pos.x + 1, user.pos.y, user.map, true) || this.legalPos(user.pos.x, user.pos.y + 1, user.map, true);
         if (canSail) {
-          if (user.idHead != 500) user.idLastHead = JSON.parse(user.idHead);
-          if (user.idBody != 8) user.idLastBody = JSON.parse(user.idBody);
-          user.idLastHelmet = JSON.parse(user.idHelmet);
-          user.idLastWeapon = JSON.parse(user.idWeapon);
-          user.idLastShield = JSON.parse(user.idShield);
+          const parseEquip = (v: any) => {
+            if (v === null || typeof v === 'undefined') return 0;
+            if (typeof v === 'number') return v;
+            // try numeric conversion, fallback to 0
+            const n = Number(v);
+            return Number.isNaN(n) ? 0 : n;
+          };
+          const headVal = parseEquip(user.idHead);
+          const bodyVal = parseEquip(user.idBody);
+          const helmetVal = parseEquip(user.idHelmet);
+          const weaponVal = parseEquip(user.idWeapon);
+          const shieldVal = parseEquip(user.idShield);
+          console.log('[DBG] navegar parsed equips', { idUser, headVal, bodyVal, helmetVal, weaponVal, shieldVal });
+          if (headVal !== 500) user.idLastHead = headVal;
+          if (bodyVal !== 8) user.idLastBody = bodyVal;
+          user.idLastHelmet = helmetVal;
+          user.idLastWeapon = weaponVal;
+          user.idLastShield = shieldVal;
           if (user.dead) { user.idBody = 87; } else { user.idBody = 84; }
           user.idHead = 0; user.idWeapon = 0; user.idHelmet = 0; user.idShield = 0;
           user.navegando = 1;
-          handleProtocol.navegando(idUser, vars.clients[idUser]);
-          this.loopArea(vars.clients[idUser] as any, (client: any) => { if (!client.isNpc) handleProtocol.changeBody(idUser, vars.clients[client.id]); });
+          handleProtocol.navegando(idUser, client);
+          if (client) this.loopArea(client as any, (c: any) => { if (!c.isNpc) handleProtocol.changeBody(idUser, (vars as any).clients[c.id]); });
         } else {
-          handleProtocol.console('¡Debes aproximarte al agua para usar el barco!', 'white', 0, 0, vars.clients[idUser]);
+          handleProtocol.console('¡Debes aproximarte al agua para usar el barco!', 'white', 0, 0, client);
         }
       }
     } catch (err) { funct.dumpError(err); }

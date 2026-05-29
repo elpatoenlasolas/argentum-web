@@ -17,26 +17,38 @@ const characterService = new CharacterService();
 // Lazy imports para evitar circulares
 function getGame() {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  return require('./game') as {
+    try { return require('./game') as {
     closeForce: (id: string) => void;
     getFreeSpace: (ws: WebSocket, map: number, x: number, y: number) => { x: number; y: number };
     setNewAreas: (ws: WebSocket) => void;
     limpiarItemsNewbie: (idUser: string, sendPackets?: boolean) => void;
   };
-}
+    } catch (err) {
+      try { return require('./game.ts'); } catch {}
+      try { return require('./game.js'); } catch {}
+      return {} as any;
+    }
+  }
 function getSocket() {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  return require('./socket') as { send: (ws: WebSocket) => void; getIp: (ws: WebSocket) => string };
-}
+    try { return require('./socket') as { send: (ws: WebSocket) => void; getIp: (ws: WebSocket) => string }; }
+    catch (err) { try { return require('./socket.ts'); } catch {} try { return require('./socket.js'); } catch {} return {} as any; }
+  }
+  
 function getHandleProtocol() {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  return require('./handleProtocol') as {
+    try { return require('./handleProtocol') as {
     console: (msg: string, color: string, bold: number, italica: number, client: WebSocket | any, isPrivate?: boolean) => void;
     error: (msg: string, ws: WebSocket) => void;
     sendMyCharacter: (pj: Personaje) => void;
     actOnline: (n: number) => void;
   };
-}
+    } catch (err) {
+      try { return require('./handleProtocol.ts'); } catch {}
+      try { return require('./handleProtocol.js'); } catch {}
+      return {} as any;
+    }
+  }
 
 function disconnectAllCharacters(ws: WebSocket, account: { _id: string }): void {
   const game = getGame();

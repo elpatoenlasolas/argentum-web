@@ -89,6 +89,7 @@ export const serverPacketID = {
   retirarBovedaOro: 22,
   assignSkillPoint: 23,
   requestOcultar:   24,
+  dragItemEnInventario: 25,
 } as const;
 
 // ─── Utility types ────────────────────────────────────────────────────────────

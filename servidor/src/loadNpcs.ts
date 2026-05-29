@@ -7,11 +7,13 @@ import npcsInMap from './jsons/npcsInMap.json';
 // Lazy import para evitar circular entre loadNpcs ↔ npcs ↔ game
 function getNpcs() {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  return require('./npcs') as { createNpc: () => Npc };
+  try { return require('./npcs') as { createNpc: () => Npc }; }
+  catch (err) { try { return require('./npcs.ts'); } catch {} try { return require('./npcs.js'); } catch {} return {} as any; }
 }
 function getGame() {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  return require('./game') as { legalPos: (x: number, y: number, map: number, water: boolean) => boolean };
+  try { return require('./game') as { legalPos: (x: number, y: number, map: number, water: boolean) => boolean }; }
+  catch (err) { try { return require('./game.ts'); } catch {} try { return require('./game.js'); } catch {} return {} as any; }
 }
 
 let _npcIdCounter = 1;
