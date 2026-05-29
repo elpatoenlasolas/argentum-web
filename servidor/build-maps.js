@@ -5,6 +5,8 @@ const path = require('path');
 const MAPS_DIR = path.join(__dirname, 'mapas');
 const OUT_DIR = path.join(__dirname, '..', 'cliente', 'public', 'static', 'mapas');
 const OUT_PATH = path.join(OUT_DIR, 'all-maps.json');
+const SHARD_COUNT = 8;
+const MANIFEST_PATH = path.join(OUT_DIR, 'all-maps-manifest.json');
 
 function loadMap(n) {
   const p = path.join(MAPS_DIR, `mapa_${n}.json`);
@@ -16,6 +18,21 @@ function saveAllMaps(allMaps) {
   if (!fs.existsSync(OUT_DIR)) fs.mkdirSync(OUT_DIR, { recursive: true });
   fs.writeFileSync(OUT_PATH, JSON.stringify(allMaps, null, 2), 'utf8');
   console.log('Wrote', OUT_PATH);
+}
+
+function saveShards(shards) {
+  if (!fs.existsSync(OUT_DIR)) fs.mkdirSync(OUT_DIR, { recursive: true });
+  const manifest = { shards: [], count: 0 };
+  for (let i = 0; i < SHARD_COUNT; i++) {
+    const fname = `all-maps-${i}.json`;
+    const outPath = path.join(OUT_DIR, fname);
+    fs.writeFileSync(outPath, JSON.stringify(shards[i] || {}, null, 2), 'utf8');
+    manifest.shards.push(fname);
+    manifest.count += Object.keys(shards[i] || {}).length;
+    console.log('Wrote', outPath);
+  }
+  fs.writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2), 'utf8');
+  console.log('Wrote', MANIFEST_PATH);
 }
 
 function removeObjInfoForMaps(mapsToFix = []) {
@@ -40,6 +57,7 @@ function removeObjInfoForMaps(mapsToFix = []) {
 
 function buildAllMaps() {
   const all = {};
+  const shards = Array.from({ length: SHARD_COUNT }, () => ({}));
   for (let n = 1; n <= 290; n++) {
     const tiles = loadMap(n);
     if (!tiles) continue;
@@ -59,8 +77,14 @@ function buildAllMaps() {
       }
     }
     all[n] = clientTiles;
+    // assign to shard by interleaved distribution
+    const shardIndex = n % SHARD_COUNT;
+    shards[shardIndex][n] = clientTiles;
   }
+  // also write a monolithic file for compatibility if needed
   saveAllMaps(all);
+  // write shards + manifest
+  saveShards(shards);
 }
 
 // Run fixes

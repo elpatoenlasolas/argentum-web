@@ -24,6 +24,24 @@ import path from 'path';
 
 const MAPAS_SERVER_DIR = path.join(__dirname, '../../mapas');
 const ALL_MAPS_PATH = path.join(__dirname, '../../../cliente/public/static/mapas/all-maps.json');
+const ALL_MAPS_MANIFEST = path.join(__dirname, '../../../cliente/public/static/mapas/all-maps-manifest.json');
+
+function loadAllMapsMerged(): Record<string, any> {
+  // If a manifest exists, load shards listed there; otherwise fallback to single all-maps.json
+  if (fs.existsSync(ALL_MAPS_MANIFEST)) {
+    const manifest = JSON.parse(fs.readFileSync(ALL_MAPS_MANIFEST, 'utf8'));
+    const merged = {};
+    for (const shardName of manifest.shards || []) {
+      const shardPath = path.join(__dirname, '../../../cliente/public/static/mapas', shardName);
+      if (!fs.existsSync(shardPath)) continue;
+      const shard = JSON.parse(fs.readFileSync(shardPath, 'utf8'));
+      Object.assign(merged, shard);
+    }
+    return merged;
+  }
+  if (fs.existsSync(ALL_MAPS_PATH)) return JSON.parse(fs.readFileSync(ALL_MAPS_PATH, 'utf8'));
+  return {};
+}
 const OBJS_PATH = path.join(__dirname, '../../../cliente/public/static/init/objs.json');
 
 const PORTAL_GRH_INDEX = 669;
@@ -98,15 +116,15 @@ describe('Bug 1 — Distinción portal vs borde mediante objInfo', () => {
 describe('Bug 2 — all-maps.json fusiona objInfo en campo `o`', () => {
   let allMaps: Record<string, any>;
 
-  it('all-maps.json debe existir y contener 290 mapas', () => {
-    expect(fs.existsSync(ALL_MAPS_PATH)).toBe(true);
-    allMaps = JSON.parse(fs.readFileSync(ALL_MAPS_PATH, 'utf8'));
-    const count = Object.keys(allMaps).length;
+  it('all-maps.json debe existir y contener 290 mapas (shards o single)', () => {
+    const merged = loadAllMapsMerged();
+    const count = Object.keys(merged).length;
     expect(count).toBe(290);
+    allMaps = merged;
   });
 
   it('el tile en mapa 34 (x=55, y=79) NO debe tener campo `o` en all-maps.json (portal eliminado)', () => {
-    allMaps = allMaps ?? JSON.parse(fs.readFileSync(ALL_MAPS_PATH, 'utf8'));
+    allMaps = allMaps ?? loadAllMapsMerged();
     const map34 = allMaps[34] ?? allMaps['34'];
     expect(map34).toBeDefined();
     const tile = map34[79]?.[55];
@@ -117,7 +135,7 @@ describe('Bug 2 — all-maps.json fusiona objInfo en campo `o`', () => {
   });
 
   it('tiles de borde en mapa 1 con SOLO tileExit NO deben tener `o` en all-maps.json', () => {
-    allMaps = allMaps ?? JSON.parse(fs.readFileSync(ALL_MAPS_PATH, 'utf8'));
+    allMaps = allMaps ?? loadAllMapsMerged();
     const serverMap1 = loadServerMap(1);
     const clientMap1 = allMaps[1] ?? allMaps['1'];
     expect(clientMap1).toBeDefined();
@@ -136,7 +154,7 @@ describe('Bug 2 — all-maps.json fusiona objInfo en campo `o`', () => {
   });
 
   it('el total de tiles con campo `o` en all-maps.json debe coincidir con objInfo del servidor', () => {
-    allMaps = allMaps ?? JSON.parse(fs.readFileSync(ALL_MAPS_PATH, 'utf8'));
+    allMaps = allMaps ?? loadAllMapsMerged();
 
     let serverObjCount = 0;
     let clientObjCount = 0;

@@ -254,7 +254,7 @@ class Command {
             const { startSalirTimer } = require('./timers');
             startSalirTimer(
               ws.id,
-              (remaining) => { if (remaining > 0) handleProtocol.console(`[Servidor] Saliendo en ${remaining}...`, '#E69500', 0, 0, ws); },
+              (remaining: number) => { if (remaining > 0) handleProtocol.console(`[Servidor] Saliendo en ${remaining}...`, '#E69500', 0, 0, ws); },
               () => { if (v.personajes[ws.id]) game.closeForce(ws.id); },
               10,
             );

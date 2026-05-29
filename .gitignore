@@ -3,5 +3,8 @@ dist/
 .env
 .env.local
 .env.*.local
-*.log
-.DS_Storecliente/public/static/mapas/all-maps.json
+.log
+.DS_Store
+cliente/public/static/mapas/all-maps.json
+cliente/public/static/mapas/all-maps-*.json
+cliente/public/static/mapas/all-maps-manifest.json
