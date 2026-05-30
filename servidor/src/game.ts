@@ -979,7 +979,7 @@ class Game {
                   handleProtocol.sendCharacter(target); socket.send(ws);
                 }
               } else {
-                if ((target.movement == 3 || target.movement == 2) && !user.dead && !user.invisible) {
+                if ((target.movement == 3 || target.movement == 2) && !user.dead && !user.invisible && !user.oculto) {
                   if (vars.areaNpc[mapData.id] && vars.areaNpc[mapData.id].indexOf(ws.id) < 0) vars.areaNpc[mapData.id].push(ws.id);
                 }
                 handleProtocol.sendNpc(target); socket.send(ws);

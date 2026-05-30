@@ -7057,15 +7057,21 @@
   },
   {
     "mapNum": 62,
-    "y": 25,
-    "x": 59,
+    "y": 26,
+    "x": 47,
     "npcIndex": 91
   },
   {
     "mapNum": 62,
     "y": 29,
-    "x": 54,
+    "x": 50,
     "npcIndex": 95
+  },
+  {
+    "mapNum": 62,
+    "y": 31,
+    "x": 44,
+    "npcIndex": 941
   },
   {
     "mapNum": 62,
@@ -7075,12 +7081,6 @@
   },
   {
     "mapNum": 62,
-    "y": 33,
-    "x": 35,
-    "npcIndex": 79
-  },
-  {
-    "mapNum": 62,
     "y": 38,
     "x": 44,
     "npcIndex": 79
@@ -7088,44 +7088,50 @@
   {
     "mapNum": 62,
     "y": 38,
-    "x": 62,
+    "x": 54,
     "npcIndex": 31
   },
   {
     "mapNum": 62,
     "y": 38,
-    "x": 63,
+    "x": 55,
     "npcIndex": 32
   },
   {
     "mapNum": 62,
     "y": 38,
-    "x": 64,
+    "x": 56,
     "npcIndex": 39
   },
   {
     "mapNum": 62,
     "y": 44,
-    "x": 74,
+    "x": 62,
+    "npcIndex": 67
+  },
+  {
+    "mapNum": 62,
+    "y": 44,
+    "x": 66,
     "npcIndex": 152
   },
   {
     "mapNum": 62,
     "y": 45,
-    "x": 43,
+    "x": 34,
     "npcIndex": 91
   },
   {
     "mapNum": 62,
-    "y": 48,
-    "x": 64,
-    "npcIndex": 67
+    "y": 49,
+    "x": 63,
+    "npcIndex": 113
   },
   {
     "mapNum": 62,
-    "y": 49,
-    "x": 71,
-    "npcIndex": 113
+    "y": 55,
+    "x": 26,
+    "npcIndex": 943
   },
   {
     "mapNum": 62,
@@ -7135,38 +7141,50 @@
   },
   {
     "mapNum": 62,
+    "y": 56,
+    "x": 23,
+    "npcIndex": 79
+  },
+  {
+    "mapNum": 62,
     "y": 57,
-    "x": 44,
+    "x": 36,
     "npcIndex": 56
   },
   {
     "mapNum": 62,
     "y": 73,
-    "x": 67,
+    "x": 52,
+    "npcIndex": 938
+  },
+  {
+    "mapNum": 62,
+    "y": 73,
+    "x": 59,
     "npcIndex": 80
   },
   {
     "mapNum": 62,
     "y": 74,
-    "x": 47,
+    "x": 39,
     "npcIndex": 69
   },
   {
     "mapNum": 62,
     "y": 80,
-    "x": 61,
+    "x": 53,
     "npcIndex": 43
   },
   {
     "mapNum": 62,
     "y": 80,
-    "x": 69,
+    "x": 61,
     "npcIndex": 62
   },
   {
     "mapNum": 62,
     "y": 81,
-    "x": 32,
+    "x": 19,
     "npcIndex": 91
   },
   {

@@ -26,6 +26,8 @@ export class Game {
       if (objItem?.proyectil && items[idPos]?.equipped) {
         useGameStore.getState().setCrosshair(true);
         this.config.itemSelected = items[idPos].idItem;
+        // Allow immediate ranged attack after selecting projectile (bypass leftover cooldown)
+        try { this.config.timeRangeStart = +Date.now() - this.config.rangeInterval - 1; } catch (e) {}
       } else {
         if (+Date.now() - this.config.timeItemStart > this.config.intervalItem) {
           this.config.timeItemStart = +Date.now();

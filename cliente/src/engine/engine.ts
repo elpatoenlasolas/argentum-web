@@ -64,6 +64,7 @@ export class Engine {
   private stepAudio: HTMLAudioElement | null = null;
   private stepToggle: boolean = false;
   private respawning: boolean = false;
+  private lastRespawnAt: number = 0;
 
   canvas: Record<CanvasLayer, CanvasLayerData> = {} as Record<CanvasLayer, CanvasLayerData>;
   private keydown: Record<number, boolean> = {};
@@ -177,6 +178,20 @@ export class Engine {
     this.pkg.writeByte(pos.y);
     this.config.ws.send(this.pkg.dataSend());
 
+    // Helper: resolve target tile for spells/ranged attacks.
+    // Previously we only checked the clicked tile and the tile above; expand
+    // the vertical window to also consider the tile below so spells/flechas
+    // have a higher chance to hit targets that are slightly offset vertically.
+    // Priority: clicked tile -> above -> below.
+    const resolveTargetTile = (p: { x: number; y: number }) => {
+      const map = this.inits.mapData[this.config.mapNumber];
+      const candidates = [ { x: p.x, y: p.y }, { x: p.x, y: p.y - 1 }, { x: p.x, y: p.y + 1 } ];
+      for (const c of candidates) {
+        if (c.y >= 1 && c.y <= 100 && map?.[c.y]?.[c.x] && map[c.y][c.x].id) return { x: c.x, y: c.y };
+      }
+      return { x: p.x, y: p.y };
+    };
+
     if (this.config.hechizoSelected) {
       useGameStore.getState().setCrosshair(false);
 
@@ -184,10 +199,11 @@ export class Engine {
         const spell = this.user.spells[this.config.hechizoSelected];
         if (spell && this.user.mana >= spell.manaRequired) {
           this.config.timeSpellStart = +Date.now();
+          const target = resolveTargetTile(pos);
           this.pkg.setPackageID(this.pkg.serverPacketID.attackSpell);
           this.pkg.writeByte(this.config.hechizoSelected);
-          this.pkg.writeByte(pos.x);
-          this.pkg.writeByte(pos.y);
+          this.pkg.writeByte(target.x);
+          this.pkg.writeByte(target.y);
           this.config.ws.send(this.pkg.dataSend());
         } else {
           this.game.writeConsole('No tiene suficiente mana.', 'gray');
@@ -203,9 +219,10 @@ export class Engine {
 
       if (+Date.now() - this.config.timeRangeStart > this.config.rangeInterval) {
         this.config.timeRangeStart = +Date.now();
+        const target = resolveTargetTile(pos);
         this.pkg.setPackageID(this.pkg.serverPacketID.attackRange);
-        this.pkg.writeByte(pos.x);
-        this.pkg.writeByte(pos.y);
+        this.pkg.writeByte(target.x);
+        this.pkg.writeByte(target.y);
         this.config.ws.send(this.pkg.dataSend());
         this.config.itemSelected = 0;
       } else {
@@ -254,19 +271,27 @@ export class Engine {
       pj.heading = heading;
       this.inits.mapData[this.config.mapNumber][pj.pos.y][pj.pos.x].id = this.user.id;
 
-      // Reset animation state to prevent visual jump on server correction
-      this.user.moving = false;
-      this.user.addtoUserPos.x = 0;
-      this.user.addtoUserPos.y = 0;
-      this.offsetCounterX = 0;
-      this.offsetCounterY = 0;
-      pj.moving = false;
-      pj.moveOffsetX = 0;
-      pj.moveOffsetY = 0;
-      pj.scrollDirectionX = 0;
-      pj.scrollDirectionY = 0;
+      // If we recently respawned, avoid force-resetting animation offsets —
+      // the client already preserved them to produce a smooth transition.
+      const now = Date.now();
+      if (now - this.lastRespawnAt < 800) {
+        // just update positions but keep animation state
+        this.renderBackground(this.offsetCounterX, this.offsetCounterY);
+      } else {
+        // Reset animation state to prevent visual jump on server correction
+        this.user.moving = false;
+        this.user.addtoUserPos.x = 0;
+        this.user.addtoUserPos.y = 0;
+        this.offsetCounterX = 0;
+        this.offsetCounterY = 0;
+        pj.moving = false;
+        pj.moveOffsetX = 0;
+        pj.moveOffsetY = 0;
+        pj.scrollDirectionX = 0;
+        pj.scrollDirectionY = 0;
 
-      this.renderBackground(0, 0);
+        this.renderBackground(0, 0);
+      }
     }
   };
 
@@ -289,6 +314,26 @@ export class Engine {
 
   hit = (): void => {
     this.config.timeHitStart = +Date.now();
+    // If equipped weapon is a projectile, prepare crosshair instead of firing immediately
+    try {
+      const items = this.user.items || {};
+      for (const k in items) {
+        const it = items[k];
+        if (it && it.equipped) {
+          const obj = this.inits.objs[it.idItem];
+          if (obj && obj.proyectil) {
+            useGameStore.getState().setCrosshair(true);
+            this.config.itemSelected = it.idItem;
+            try { this.config.timeRangeStart = +Date.now() - this.config.rangeInterval - 1; } catch (e) {}
+            // Inform server we prepared a ranged attack so it can register the prepare timestamp
+            this.pkg.setPackageID(this.pkg.serverPacketID.attackMele);
+            this.config.ws!.send(this.pkg.dataSend());
+            return;
+          }
+        }
+      }
+    } catch (e) { /* ignore client-side check errors */ }
+
     this.pkg.setPackageID(this.pkg.serverPacketID.attackMele);
     this.config.ws!.send(this.pkg.dataSend());
   };
@@ -1238,14 +1283,7 @@ export class Engine {
           this.pkg.writeByte(direccion);
           this.config.ws!.send(this.pkg.dataSend());
         }
-        // Auto-interact: if the blocked tile has an object (e.g. a door), send a click so server can open it
-        const blockedTile = this.inits.mapa[this.config.mapNumber]?.[tY]?.[tX];
-        if (blockedTile?.b && blockedTile?.o?.oi) {
-          this.pkg.setPackageID(this.pkg.serverPacketID.click);
-          this.pkg.writeByte(tX);
-          this.pkg.writeByte(tY);
-          this.config.ws!.send(this.pkg.dataSend());
-        }
+        // NOTE: removed auto-open-on-collision behavior — doors/objects must be opened by explicit click now.
       }
 
       this.timeWalk = +Date.now();
@@ -1437,6 +1475,7 @@ export class Engine {
   respawnMe = async (idPj: number | string, numMap: number, posX: number, posY: number): Promise<void> => {
     if (this.respawning) return;
     this.respawning = true;
+    this.lastRespawnAt = Date.now();
     try {
       const personaje = this.personajes[idPj];
       if (!personaje) return;
@@ -1445,14 +1484,26 @@ export class Engine {
         await this.inits.loadMap(numMap);
       }
 
-      // Reset movement animation state on any teleport
-      this.user.addtoUserPos.x = 0;
-      this.user.addtoUserPos.y = 0;
-      this.offsetCounterX = 0;
-      this.offsetCounterY = 0;
-      this.user.moving = false;
+      // Preserve current movement animation state to avoid visual jumps when
+      // teleporting across map boundaries. We'll keep the existing offsets and
+      // addtoUserPos values and restore them after the map swap so the final
+      // step animation can complete smoothly.
+      const prevAddto = { x: this.user.addtoUserPos.x, y: this.user.addtoUserPos.y };
+      const prevOffset = { x: this.offsetCounterX, y: this.offsetCounterY };
+      const prevMoving = this.user.moving;
 
       if (this.config.mapNumber !== numMap) {
+        // Smooth visual transition: fade canvases out, switch maps, render, then fade back in
+        try {
+          const canvases = this.refCanvas;
+          // apply quick fade out if possible
+          Object.values(canvases).forEach((c: any) => {
+            try { c.style.transition = 'opacity 120ms linear'; c.style.opacity = '0'; } catch (e) {}
+          });
+          // small pause to allow fade-out to be visible
+          await new Promise(res => setTimeout(res, 120));
+        } catch (e) { /* ignore fade errors */ }
+
         this.inits.mapData[this.config.mapNumber] = [];
         for (let y = 1; y <= 100; y++) {
           this.inits.mapData[this.config.mapNumber][y] = [];
@@ -1468,9 +1519,28 @@ export class Engine {
         personaje.pos.y = posY;
         this.inits.mapData[this.config.mapNumber][posY][posX].id = idPj;
 
-        await this.inits.preloadMapGraphics(numMap);
-        this.renderBackground(0, 0);
+        // Kick off preload but don't await it so we don't block player input
+        try { this.inits.preloadMapGraphics(numMap); } catch (e) { /* ignore */ }
+        // Restore previous offsets so the in-progress step animation continues
+        // seamlessly into the new map, preventing a backwards/forwards twitch.
+        this.offsetCounterX = prevOffset.x;
+        this.offsetCounterY = prevOffset.y;
+        this.user.addtoUserPos.x = prevAddto.x;
+        this.user.addtoUserPos.y = prevAddto.y;
+        this.user.moving = prevMoving;
+        // Allow immediate walking by resetting the walk throttle timestamp
+        this.timeWalk = Date.now() - this.config.timeWalkMS;
+        this.renderBackground(this.offsetCounterX, this.offsetCounterY);
         this.inits.loadAdjacentMaps(numMap);
+        // fade back in
+        try {
+          const canvases = this.refCanvas;
+          Object.values(canvases).forEach((c: any) => {
+            try { c.style.opacity = '1'; } catch (e) {}
+          });
+          // remove transition after a short delay
+          setTimeout(() => Object.values(canvases).forEach((c: any) => { try { c.style.transition = ''; } catch (e) {} }), 200);
+        } catch (e) { /* ignore */ }
       } else {
         this.inits.mapData[this.config.mapNumber][personaje.pos.y][personaje.pos.x].id = 0;
         this.user.pos.x = posX;
@@ -1478,7 +1548,15 @@ export class Engine {
         personaje.pos.x = posX;
         personaje.pos.y = posY;
         this.inits.mapData[this.config.mapNumber][posY][posX].id = idPj;
-        this.renderBackground(0, 0);
+        // Restore offsets for same-map teleports as well
+        this.offsetCounterX = prevOffset.x;
+        this.offsetCounterY = prevOffset.y;
+        this.user.addtoUserPos.x = prevAddto.x;
+        this.user.addtoUserPos.y = prevAddto.y;
+        this.user.moving = prevMoving;
+        // Allow immediate walking by resetting the walk throttle timestamp
+        this.timeWalk = Date.now() - this.config.timeWalkMS;
+        this.renderBackground(this.offsetCounterX, this.offsetCounterY);
       }
     } catch (err) {
       dumpError(err);

@@ -288,12 +288,13 @@ class HandleServer {
       const idItem = item.idItem;
       pkg.writeByte(Number(idPos));
       pkg.writeInt(idItem);
-      pkg.writeString(v.datObj[idItem].name);
+      const datObj = (v.datObj && v.datObj[idItem]) ? v.datObj[idItem] : {};
+      pkg.writeString(datObj.name || '');
       pkg.writeByte(item.equipped);
-      pkg.writeShort(v.datObj[idItem].grhIndex);
+      pkg.writeShort(datObj.grhIndex || 0);
       pkg.writeShort(item.cant);
-      pkg.writeInt(v.datObj[idItem].valor);
-      pkg.writeByte(v.datObj[idItem].objType);
+      pkg.writeInt(datObj.valor || 0);
+      pkg.writeByte(datObj.objType || 0);
       pkg.writeByte(itemValidUser(character.id, idItem));
       pkg.writeString(dataObj(idItem));
     }
@@ -303,12 +304,12 @@ class HandleServer {
       for (const idPos in character.spells) {
         const spell = character.spells[idPos];
         const idSpell = spell.idSpell;
-        const datSpell = v.datSpell[idSpell];
+        const datSpell = (v.datSpell && v.datSpell[idSpell]) ? v.datSpell[idSpell] : {};
         pkg.writeByte(Number(idPos));
         pkg.writeShort(idSpell);
-        pkg.writeString(datSpell.name);
-        pkg.writeShort(datSpell.manaRequired);
-        pkg.writeShort(datSpell.minSkill);
+        pkg.writeString(datSpell.name || '');
+        pkg.writeShort(datSpell.manaRequired || 0);
+        pkg.writeShort(datSpell.minSkill || 0);
         pkg.writeString(datSpell.desc || '');
       }
     }
@@ -456,29 +457,35 @@ class HandleServer {
     const user = v.personajes[idUser];
     const npc = v.npcs[idNpc];
     pkg.setPackageID(pkg.clientPacketID.openTrade);
-    pkg.writeByte(Object.keys(npc.objs).length);
-    for (const indexObj in npc.objs) {
-      const item = npc.objs[indexObj];
+    // NPC sell list: only include items that have valid datObj entries
+    const npcObjs = (Object.values(npc.objs || {}) as any[]).filter((it: any) => v.datObj && v.datObj[it.item]);
+    pkg.writeByte(npcObjs.length);
+    for (const item of npcObjs) {
       const objItem = v.datObj[item.item];
-      pkg.writeShort(objItem.grhIndex);
-      pkg.writeString(objItem.name);
-      pkg.writeShort(item.cant);
-      pkg.writeInt(objItem.valor);
+      pkg.writeShort(objItem.grhIndex || 0);
+      pkg.writeString(objItem.name || '');
+      pkg.writeShort(item.cant || 0);
+      pkg.writeInt(objItem.valor || 0);
       pkg.writeByte(itemValidUser(idUser, item.item));
       pkg.writeString(dataObj(item.item));
     }
-    pkg.writeByte(Object.keys(user.inv).length);
-    for (const idPos in user.inv) {
+    // User inventory: only include items with datObj entries
+    const invKeys = Object.keys(user.inv || {}).filter(k => {
+      const it = user.inv[k];
+      return it && v.datObj && v.datObj[it.idItem];
+    });
+    pkg.writeByte(invKeys.length);
+    for (const idPos of invKeys) {
       const itemUser = user.inv[idPos];
-      const idItem = itemUser.idItem;
-      pkg.writeShort(v.datObj[idItem].grhIndex);
-      pkg.writeString(v.datObj[idItem].name);
-      pkg.writeShort(itemUser.cant);
-      pkg.writeInt(parseInt(String(v.datObj[idItem].valor / 3)));
-      pkg.writeByte(itemUser.equipped);
-      pkg.writeByte(Number(idPos));
-      pkg.writeByte(itemValidUser(idUser, idItem));
-      pkg.writeString(dataObj(idItem));
+      const dat = v.datObj[itemUser.idItem] || {};
+      pkg.writeShort(dat.grhIndex || 0);
+      pkg.writeString(dat.name || '');
+      pkg.writeShort(itemUser.cant || 0);
+      pkg.writeInt(parseInt(String((dat.valor || 0) / 3)));
+      pkg.writeByte(itemUser.equipped ? 1 : 0);
+      pkg.writeByte(parseInt(String(idPos)));
+      pkg.writeByte(itemValidUser(idUser, itemUser.idItem));
+      pkg.writeString(dataObj(itemUser.idItem));
     }
     getSocket().send(client);
   }

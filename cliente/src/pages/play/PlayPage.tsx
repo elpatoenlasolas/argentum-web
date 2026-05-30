@@ -60,7 +60,6 @@ const NAME_KEY_CODE = {
   agarrar: 6,
   tirar: 7,
   equipar: 8,
-  robar: 10,
   seguro: 11,
   meditar: 12,
   ocultar: 13,
@@ -76,7 +75,6 @@ const DEFAULT_KEYS: KeyCodeDefault = {
   [NAME_KEY_CODE.agarrar]: 71,
   [NAME_KEY_CODE.tirar]: 84,
   [NAME_KEY_CODE.equipar]: 69,
-  [NAME_KEY_CODE.robar]: 82,
   [NAME_KEY_CODE.seguro]: 70,
   [NAME_KEY_CODE.meditar]: 77,
   [NAME_KEY_CODE.ocultar]: 72,
@@ -460,9 +458,11 @@ export default function PlayPage() {
           const { user: storeUser } = useGameStore.getState();
           if (hit.spellId) {
             if ((instances as any).user.maxMana > 0) {
-              config.hechizoSelected = hit.spellId;
-              useGameStore.getState().setCrosshair(true);
-              game.writeConsole('Haz click sobre el objetivo...', 'gray');
+                  config.hechizoSelected = hit.spellId;
+                  useGameStore.getState().setCrosshair(true);
+                  // Allow immediate cast after selecting macro (bypass leftover cooldown)
+                  try { config.timeSpellStart = +Date.now() - config.intervalSpell - 1; } catch (e) {}
+                  game.writeConsole('Haz click sobre el objetivo...', 'gray');
             }
           } else if (hit.itemId) {
             const items = storeUser.items as any;
@@ -733,6 +733,8 @@ export default function PlayPage() {
     if (!instances || !instances.user.maxMana) return;
     instances.config.hechizoSelected = sp;
     useGameStore.getState().setCrosshair(true);
+    // Allow immediate cast (reset spell timer relative to interval)
+    try { instances.config.timeSpellStart = +Date.now() - instances.config.intervalSpell - 1; } catch (e) {}
     instances.game.writeConsole('Haz click sobre el objetivo...', 'gray');
   };
 
@@ -766,13 +768,42 @@ export default function PlayPage() {
   // ── Keys config ───────────────────────────────────────────────────────────────
 
   const handleKeyDefault = (e: React.KeyboardEvent<HTMLInputElement>, keyType: number) => {
-    const keyCode = e.keyCode;
-    if (Object.values(tmpKeyCodeDefault).indexOf(keyCode) > -1) {
-      showToast('La tecla ya está asignada');
+    // Robust extraction of numeric keyCode (handles space and modern event shapes)
+    let keyCode = (e as any).keyCode || (e as any).which || 0;
+    if (!keyCode) {
+      const k = (e as any).key;
+      if (k === ' ') keyCode = 32;
+      else if (typeof k === 'string' && k.length === 1) keyCode = k.toUpperCase().charCodeAt(0);
+    }
+    const alreadyIndex = Object.keys(tmpKeyCodeDefault).find(k => tmpKeyCodeDefault[Number(k)] === keyCode);
+    if (alreadyIndex !== undefined && alreadyIndex !== null) {
+      // If the key is already assigned to another action, swap the assignments
+      const otherKeyType = Number(alreadyIndex);
+      const prevKey = tmpKeyCodeDefault[keyType] || 0;
+      const instances = engineRef.current as any;
+      let fromChar = '';
+      if (instances?.config?.keyCodeMap?.[keyCode]) fromChar = instances.config.keyCodeMap[keyCode];
+      else fromChar = String.fromCharCode(keyCode);
+      if (!fromChar || String(fromChar).trim() === '') fromChar = instances?.config?.keyCodeMap?.[32] || 'Space';
+      setTmpKeyCodeDefault(prev => {
+        const next = { ...prev } as Record<number, number>;
+        next[otherKeyType] = prevKey;
+        next[keyType] = keyCode;
+        return next;
+      });
+      setCharKeyCodeDefault(prev => {
+        const next: Record<number, string> = { ...prev };
+        const prevLabel = prev[keyType] || (prevKey ? String.fromCharCode(prevKey) : '');
+        next[otherKeyType] = prevLabel;
+        next[keyType] = fromChar;
+        return next;
+      });
     } else {
       const instances = engineRef.current as any;
-      let fromChar = String.fromCharCode(keyCode);
+      let fromChar = '';
       if (instances?.config?.keyCodeMap?.[keyCode]) fromChar = instances.config.keyCodeMap[keyCode];
+      else fromChar = String.fromCharCode(keyCode);
+      if (!fromChar || String(fromChar).trim() === '') fromChar = instances?.config?.keyCodeMap?.[32] || 'Space';
       setTmpKeyCodeDefault(prev => ({ ...prev, [keyType]: keyCode }));
       setCharKeyCodeDefault(prev => ({ ...prev, [keyType]: fromChar }));
     }
@@ -849,6 +880,7 @@ export default function PlayPage() {
             if (instances?.user.maxMana > 0) {
               instances.config.hechizoSelected = idPos;
               useGameStore.getState().setCrosshair(true);
+              try { instances.config.timeSpellStart = +Date.now() - instances.config.intervalSpell - 1; } catch (e) {}
               instances.game.writeConsole('Haz click sobre el objetivo...', 'gray');
             }
           }}
@@ -1525,6 +1557,7 @@ export default function PlayPage() {
                         if (instances?.user.maxMana > 0) {
                           instances.config.hechizoSelected = macro.spellId;
                           useGameStore.getState().setCrosshair(true);
+                          try { instances.config.timeSpellStart = +Date.now() - instances.config.intervalSpell - 1; } catch (e) {}
                           instances.game.writeConsole('Haz click sobre el objetivo...', 'gray');
                         }
                       } else if (macro.itemId) {
@@ -1548,7 +1581,17 @@ export default function PlayPage() {
                             value={keyLabel}
                             title="Presioná la tecla"
                             className={s.macroPopupKeyInput}
-                            onKeyUp={e => { e.preventDefault(); saveMacro(i, { key: (e as any).keyCode }); setTimeout(() => setEditingMacroIdx(i), 0); }}
+                            onKeyUp={e => {
+                              e.preventDefault();
+                              let kc = (e as any).keyCode || (e as any).which || 0;
+                              if (!kc) {
+                                const k = (e as any).key;
+                                if (k === ' ') kc = 32;
+                                else if (typeof k === 'string' && k.length === 1) kc = k.toUpperCase().charCodeAt(0);
+                              }
+                              if (kc) saveMacro(i, { key: kc });
+                              setTimeout(() => setEditingMacroIdx(i), 0);
+                            }}
                           />
                         </div>
                         <div className={s.macroPopupField}>

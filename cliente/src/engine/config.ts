@@ -83,7 +83,7 @@ export interface EngineConfig {
   // Key bindings
   nameKeyCode: {
     flechaArriba: 0; flechaAbajo: 1; flechaIzquierda: 2; flechaDerecha: 3;
-    usar: 4; atacar: 5; agarrar: 6; tirar: 7; equipar: 8; robar: 10; seguro: 11;
+    usar: 4; atacar: 5; agarrar: 6; tirar: 7; equipar: 8; seguro: 11;
   };
   keyCodeMap: Record<number, string>;
 
@@ -149,7 +149,7 @@ const config: EngineConfig = {
 
   nameKeyCode: {
     flechaArriba: 0, flechaAbajo: 1, flechaIzquierda: 2, flechaDerecha: 3,
-    usar: 4, atacar: 5, agarrar: 6, tirar: 7, equipar: 8, robar: 10, seguro: 11,
+    usar: 4, atacar: 5, agarrar: 6, tirar: 7, equipar: 8, seguro: 11,
   },
 
   keyCodeMap: {

@@ -37,9 +37,8 @@ const getHandleProtocol = makeLazy('./handleProtocol');
 // ── Constants ────────────────────────────────────────────────────────────────
 const MAX_BOVEDA_SLOTS = 20;
 const MAX_INV_SLOTS = 24;
-const MAX_USER_HECHIZOS = 35;
-const MAX_RANGE_ATTACK = 17; // tiles (bow/proyectile)
-const MAX_SPELL_RANGE = 13;  // tiles (spell)
+const MAX_USER_HECHIZOS = 46; // ajustado al número de hechizos en jsons/spells.json
+const MAX_RANGE_ATTACK = 35; // tiles (bow/proyectile)
 // ── Handlers ─────────────────────────────────────────────────────────────────
 
 function buyItem(ws: any) {
@@ -809,17 +808,16 @@ function attackMele(ws: any) {
     if (user.dead) { handleProtocol.console('Los muertos no pueden atacar.', 'white', 0, 0, ws); return; }
     if (user.meditar) { handleProtocol.console('Debes dejar de meditar para realizar esta acción.', 'white', 0, 0, ws); return; }
 
-    // Ataque a distancia revela o cancela ocultarse
-    if (user.hidingState === 'attempting') { game.cancelHideAttempt(ws.id, 'ataque'); }
-    else if (user.hidingState === 'hidden') { game.forceReveal(ws.id, 'ataque'); }
-
-    // Ataque es acción activa: interrumpe intento o revela
-    if (user.hidingState === 'attempting') { game.cancelHideAttempt(ws.id, 'ataque'); }
-    else if (user.hidingState === 'hidden') { game.forceReveal(ws.id, 'ataque'); }
-
+    // Con arco equipado: marcar preparación para ataque a distancia en vez de
+    // disparar inmediatamente. El cliente envía `attackMele` para indicar que
+    // preparó, y luego al click enviar `attackRange` con coordenadas.
     const itemWeapon = user.inv[user.idItemWeapon];
-    if (itemWeapon && v.datObj[itemWeapon.idItem].proyectil) {
-      handleProtocol.console('No puedes usar esta arma así.', 'white', 0, 0, ws); return;
+    if (itemWeapon && v.datObj[itemWeapon.idItem]?.proyectil) {
+      if (!user.idItemArrow) { handleProtocol.console('No tienes flechas equipadas.', 'white', 0, 0, ws); return; }
+      user.preparingRangeAt = +Date.now();
+      // record last range-hit time so immediate follow-up `attackRange` is accepted
+      user.hitRange = +Date.now();
+      return;
     }
 
     if (user.hit.hits >= 10) {
@@ -829,13 +827,15 @@ function attackMele(ws: any) {
     }
     user.hit.hits++;
 
-    if (+Date.now() - user.hitTimer < 1000) return;
+    // Fixed melee cooldown
+    const MELEE_COOLDOWN_MS = 600;
+    if (+Date.now() - user.hitTimer < MELEE_COOLDOWN_MS) return;
     user.hitTimer = +Date.now();
 
     const px = user.pos.x, py = user.pos.y;
     const ph = user.heading;
 
-    let recibe: any = '';
+    let recibe: string | undefined;
     switch (ph) {
       case 1: recibe = v.mapData[user.map][py - 1]?.[px]?.id; break;
       case 2: recibe = v.mapData[user.map][py + 1]?.[px]?.id; break;
@@ -846,7 +846,6 @@ function attackMele(ws: any) {
 
     const pjSelected = v.personajes[recibe] || v.npcs[recibe];
     if (!pjSelected) return;
-    // CRITICO 4: Validar que el target esté realmente adyacente (distancia Manhattan <= 1)
     if (Math.abs(pjSelected.pos.x - user.pos.x) + Math.abs(pjSelected.pos.y - user.pos.y) > 1) return;
     if (pjSelected.dead) { handleProtocol.console('No puedes atacar a un usuario muerto.', 'white', 0, 0, ws); return; }
     if (!pjSelected.isNpc && pjSelected.invisible) { handleProtocol.console('No puedes atacar a un personaje invisible.', 'white', 0, 0, ws); return; }
@@ -855,8 +854,6 @@ function attackMele(ws: any) {
     game.loopArea(ws, (target: any) => {
       if (!target.isNpc) handleProtocol.playSound(ws.id, v.arSounds.SND_SWING, v.clients[target.id]);
     });
-
-    // (intentionally left blank) attacking no longer cancels invisibility
 
     if (pjSelected.hp > 0) {
       const dmg = pjSelected.isNpc ? game.userDmgNpc(ws.id, pjSelected.id) : game.userDmgUser(ws.id, pjSelected.id);
@@ -876,7 +873,7 @@ function attackMele(ws: any) {
 function attackRange(ws: any) {
   try {
     const handleProtocol = getHandleProtocol();
-    const game = getGame();
+    const game = getGame(); // FIX 3: eliminada la redeclaración interna
     const respawn = getRespawn();
     const v = vars as any;
 
@@ -891,7 +888,6 @@ function attackRange(ws: any) {
     if (!obj.proyectil) return;
     if (!user.idItemArrow) { handleProtocol.console('No tienes flechas equipadas.', 'white', 0, 0, ws); return; }
 
-    // ALTO 1: Timer y contador propios para flechas (separado de hechizos)
     if (!user.bow) user.bow = { lanzados: 0, startTimer: +Date.now() };
     if (user.bow.lanzados >= 10) {
       const ms = +Date.now() - user.bow.startTimer;
@@ -900,34 +896,44 @@ function attackRange(ws: any) {
     }
     user.bow.lanzados++;
     if (!user.hitRange) user.hitRange = 0;
-    if (+Date.now() - user.hitRange < 750) return;
+    // Fixed range cooldown
+    const RANGE_COOLDOWN_MS = 1200;
+    // expose for test verification
+    user.rangeCooldownMs = RANGE_COOLDOWN_MS;
+    if (+Date.now() - user.hitRange < RANGE_COOLDOWN_MS) return;
     user.hitRange = +Date.now();
- 
-    // Consumir una flecha al disparar (incluso si falla el tiro)
-    try {
-      const game = getGame();
-      if (user.idItemArrow) game.quitarUserInvItem(ws.id, user.idItemArrow, 1);
-    } catch (e) { /* ignore */ }
 
-    // (intentionally left blank) attacking no longer cancels invisibility
+    // Require a recent prepare timestamp from `attackMele` (client prepares)
+    const prepAt = user.preparingRangeAt || 0;
+    if (!prepAt || (+Date.now() - prepAt) > 5000) {
+      handleProtocol.console('No puedes usar esta arma asi', 'white', 0, 0, ws);
+      return;
+    }
+    // consume the prepare flag once used
+    delete user.preparingRangeAt;
 
     const pos = { x: pkg.getByte(), y: pkg.getByte() };
     if (!putils.isValidCoord(pos.x, pos.y)) return;
-    // Distancia máxima de ataque a distancia
     if (Math.max(Math.abs(pos.x - user.pos.x), Math.abs(pos.y - user.pos.y)) > MAX_RANGE_ATTACK) {
       handleProtocol.console('Estás demasiado lejos del objetivo.', 'white', 0, 0, ws); return;
     }
 
     const mapRows = v.mapData[user.map];
     if (!mapRows || !mapRows[pos.y]) return;
-    // ALTO 4: Sin fallback Y+1 — evita golpear targets no apuntados
     const tileSelected = mapRows[pos.y][pos.x];
-    if (!tileSelected || !tileSelected.id) { user.spellsErrados++; return; }
 
+    // FIX 2 (range): validar target ANTES de consumir la flecha
+    if (!tileSelected || !tileSelected.id) { user.spellsErrados++; return; }
     const pjSelectedRange = v.personajes[tileSelected.id] || v.npcs[tileSelected.id];
     if (!pjSelectedRange) { user.spellsErrados++; return; }
     if (pjSelectedRange.dead) { handleProtocol.console('No puedes atacar a un usuario muerto.', 'white', 0, 0, ws); return; }
     if (pjSelectedRange.isNpc && v.npcs[pjSelectedRange.id]?.movement !== 3) { handleProtocol.console('No puedes atacar a este personaje.', 'white', 0, 0, ws); return; }
+
+    // Consumir flecha una vez validado el target
+    try {
+      if (user.idItemArrow) game.quitarUserInvItem(ws.id, user.idItemArrow, 1);
+    } catch (e) { /* ignore */ }
+
     if (pjSelectedRange.hp > 0) {
       const dmg = pjSelectedRange.isNpc ? game.userDmgNpc(ws.id, pjSelectedRange.id) : game.userDmgUser(ws.id, pjSelectedRange.id);
       if (dmg) {
@@ -980,7 +986,6 @@ function attackSpell(ws: any) {
 
     const pos = { x: pkg.getByte(), y: pkg.getByte() };
     if (pos.x < 0 || pos.x > 100 || pos.y < 0 || pos.y > 100) return;
-    // Nota: la comprobación de rango se delega a la resolución en server (resolveSpell)
 
     // Hechizos de invocación (type 4)
     if (Number(datSpell.type) === 4) {
@@ -1003,7 +1008,6 @@ function attackSpell(ws: any) {
       if (!spawnPos) { handleProtocol.console('No hay espacio para invocar el elemental.', 'white', 0, 0, ws); return; }
 
       const newNpc = npcs.createNpc();
-      // MEDIO 4: Evitar colisión de ID con NPC o personaje existente
       let newNpcId = login.createId();
       while (v.npcs[newNpcId] || v.personajes[newNpcId]) newNpcId = login.createId();
       newNpc.id = newNpcId;
@@ -1021,14 +1025,15 @@ function attackSpell(ws: any) {
       return;
     }
 
-    // ALTO 4: Sin fallback Y+1 en hechizos — evita golpear targets no apuntados
     const tileSelectedSpell = v.mapData[user.map][pos.y]?.[pos.x];
     if (!tileSelectedSpell || !tileSelectedSpell.id) { user.spellsErrados++; return; }
 
-    // === LOCK DEL TARGET AL RECIBIR EL PAQUETE ===
-    const targetId = tileSelectedSpell.id;
+    // FIX 5: validar rango antes de iniciar el casteo
+    if (Math.max(Math.abs(pos.x - user.pos.x), Math.abs(pos.y - user.pos.y)) > MAX_RANGE_ATTACK) {
+      handleProtocol.console('Estás demasiado lejos del objetivo.', 'white', 0, 0, ws); return;
+    }
 
-    // Guardar el lock en el user para que el manager lo resuelva más tarde
+    const targetId = tileSelectedSpell.id;
     user.spellCasting = {
       idSpell,
       targetId,
@@ -1037,7 +1042,6 @@ function attackSpell(ws: any) {
       startedAt: Date.now()
     };
 
-    // Iniciar el casteo (game se encargará de programar la resolución)
     game.startSpellCasting(ws.id, idSpell, pos.x, pos.y);
     return;
   } catch (err) { funct.dumpError(err); }

@@ -453,7 +453,7 @@ class Npcs {
             if (mapData?.id) {
               const newUserID = mapData.id;
               const target = v.personajes[newUserID];
-              if (target && v.areaNpc[idNpc] && v.areaNpc[idNpc].indexOf(newUserID) < 0) {
+              if (target && !target.oculto && v.areaNpc[idNpc] && v.areaNpc[idNpc].indexOf(newUserID) < 0) {
                 v.areaNpc[idNpc].push(newUserID);
                 handleProtocol.sendNpc(npc);
                 socket.send(v.clients[newUserID]);
@@ -499,12 +499,21 @@ class Npcs {
   deleteUserToAllNpcs(idUser: string) {
     try {
       const game = getGame();
-      game.loopArea(vars.clients[idUser], (target: any) => {
-        if (target.isNpc && vars.areaNpc[target.id]) {
-          const index = vars.areaNpc[target.id].indexOf(idUser);
-          if (index > -1) vars.areaNpc[target.id].splice(index, 1);
-        }
-      });
+      // Remove user from any npc area lists they may appear in (defensive)
+      for (const nid in vars.areaNpc) {
+        const arr = vars.areaNpc[nid] as any[];
+        const idx = arr.indexOf(idUser);
+        if (idx > -1) arr.splice(idx, 1);
+      }
+      // Also attempt the original localized loopArea removal for compatibility
+      try {
+        game.loopArea(vars.clients[idUser], (target: any) => {
+          if (target.isNpc && vars.areaNpc[target.id]) {
+            const index = vars.areaNpc[target.id].indexOf(idUser);
+            if (index > -1) vars.areaNpc[target.id].splice(index, 1);
+          }
+        });
+      } catch (e) { /* ignore */ }
     } catch (err) { funct.dumpError(err); }
   }
 
