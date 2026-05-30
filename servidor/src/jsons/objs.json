@@ -442,6 +442,7 @@
       4,
       6,
       7,
+      9,
       10
     ],
     "indexAbierta": 0,
@@ -885,8 +886,7 @@
       2,
       3,
       4,
-      6,
-      7,
+      9,
       10
     ],
     "indexAbierta": 0,
@@ -1081,7 +1081,7 @@
     "grhIndex": 540,
     "anim": 0,
     "agarrable": 0,
-    "valor": 120,
+    "valor": 47,
     "minHit": 0,
     "maxHit": 0,
     "minDef": 0,
@@ -1110,7 +1110,7 @@
     "grhIndex": 541,
     "anim": 0,
     "agarrable": 0,
-    "valor": 25,
+    "valor": 22,
     "minHit": 0,
     "maxHit": 0,
     "minDef": 0,
@@ -1139,7 +1139,7 @@
     "grhIndex": 542,
     "anim": 0,
     "agarrable": 0,
-    "valor": 20,
+    "valor": 11,
     "minHit": 0,
     "maxHit": 0,
     "minDef": 0,
@@ -1168,7 +1168,7 @@
     "grhIndex": 543,
     "anim": 0,
     "agarrable": 0,
-    "valor": 180,
+    "valor": 47,
     "minHit": 0,
     "maxHit": 0,
     "minDef": 0,
@@ -3696,7 +3696,6 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
       8,
       5,
       6,
@@ -3704,8 +3703,7 @@
       3,
       4,
       9,
-      2,
-      10
+      2
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -3736,9 +3734,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
+      2,
       3,
       4,
-      2
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -3769,9 +3769,14 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
+      1,
+      2,
       3,
       4,
-      2
+      6,
+      7,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -3805,7 +3810,9 @@
       2,
       3,
       4,
-      6
+      6,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -3836,9 +3843,9 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
+      2,
       3,
-      4,
-      2
+      9
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -3905,7 +3912,9 @@
       2,
       3,
       4,
-      6
+      6,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -3939,7 +3948,10 @@
       2,
       3,
       4,
-      6
+      6,
+      7,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -3970,12 +3982,15 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7,
+      2,
+      3,
+      4,
       5,
       6,
-      11,
-      4
+      7,
+      9,
+      10,
+      11
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -4130,7 +4145,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -4741,8 +4765,7 @@
     "noSeCae": 0,
     "clasesPermitidas": [
       3,
-      4,
-      2
+      9
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -4888,7 +4911,15 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -4924,6 +4955,7 @@
       4,
       6,
       7,
+      9,
       10
     ],
     "indexAbierta": 0,
@@ -5573,7 +5605,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -5839,7 +5880,14 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -5898,7 +5946,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -6189,16 +6246,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      11,
-      9,
-      8,
-      2,
-      4,
-      5,
-      3,
-      1,
-      6,
-      10
+      7
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -7214,7 +7262,8 @@
     "noSeCae": 0,
     "clasesPermitidas": [
       3,
-      9
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -10484,14 +10533,14 @@
     "grhIndex": 680,
     "anim": 48,
     "agarrable": 0,
-    "valor": 23030,
+    "valor": 10000,
     "minHit": 0,
     "maxHit": 0,
-    "minDef": 32,
-    "maxDef": 39,
+    "minDef": 30,
+    "maxDef": 37,
     "newbie": 0,
     "proyectil": 0,
-    "noSeCae": 1,
+    "noSeCae": 0,
     "clasesPermitidas": [
       4
     ],
@@ -10515,7 +10564,7 @@
     "grhIndex": 693,
     "anim": 79,
     "agarrable": 0,
-    "valor": 10500,
+    "valor": 7500,
     "minHit": 0,
     "maxHit": 0,
     "minDef": 15,
@@ -10594,8 +10643,6 @@
       2,
       3,
       4,
-      6,
-      7,
       9,
       10
     ],
@@ -10781,6 +10828,7 @@
       4,
       6,
       7,
+      9,
       10
     ],
     "indexAbierta": 0,
@@ -10818,6 +10866,7 @@
       4,
       6,
       7,
+      9,
       10
     ],
     "indexAbierta": 0,
@@ -10849,13 +10898,8 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      2,
-      3,
       4,
-      6,
-      7,
-      10
+      6
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -10915,10 +10959,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      7,
       2,
-      6,
-      1
+      3,
+      4,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -10949,15 +10994,6 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      11,
-      1,
-      8,
-      2,
-      4,
-      5,
-      3,
-      6,
-      7,
       10
     ],
     "indexAbierta": 0,
@@ -11018,14 +11054,14 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      3,
-      8,
-      9,
-      4,
-      11,
       1,
+      2,
+      3,
       5,
-      10
+      6,
+      7,
+      8,
+      11
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -11230,7 +11266,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1
+      2,
+      3,
+      4,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -11367,16 +11407,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      11,
-      9,
-      8,
-      2,
-      4,
-      5,
-      3,
-      6,
-      7,
-      10
+      1
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -11551,7 +11582,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -11581,8 +11621,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
+      2,
       3,
-      9
+      4,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -11645,8 +11688,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
+      2,
       3,
-      9
+      4,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -11825,10 +11871,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7,
+      2,
+      3,
+      4,
       5,
-      6
+      9
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -11860,8 +11907,11 @@
     "noSeCae": 0,
     "clasesPermitidas": [
       1,
-      7,
+      4,
       5,
+      6,
+      7,
+      9,
       11
     ],
     "indexAbierta": 0,
@@ -11924,10 +11974,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7,
+      2,
+      3,
+      4,
       5,
-      6
+      9
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -12032,6 +12083,7 @@
       3,
       4,
       6,
+      7,
       9,
       10
     ],
@@ -12064,10 +12116,8 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      2,
       3,
-      4,
-      6
+      9
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -13670,6 +13720,7 @@
       4,
       6,
       7,
+      9,
       10
     ],
     "indexAbierta": 0,
@@ -13758,7 +13809,16 @@
     "newbie": 1,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -13787,7 +13847,16 @@
     "newbie": 1,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -13816,7 +13885,16 @@
     "newbie": 1,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -13845,7 +13923,16 @@
     "newbie": 1,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -14194,8 +14281,12 @@
     "proyectil": 1,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7
+      2,
+      3,
+      4,
+      6,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -14226,8 +14317,10 @@
     "proyectil": 1,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7,
+      2,
+      3,
+      4,
+      9,
       11
     ],
     "indexAbierta": 0,
@@ -14259,8 +14352,13 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -14425,8 +14523,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
+      2,
       3,
-      9
+      4,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -14456,7 +14557,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -14486,15 +14596,8 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7,
-      5,
-      6,
-      2,
-      11,
-      4,
-      9,
-      10
+      3,
+      9
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -14525,7 +14628,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -14588,9 +14700,13 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      11,
-      7
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -14621,8 +14737,12 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7
+      2,
+      3,
+      4,
+      6,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -14653,10 +14773,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
       2,
-      6,
-      7
+      3,
+      4,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -14720,8 +14841,12 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7
+      2,
+      3,
+      4,
+      6,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -14747,13 +14872,12 @@
     "minHit": 0,
     "maxHit": 0,
     "minDef": 50,
-    "maxDef": 55,
+    "maxDef": 50,
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      3,
-      9
+      4
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -14784,6 +14908,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
+      2,
       3,
       9
     ],
@@ -14810,8 +14935,8 @@
     "valor": 56640,
     "minHit": 0,
     "maxHit": 0,
-    "minDef": 42,
-    "maxDef": 47,
+    "minDef": 45,
+    "maxDef": 50,
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
@@ -15025,11 +15150,7 @@
     "clasesPermitidas": [
       2,
       3,
-      4,
-      6,
-      7,
-      9,
-      10
+      9
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -15060,7 +15181,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -15090,7 +15220,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -15120,7 +15259,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -15151,7 +15299,6 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
       2,
       3,
       4,
@@ -15189,7 +15336,13 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -15259,7 +15412,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -15289,7 +15451,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -15320,7 +15491,13 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      3
+      1,
+      2,
+      4,
+      6,
+      7,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -15352,7 +15529,13 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      3
+      1,
+      2,
+      4,
+      6,
+      7,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -15384,8 +15567,12 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      3
+      2,
+      4,
+      6,
+      7,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -15547,18 +15734,18 @@
     "grhIndex": 796,
     "anim": 130,
     "agarrable": 0,
-    "valor": 20000,
+    "valor": 25000,
     "minHit": 0,
     "maxHit": 0,
-    "minDef": 30,
-    "maxDef": 35,
+    "minDef": 35,
+    "maxDef": 40,
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
       2,
-      3
+      6,
+      7
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -15589,14 +15776,9 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
       2,
-      3,
-      4,
       6,
-      7,
-      9,
-      10
+      7
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -15628,10 +15810,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
       2,
-      6,
-      7
+      3,
+      4,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -15912,6 +16095,7 @@
       4,
       6,
       7,
+      9,
       10
     ],
     "indexAbierta": 0,
@@ -16303,35 +16487,6 @@
     "minDefMag": 0,
     "maxDefMag": 0
   },
-  "543": {
-    "name": "Red de Pesca",
-    "objType": 2,
-    "tipoPocion": 0,
-    "minModificador": 0,
-    "maxModificador": 0,
-    "grhIndex": 844,
-    "anim": 0,
-    "agarrable": 0,
-    "valor": 5000,
-    "minHit": 0,
-    "maxHit": 0,
-    "minDef": 0,
-    "maxDef": 0,
-    "newbie": 0,
-    "proyectil": 0,
-    "noSeCae": 0,
-    "clasesPermitidas": [],
-    "indexAbierta": 0,
-    "indexCerrada": 0,
-    "llave": 0,
-    "cerrada": 0,
-    "spellIndex": 0,
-    "razaEnana": 0,
-    "apu": 0,
-    "staffDamageBonus": 0,
-    "minDefMag": 0,
-    "maxDefMag": 0
-  },
   "544": {
     "name": "Pez Dorado",
     "objType": 1,
@@ -16555,15 +16710,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      11,
-      1,
-      8,
-      2,
-      4,
-      5,
       3,
-      6,
-      7,
       10
     ],
     "indexAbierta": 0,
@@ -16595,15 +16742,6 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      11,
-      1,
-      8,
-      2,
-      4,
-      5,
-      3,
-      6,
-      7,
       10
     ],
     "indexAbierta": 0,
@@ -16706,35 +16844,6 @@
     "minDefMag": 0,
     "maxDefMag": 0
   },
-  "556": {
-    "name": "Espada Mata Dragones NatOs",
-    "objType": 2,
-    "tipoPocion": 0,
-    "minModificador": 0,
-    "maxModificador": 0,
-    "grhIndex": 716,
-    "anim": 65,
-    "agarrable": 0,
-    "valor": 188000,
-    "minHit": 1000,
-    "maxHit": 1000,
-    "minDef": 0,
-    "maxDef": 0,
-    "newbie": 0,
-    "proyectil": 0,
-    "noSeCae": 0,
-    "clasesPermitidas": [],
-    "indexAbierta": 0,
-    "indexCerrada": 0,
-    "llave": 0,
-    "cerrada": 0,
-    "spellIndex": 0,
-    "razaEnana": 0,
-    "apu": 0,
-    "staffDamageBonus": 0,
-    "minDefMag": 0,
-    "maxDefMag": 0
-  },
   "557": {
     "name": "Vino de canela",
     "objType": 13,
@@ -16795,43 +16904,6 @@
     "minDefMag": 0,
     "maxDefMag": 0
   },
-  "559": {
-    "name": "Daga de Plata",
-    "objType": 2,
-    "tipoPocion": 0,
-    "minModificador": 0,
-    "maxModificador": 0,
-    "grhIndex": 711,
-    "anim": 12,
-    "agarrable": 0,
-    "valor": 4060,
-    "minHit": 6,
-    "maxHit": 8,
-    "minDef": 0,
-    "maxDef": 0,
-    "newbie": 0,
-    "proyectil": 0,
-    "noSeCae": 0,
-    "clasesPermitidas": [
-      1,
-      2,
-      3,
-      4,
-      6,
-      7,
-      10
-    ],
-    "indexAbierta": 0,
-    "indexCerrada": 0,
-    "llave": 0,
-    "cerrada": 0,
-    "spellIndex": 0,
-    "razaEnana": 0,
-    "apu": 1,
-    "staffDamageBonus": 0,
-    "minDefMag": 0,
-    "maxDefMag": 0
-  },
   "560": {
     "name": "Gema Sagrada Recuperada por Shadow VX",
     "objType": 29,
@@ -16847,155 +16919,6 @@
     "minDef": 0,
     "maxDef": 0,
     "newbie": 0,
-    "proyectil": 0,
-    "noSeCae": 0,
-    "clasesPermitidas": [],
-    "indexAbierta": 0,
-    "indexCerrada": 0,
-    "llave": 0,
-    "cerrada": 0,
-    "spellIndex": 0,
-    "razaEnana": 0,
-    "apu": 0,
-    "staffDamageBonus": 0,
-    "minDefMag": 0,
-    "maxDefMag": 0
-  },
-  "561": {
-    "name": "Hacha de Leñador (Newbie)",
-    "objType": 2,
-    "tipoPocion": 0,
-    "minModificador": 0,
-    "maxModificador": 0,
-    "grhIndex": 565,
-    "anim": 23,
-    "agarrable": 0,
-    "valor": 150,
-    "minHit": 1,
-    "maxHit": 2,
-    "minDef": 0,
-    "maxDef": 0,
-    "newbie": 1,
-    "proyectil": 0,
-    "noSeCae": 0,
-    "clasesPermitidas": [
-      3,
-      4,
-      2
-    ],
-    "indexAbierta": 0,
-    "indexCerrada": 0,
-    "llave": 0,
-    "cerrada": 0,
-    "spellIndex": 0,
-    "razaEnana": 0,
-    "apu": 0,
-    "staffDamageBonus": 0,
-    "minDefMag": 0,
-    "maxDefMag": 0
-  },
-  "562": {
-    "name": "Piquete de Minero (Newbie)",
-    "objType": 2,
-    "tipoPocion": 0,
-    "minModificador": 0,
-    "maxModificador": 0,
-    "grhIndex": 608,
-    "anim": 74,
-    "agarrable": 0,
-    "valor": 150,
-    "minHit": 1,
-    "maxHit": 2,
-    "minDef": 0,
-    "maxDef": 0,
-    "newbie": 1,
-    "proyectil": 0,
-    "noSeCae": 0,
-    "clasesPermitidas": [],
-    "indexAbierta": 0,
-    "indexCerrada": 0,
-    "llave": 0,
-    "cerrada": 0,
-    "spellIndex": 0,
-    "razaEnana": 0,
-    "apu": 0,
-    "staffDamageBonus": 0,
-    "minDefMag": 0,
-    "maxDefMag": 0
-  },
-  "563": {
-    "name": "Caña de pescar (Newbie)",
-    "objType": 2,
-    "tipoPocion": 0,
-    "minModificador": 0,
-    "maxModificador": 0,
-    "grhIndex": 574,
-    "anim": 76,
-    "agarrable": 0,
-    "valor": 150,
-    "minHit": 1,
-    "maxHit": 2,
-    "minDef": 0,
-    "maxDef": 0,
-    "newbie": 1,
-    "proyectil": 0,
-    "noSeCae": 0,
-    "clasesPermitidas": [],
-    "indexAbierta": 0,
-    "indexCerrada": 0,
-    "llave": 0,
-    "cerrada": 0,
-    "spellIndex": 0,
-    "razaEnana": 0,
-    "apu": 0,
-    "staffDamageBonus": 0,
-    "minDefMag": 0,
-    "maxDefMag": 0
-  },
-  "564": {
-    "name": "Serrucho (Newbie)",
-    "objType": 2,
-    "tipoPocion": 0,
-    "minModificador": 0,
-    "maxModificador": 0,
-    "grhIndex": 607,
-    "anim": 73,
-    "agarrable": 0,
-    "valor": 150,
-    "minHit": 1,
-    "maxHit": 2,
-    "minDef": 0,
-    "maxDef": 0,
-    "newbie": 1,
-    "proyectil": 0,
-    "noSeCae": 0,
-    "clasesPermitidas": [],
-    "indexAbierta": 0,
-    "indexCerrada": 0,
-    "llave": 0,
-    "cerrada": 0,
-    "spellIndex": 0,
-    "razaEnana": 0,
-    "apu": 0,
-    "staffDamageBonus": 0,
-    "minDefMag": 0,
-    "maxDefMag": 0
-  },
-  "565": {
-    "name": "Martillo de Herrero (Newbie)",
-    "objType": 2,
-    "tipoPocion": 0,
-    "minModificador": 0,
-    "maxModificador": 0,
-    "grhIndex": 726,
-    "anim": 75,
-    "agarrable": 0,
-    "valor": 150,
-    "minHit": 1,
-    "maxHit": 2,
-    "minDef": 0,
-    "maxDef": 0,
-    "newbie": 1,
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [],
@@ -18569,43 +18492,6 @@
     "minDefMag": 0,
     "maxDefMag": 0
   },
-  "619": {
-    "name": "Daga Envenenada",
-    "objType": 2,
-    "tipoPocion": 0,
-    "minModificador": 0,
-    "maxModificador": 0,
-    "grhIndex": 510,
-    "anim": 12,
-    "agarrable": 0,
-    "valor": 350,
-    "minHit": 2,
-    "maxHit": 3,
-    "minDef": 0,
-    "maxDef": 0,
-    "newbie": 0,
-    "proyectil": 0,
-    "noSeCae": 0,
-    "clasesPermitidas": [
-      1,
-      2,
-      3,
-      4,
-      6,
-      7,
-      10
-    ],
-    "indexAbierta": 0,
-    "indexCerrada": 0,
-    "llave": 0,
-    "cerrada": 0,
-    "spellIndex": 0,
-    "razaEnana": 0,
-    "apu": 1,
-    "staffDamageBonus": 0,
-    "minDefMag": 0,
-    "maxDefMag": 0
-  },
   "620": {
     "name": "Lápida",
     "objType": 8,
@@ -18768,14 +18654,7 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [
-      1,
-      7,
-      5,
-      6,
-      11,
-      4
-    ],
+    "clasesPermitidas": [],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -18929,9 +18808,8 @@
     "noSeCae": 0,
     "clasesPermitidas": [
       1,
-      3,
-      4,
-      9
+      2,
+      7
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -18963,11 +18841,13 @@
     "noSeCae": 0,
     "clasesPermitidas": [
       1,
-      9,
       2,
       3,
+      4,
       6,
       7,
+      9,
+      10,
       11
     ],
     "indexAbierta": 0,
@@ -19000,10 +18880,12 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
       2,
+      3,
+      4,
       6,
-      7,
+      9,
+      10,
       11
     ],
     "indexAbierta": 0,
@@ -19133,13 +19015,17 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      11,
-      9,
-      8,
+      1,
+      2,
+      3,
       4,
       5,
-      3,
-      10
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -19171,13 +19057,16 @@
     "noSeCae": 0,
     "clasesPermitidas": [
       1,
-      11,
-      9,
-      8,
+      2,
+      3,
       4,
       5,
-      3,
-      10
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -19208,10 +19097,13 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
       2,
+      3,
+      4,
       6,
       7,
+      9,
+      10,
       11
     ],
     "indexAbierta": 0,
@@ -19243,10 +19135,13 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
       2,
+      3,
+      4,
       6,
       7,
+      9,
+      10,
       11
     ],
     "indexAbierta": 0,
@@ -19866,16 +19761,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      11,
-      9,
-      8,
-      2,
-      4,
-      5,
-      3,
-      6,
-      7,
-      10
+      1
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -19906,16 +19792,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      11,
-      9,
-      8,
-      2,
-      4,
-      5,
-      3,
-      6,
-      7,
-      10
+      1
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -19946,16 +19823,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      11,
-      9,
-      8,
-      2,
-      4,
-      5,
-      3,
-      6,
-      7,
-      10
+      1
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -19986,8 +19854,12 @@
     "proyectil": 1,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7
+      2,
+      3,
+      4,
+      6,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -20018,14 +19890,7 @@
     "proyectil": 1,
     "noSeCae": 0,
     "clasesPermitidas": [
-      11,
-      1,
-      8,
-      2,
-      4,
-      5,
-      6,
-      7,
+      3,
       10
     ],
     "indexAbierta": 0,
@@ -20117,9 +19982,13 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
+      2,
+      3,
+      4,
+      6,
       7,
-      6
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -20155,6 +20024,7 @@
       4,
       6,
       7,
+      9,
       10
     ],
     "indexAbierta": 0,
@@ -20186,12 +20056,15 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      3,
-      7,
-      4,
-      9,
-      8,
+      1,
       2,
+      3,
+      4,
+      6,
+      7,
+      8,
+      9,
+      10,
       11
     ],
     "indexAbierta": 0,
@@ -20253,7 +20126,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -20283,9 +20165,13 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
+      2,
       3,
-      1,
-      7
+      4,
+      6,
+      7,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -20373,7 +20259,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -20402,7 +20297,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -20431,7 +20335,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -20460,7 +20373,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -20521,14 +20443,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      3,
-      8,
-      9,
-      4,
-      11,
-      1,
-      5,
-      10
+      2
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -20621,10 +20536,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      7,
       2,
-      6,
-      1
+      3,
+      4,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -20655,14 +20571,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      3,
-      8,
-      9,
-      4,
-      11,
-      1,
-      5,
-      10
+      2
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -20693,7 +20602,13 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -20879,12 +20794,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7,
-      5,
-      6,
-      11,
+      2,
+      3,
       4,
+      6,
+      7,
       9,
       10
     ],
@@ -20946,12 +20860,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7,
-      5,
-      6,
-      11,
+      2,
+      3,
       4,
+      6,
+      7,
       9,
       10
     ],
@@ -20985,12 +20898,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7,
-      5,
-      6,
-      11,
+      2,
+      3,
       4,
+      6,
+      7,
       9,
       10
     ],
@@ -21023,12 +20935,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7,
-      5,
-      6,
-      11,
+      2,
+      3,
       4,
+      6,
+      7,
       9,
       10
     ],
@@ -21061,16 +20972,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      11,
-      9,
-      8,
-      2,
-      4,
-      5,
-      3,
-      1,
-      7,
-      10
+      6
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -21102,10 +21004,12 @@
     "noSeCae": 0,
     "clasesPermitidas": [
       1,
-      7,
-      5,
+      2,
       3,
-      11,
+      4,
+      6,
+      7,
+      9,
       10
     ],
     "indexAbierta": 0,
@@ -21138,11 +21042,11 @@
     "noSeCae": 0,
     "clasesPermitidas": [
       1,
-      7,
-      5,
+      2,
       3,
-      11,
-      8,
+      4,
+      6,
+      7,
       9,
       10
     ],
@@ -21176,11 +21080,11 @@
     "noSeCae": 0,
     "clasesPermitidas": [
       1,
-      7,
-      5,
+      2,
       3,
-      11,
-      8,
+      4,
+      6,
+      7,
       9,
       10
     ],
@@ -21242,12 +21146,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7,
-      5,
-      6,
-      11,
+      2,
+      3,
       4,
+      6,
+      7,
       9,
       10
     ],
@@ -21366,7 +21269,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -21396,12 +21308,13 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7,
-      5,
+      2,
+      3,
+      4,
       6,
-      11,
-      4
+      7,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -22679,40 +22592,6 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [],
-    "indexAbierta": 0,
-    "indexCerrada": 0,
-    "llave": 0,
-    "cerrada": 0,
-    "spellIndex": 0,
-    "razaEnana": 0,
-    "apu": 0,
-    "staffDamageBonus": 0,
-    "minDefMag": 0,
-    "maxDefMag": 0
-  },
-  "753": {
-    "name": "Mayal Triple",
-    "objType": 2,
-    "tipoPocion": 0,
-    "minModificador": 0,
-    "maxModificador": 0,
-    "grhIndex": 590,
-    "anim": 1,
-    "agarrable": 0,
-    "valor": 140,
-    "minHit": 1,
-    "maxHit": 5,
-    "minDef": 0,
-    "maxDef": 0,
-    "newbie": 0,
-    "proyectil": 0,
-    "noSeCae": 0,
-    "clasesPermitidas": [
-      1,
-      7,
-      5,
-      6
-    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -25771,38 +25650,6 @@
     "minDefMag": 0,
     "maxDefMag": 0
   },
-  "859": {
-    "name": "Arco (Newbie)",
-    "objType": 2,
-    "tipoPocion": 0,
-    "minModificador": 0,
-    "maxModificador": 0,
-    "grhIndex": 750,
-    "anim": 40,
-    "agarrable": 0,
-    "valor": 100,
-    "minHit": 1,
-    "maxHit": 2,
-    "minDef": 0,
-    "maxDef": 0,
-    "newbie": 1,
-    "proyectil": 1,
-    "noSeCae": 0,
-    "clasesPermitidas": [
-      1,
-      7
-    ],
-    "indexAbierta": 0,
-    "indexCerrada": 0,
-    "llave": 0,
-    "cerrada": 0,
-    "spellIndex": 0,
-    "razaEnana": 0,
-    "apu": 0,
-    "staffDamageBonus": 0,
-    "minDefMag": 0,
-    "maxDefMag": 0
-  },
   "860": {
     "name": "Flecha (Newbie)",
     "objType": 32,
@@ -25814,15 +25661,14 @@
     "agarrable": 0,
     "valor": 2,
     "minHit": 1,
-    "maxHit": 1,
+    "maxHit": 3,
     "minDef": 0,
     "maxDef": 0,
     "newbie": 1,
     "proyectil": 0,
-    "noSeCae": 0,
+    "noSeCae": 1,
     "clasesPermitidas": [
-      1,
-      7
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -25851,7 +25697,7 @@
     "maxDef": 0,
     "newbie": 1,
     "proyectil": 0,
-    "noSeCae": 0,
+    "noSeCae": 1,
     "clasesPermitidas": [
       1,
       7,
@@ -25886,10 +25732,8 @@
     "maxDef": 0,
     "newbie": 1,
     "proyectil": 0,
-    "noSeCae": 0,
-    "clasesPermitidas": [
-      1
-    ],
+    "noSeCae": 1,
+    "clasesPermitidas": [],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -25917,18 +25761,9 @@
     "maxDef": 0,
     "newbie": 1,
     "proyectil": 0,
-    "noSeCae": 0,
+    "noSeCae": 1,
     "clasesPermitidas": [
-      11,
-      9,
-      8,
-      2,
-      4,
-      5,
-      3,
-      1,
-      6,
-      10
+      7
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -25957,18 +25792,9 @@
     "maxDef": 0,
     "newbie": 1,
     "proyectil": 0,
-    "noSeCae": 0,
+    "noSeCae": 1,
     "clasesPermitidas": [
-      11,
-      9,
-      8,
-      2,
-      4,
-      5,
-      3,
-      1,
-      7,
-      10
+      6
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -26447,9 +26273,10 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      3,
-      9,
-      10
+      1,
+      2,
+      6,
+      7
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -26481,15 +26308,9 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7,
-      5,
-      6,
       2,
-      11,
-      4,
-      9,
-      10
+      3,
+      9
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -26554,7 +26375,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
+      2,
       6,
       7
     ],
@@ -26587,7 +26408,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
+      2,
       6,
       7
     ],
@@ -26621,9 +26442,10 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      11,
-      7
+      2,
+      6,
+      7,
+      11
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -26654,16 +26476,16 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      11,
-      5,
-      8,
+      2,
+      3,
       4,
+      5,
       6,
       7,
-      3,
-      2,
-      10
+      8,
+      9,
+      10,
+      11
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -26695,9 +26517,13 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
+      2,
+      3,
+      4,
+      6,
       7,
-      6
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -26729,10 +26555,11 @@
     "noSeCae": 0,
     "clasesPermitidas": [
       1,
-      7,
+      2,
       6,
-      3,
-      8
+      7,
+      8,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -26763,9 +26590,13 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
+      2,
+      3,
+      4,
+      6,
       7,
-      6
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -26801,6 +26632,7 @@
       4,
       6,
       7,
+      9,
       10
     ],
     "indexAbierta": 0,
@@ -26837,6 +26669,7 @@
       4,
       6,
       7,
+      9,
       10
     ],
     "indexAbierta": 0,
@@ -26869,11 +26702,13 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
+      2,
+      3,
+      4,
       6,
       7,
-      4,
-      11
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -26905,10 +26740,13 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
+      2,
+      3,
+      4,
       6,
       7,
-      11
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -26940,14 +26778,12 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      11,
-      5,
-      9,
+      2,
+      3,
       4,
       6,
       7,
-      3,
+      9,
       10
     ],
     "indexAbierta": 0,
@@ -26980,13 +26816,13 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7,
-      5,
-      6,
       2,
-      11,
-      4
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -27018,7 +26854,13 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      6
+      1,
+      2,
+      3,
+      4,
+      7,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -27050,10 +26892,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      6,
-      7,
-      11
+      2,
+      3,
+      4,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -27117,9 +26960,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      6,
-      7,
+      2,
+      3,
+      4,
+      9,
+      10,
       11
     ],
     "indexAbierta": 0,
@@ -27152,8 +26997,12 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7,
+      2,
+      3,
+      4,
+      6,
+      9,
+      10,
       11
     ],
     "indexAbierta": 0,
@@ -27186,9 +27035,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      6,
-      7,
+      2,
+      3,
+      4,
+      9,
+      10,
       11
     ],
     "indexAbierta": 0,
@@ -27221,9 +27072,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      6,
-      7,
+      2,
+      3,
+      4,
+      9,
+      10,
       11
     ],
     "indexAbierta": 0,
@@ -27256,10 +27109,10 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      6,
-      7,
-      4,
+      2,
+      3,
+      9,
+      10,
       11
     ],
     "indexAbierta": 0,
@@ -27324,13 +27177,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      11,
+      2,
+      3,
       5,
-      4,
-      6,
-      7,
-      10
+      9,
+      11
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -27361,8 +27212,9 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      3,
-      9
+      2,
+      6,
+      7
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -27394,15 +27246,16 @@
     "noSeCae": 0,
     "clasesPermitidas": [
       1,
-      11,
-      5,
-      4,
+      2,
       3,
+      4,
+      5,
       6,
       7,
       8,
       9,
-      2
+      10,
+      11
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -27432,7 +27285,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -27462,7 +27324,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -27491,7 +27362,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -27520,7 +27400,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -27549,7 +27438,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -27578,7 +27476,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -27668,15 +27575,16 @@
     "noSeCae": 0,
     "clasesPermitidas": [
       1,
-      11,
-      5,
-      4,
+      2,
       3,
+      4,
+      5,
       6,
       7,
       8,
       9,
-      2
+      10,
+      11
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -27712,6 +27620,7 @@
       4,
       6,
       7,
+      9,
       10
     ],
     "indexAbierta": 0,
@@ -27743,9 +27652,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7,
-      6
+      7
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -27777,15 +27684,16 @@
     "noSeCae": 0,
     "clasesPermitidas": [
       1,
-      11,
-      5,
-      4,
+      2,
       3,
+      4,
+      5,
       6,
       7,
       8,
       9,
-      2
+      10,
+      11
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -27914,9 +27822,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      6,
-      7
+      2,
+      3,
+      4,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -27947,9 +27857,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      6,
-      7
+      2,
+      3,
+      4,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -27981,8 +27893,6 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      6,
       7
     ],
     "indexAbierta": 0,
@@ -28015,16 +27925,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      11,
-      5,
-      4,
-      3,
-      6,
-      8,
-      9,
-      2,
-      10
+      7
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -28055,15 +27956,6 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      11,
-      5,
-      4,
-      3,
-      6,
-      7,
-      8,
-      2,
       10
     ],
     "indexAbierta": 0,
@@ -28095,9 +27987,12 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      6,
-      11
+      2,
+      3,
+      4,
+      7,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -28187,12 +28082,10 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      3,
-      8,
-      11,
-      4,
-      9,
-      10
+      1,
+      2,
+      6,
+      7
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -28223,8 +28116,12 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7
+      2,
+      3,
+      4,
+      6,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -28256,9 +28153,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7,
-      6
+      2,
+      3,
+      4,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -28289,10 +28188,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      6,
-      7,
-      11
+      2,
+      3,
+      4,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -28354,10 +28254,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      6,
-      7,
-      11
+      2,
+      3,
+      4,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -28388,7 +28289,13 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      3
+      1,
+      2,
+      4,
+      6,
+      7,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -28449,10 +28356,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      6,
-      7,
-      11
+      2,
+      3,
+      4,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -28483,9 +28391,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      6,
-      7
+      2,
+      3,
+      4,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -28517,9 +28427,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      6,
-      7
+      2,
+      3,
+      4,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -28828,7 +28740,13 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -28948,9 +28866,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      6,
-      7
+      2,
+      3,
+      4,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -29042,15 +28962,16 @@
     "noSeCae": 0,
     "clasesPermitidas": [
       1,
-      11,
-      5,
-      4,
+      2,
       3,
+      4,
+      5,
       6,
       7,
       8,
       9,
-      2
+      10,
+      11
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -29082,15 +29003,16 @@
     "noSeCae": 0,
     "clasesPermitidas": [
       1,
-      11,
-      5,
-      4,
+      2,
       3,
+      4,
+      5,
       6,
       7,
       8,
       9,
-      2
+      10,
+      11
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -29122,15 +29044,16 @@
     "noSeCae": 0,
     "clasesPermitidas": [
       1,
-      11,
-      5,
-      4,
+      2,
       3,
+      4,
+      5,
       6,
       7,
       8,
       9,
-      2
+      10,
+      11
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -29248,7 +29171,9 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      7
+      2,
+      3,
+      9
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -29350,9 +29275,12 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7,
-      11
+      2,
+      3,
+      4,
+      6,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -29382,7 +29310,11 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      2,
+      3,
+      9
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -29444,10 +29376,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      6,
-      7,
-      11
+      2,
+      3,
+      4,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -29543,10 +29476,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      6,
-      7,
-      11
+      2,
+      3,
+      4,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -29577,10 +29511,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      6,
-      7,
-      11
+      2,
+      3,
+      4,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -29701,7 +29636,12 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      7
+      2,
+      3,
+      4,
+      6,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -29732,7 +29672,12 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      7
+      2,
+      3,
+      4,
+      6,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -29792,10 +29737,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      6,
-      7,
-      11
+      2,
+      3,
+      4,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -29918,16 +29864,18 @@
     "grhIndex": 681,
     "anim": 56,
     "agarrable": 0,
-    "valor": 17000,
+    "valor": 20000,
     "minHit": 0,
     "maxHit": 0,
-    "minDef": 20,
-    "maxDef": 25,
+    "minDef": 25,
+    "maxDef": 30,
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
       1,
+      2,
+      6,
       7
     ],
     "indexAbierta": 0,
@@ -30046,14 +29994,11 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      7,
-      5,
-      6,
-      11,
+      2,
       3,
+      5,
       9,
-      10
+      11
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -30083,7 +30028,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -30112,7 +30066,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -30142,7 +30105,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -30172,7 +30144,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -30201,7 +30182,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -30231,7 +30221,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -30289,7 +30288,16 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -30319,42 +30327,22 @@
     "newbie": 0,
     "proyectil": 0,
     "noSeCae": 0,
-    "clasesPermitidas": [],
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
     "cerrada": 0,
     "spellIndex": 0,
     "razaEnana": 1,
-    "apu": 0,
-    "staffDamageBonus": 0,
-    "minDefMag": 0,
-    "maxDefMag": 0
-  },
-  "1000": {
-    "name": "Antorcha Olímpica de Mano",
-    "objType": 2,
-    "tipoPocion": 0,
-    "minModificador": 0,
-    "maxModificador": 0,
-    "grhIndex": 20460,
-    "anim": 69,
-    "agarrable": 0,
-    "valor": 210,
-    "minHit": 1,
-    "maxHit": 8,
-    "minDef": 0,
-    "maxDef": 0,
-    "newbie": 0,
-    "proyectil": 0,
-    "noSeCae": 0,
-    "clasesPermitidas": [],
-    "indexAbierta": 0,
-    "indexCerrada": 0,
-    "llave": 0,
-    "cerrada": 0,
-    "spellIndex": 0,
-    "razaEnana": 0,
     "apu": 0,
     "staffDamageBonus": 0,
     "minDefMag": 0,
@@ -30381,7 +30369,10 @@
       2,
       3,
       4,
-      6
+      6,
+      7,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -30412,10 +30403,9 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      2,
-      3,
-      4,
-      6
+      6,
+      7,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -30446,10 +30436,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      2,
-      3,
-      4,
-      6
+      7
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -30480,10 +30467,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      2,
-      3,
-      4,
-      6
+      7
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -30514,9 +30498,14 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
+      1,
+      2,
       3,
       4,
-      2
+      6,
+      7,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -30616,46 +30605,6 @@
     "minDefMag": 0,
     "maxDefMag": 0
   },
-  "1009": {
-    "name": "Cuchillas",
-    "objType": 2,
-    "tipoPocion": 0,
-    "minModificador": 0,
-    "maxModificador": 0,
-    "grhIndex": 2341,
-    "anim": 39,
-    "agarrable": 0,
-    "valor": 50,
-    "minHit": 7,
-    "maxHit": 16,
-    "minDef": 0,
-    "maxDef": 0,
-    "newbie": 0,
-    "proyectil": 1,
-    "noSeCae": 0,
-    "clasesPermitidas": [
-      1,
-      8,
-      5,
-      6,
-      7,
-      3,
-      4,
-      9,
-      2,
-      10
-    ],
-    "indexAbierta": 0,
-    "indexCerrada": 0,
-    "llave": 0,
-    "cerrada": 0,
-    "spellIndex": 0,
-    "razaEnana": 0,
-    "apu": 0,
-    "staffDamageBonus": 0,
-    "minDefMag": 0,
-    "maxDefMag": 0
-  },
   "1010": {
     "name": "Sombrero Pirata",
     "objType": 17,
@@ -30674,7 +30623,6 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
       8,
       5,
       6,
@@ -31547,14 +31495,9 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      3,
-      8,
-      9,
-      4,
-      11,
-      1,
-      5,
-      10
+      2,
+      6,
+      7
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -31585,14 +31528,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      3,
-      8,
-      9,
-      4,
-      11,
-      1,
-      5,
-      10
+      2
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -31623,14 +31559,9 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      3,
-      8,
-      9,
-      4,
-      11,
-      1,
-      5,
-      10
+      2,
+      6,
+      7
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -31661,14 +31592,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      3,
-      8,
-      9,
-      4,
-      11,
-      1,
-      5,
-      10
+      2
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -31726,8 +31650,17 @@
     "maxDef": 0,
     "newbie": 1,
     "proyectil": 0,
-    "noSeCae": 0,
-    "clasesPermitidas": [],
+    "noSeCae": 1,
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -31755,8 +31688,17 @@
     "maxDef": 0,
     "newbie": 1,
     "proyectil": 0,
-    "noSeCae": 0,
-    "clasesPermitidas": [],
+    "noSeCae": 1,
+    "clasesPermitidas": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10
+    ],
     "indexAbierta": 0,
     "indexCerrada": 0,
     "llave": 0,
@@ -31784,13 +31726,15 @@
     "maxDef": 1,
     "newbie": 1,
     "proyectil": 0,
-    "noSeCae": 0,
+    "noSeCae": 1,
     "clasesPermitidas": [
+      1,
       2,
       3,
       4,
       6,
       7,
+      9,
       10
     ],
     "indexAbierta": 0,
@@ -31820,13 +31764,15 @@
     "maxDef": 1,
     "newbie": 1,
     "proyectil": 0,
-    "noSeCae": 0,
+    "noSeCae": 1,
     "clasesPermitidas": [
+      1,
       2,
       3,
       4,
       6,
       7,
+      9,
       10
     ],
     "indexAbierta": 0,
@@ -31856,12 +31802,15 @@
     "maxDef": 1,
     "newbie": 1,
     "proyectil": 0,
-    "noSeCae": 0,
+    "noSeCae": 1,
     "clasesPermitidas": [
-      1,
+      2,
+      3,
+      4,
+      6,
       7,
-      11,
-      5
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -31892,16 +31841,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      11,
-      9,
-      8,
-      2,
-      4,
-      5,
-      3,
-      1,
-      7,
-      10
+      6
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -31932,16 +31872,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      11,
-      9,
-      8,
-      2,
-      4,
-      5,
-      3,
-      1,
-      6,
-      10
+      7
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -31970,12 +31901,15 @@
     "maxDef": 1,
     "newbie": 1,
     "proyectil": 0,
-    "noSeCae": 0,
+    "noSeCae": 1,
     "clasesPermitidas": [
       2,
       3,
       4,
-      6
+      6,
+      7,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -32004,17 +31938,39 @@
     "maxDef": 1,
     "newbie": 1,
     "proyectil": 0,
+    "noSeCae": 1,
+    "clasesPermitidas": [
+      10
+    ],
+    "indexAbierta": 0,
+    "indexCerrada": 0,
+    "llave": 0,
+    "cerrada": 0,
+    "spellIndex": 0,
+    "razaEnana": 0,
+    "apu": 0,
+    "staffDamageBonus": 0,
+    "minDefMag": 0,
+    "maxDefMag": 0
+  },
+  "1053": {
+    "name": "Arco (Newbie)",
+    "objType": 2,
+    "tipoPocion": 0,
+    "minModificador": 0,
+    "maxModificador": 0,
+    "grhIndex": 750,
+    "anim": 40,
+    "agarrable": 0,
+    "valor": 92,
+    "minHit": 1,
+    "maxHit": 4,
+    "minDef": 0,
+    "maxDef": 0,
+    "newbie": 1,
+    "proyectil": 1,
     "noSeCae": 0,
     "clasesPermitidas": [
-      11,
-      1,
-      8,
-      2,
-      4,
-      5,
-      3,
-      6,
-      7,
       10
     ],
     "indexAbierta": 0,
