@@ -113,16 +113,10 @@ export async function connect(
     personaje.cooldownAgilidad = 0;
 
 
-    // Normalizar expNextLevel para chars viejos usando tabla v3
+    // Legacy normalization removed — set a sensible default for missing expNextLevel
     if (!personaje.expNextLevel) {
-      const XP_NORM: Record<number, number> = {
-        1:400,2:700,3:1100,4:1600,5:2200,6:3000,7:4000,8:5200,9:6600,10:8200,
-        11:10000,12:12200,13:14700,14:17500,15:21000,16:25000,17:29500,18:34500,19:40000,20:50000,
-        21:62000,22:76000,23:92000,24:110000,25:132000,26:157000,27:186000,28:219000,29:256000,30:298000,
-        31:345000,32:397000,33:455000,34:520000,35:620000,36:735000,37:870000,38:1020000,39:1190000,40:1390000,
-        41:1610000,42:1870000,43:2170000,44:2520000,45:3100000,46:3800000,47:4650000,48:5650000,49:6850000,50:0,
-      };
-      personaje.expNextLevel = XP_NORM[personaje.level || 1] ?? 400;
+      // Use the live XP table's level 1 value (1988) as default for old characters
+      personaje.expNextLevel = 1988;
     }
 
     personaje.bkAttrFuerza   = personaje.attrFuerza;

@@ -25699,11 +25699,13 @@
     "proyectil": 0,
     "noSeCae": 1,
     "clasesPermitidas": [
-      1,
-      7,
-      5,
+      2,
+      3,
+      4,
       6,
-      11
+      7,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,

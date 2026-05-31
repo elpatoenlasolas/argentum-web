@@ -206,11 +206,11 @@ export class Engine {
           this.pkg.writeByte(target.y);
           this.config.ws.send(this.pkg.dataSend());
         } else {
-          this.game.writeConsole('No tiene suficiente mana.', 'gray');
+          this.game.writeConsole('No tenés suficiente mana para lanzar este hechizo.', 'white');
         }
         this.config.hechizoSelected = 0;
       } else {
-        this.game.writeConsole('Aún no puedes realizar esa acción.', 'gray');
+        this.game.writeConsole('Aún no puedes realizar esa acción.', 'white');
       }
     }
 

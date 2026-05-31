@@ -118,8 +118,9 @@ export class Vars {
   } as const;
 
   // Multiplicadores de eventos
-  multiplicadorExp = 25;
-  multiplicadorGold = 3;
+  // Gold triplicado, experience duplicada
+  multiplicadorExp = 25 * 2; // antes 25
+  multiplicadorGold = 3 * 3; // antes 3
 
   // Timers de logout (/salir)
   salirTimers: Record<string, { interval: ReturnType<typeof setInterval>; timeout: ReturnType<typeof setTimeout> }> = {};

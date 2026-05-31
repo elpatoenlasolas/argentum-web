@@ -5,6 +5,7 @@ import { CharacterService } from './db/CharacterService';
 import type WebSocket from 'ws';
 import { ITEMS_HACHA, ITEMS_PIQUETE, ITEMS_CANYA } from './vars';
 import type { SkillKey } from './vars';
+import { computeStartingStats } from './characterBalance';
 
 const characterService = new CharacterService();
 
@@ -1302,19 +1303,33 @@ class Game {
         [v.clases.cazador]:   9,
       };
 
-      const MANA_PER_LEVEL: Record<number, number> = {
-        [v.clases.mago]:      11,
-        [v.clases.clerigo]:   7,
-        [v.clases.guerrero]:  0,
-        [v.clases.asesino]:   7,
-        [v.clases.bardo]:     7,
-        [v.clases.druid]:     8,
-        [v.clases.paladin]:   user.level <= 25 ? 5 : 7,
-        [v.clases.cazador]:   0,
-      };
+      // MANA: compute per-level increase from class cStats.manaInicial and user's base intelligence
+      const intBase = Number(user.bkAttrInteligencia ?? user.attrInteligencia ?? 0);
+      let manaModifier = 1;
+      try {
+        const cs = computeStartingStats({ idClase: user.idClase || 0, idRaza: user.idRaza || 1, idGenero: user.idGenero || 1, idBody: user.idBody || 0 }).cStats;
+        manaModifier = Number((user.cStats && user.cStats.manaInicial) || cs?.manaInicial || 1);
+      } catch (e) { manaModifier = Number(user.cStats?.manaInicial ?? 1); }
 
-      const aumentoHP = HP_PER_LEVEL[user.idClase] ?? 7;
-      const aumentoMana = MANA_PER_LEVEL[user.idClase] ?? 0;
+      const aumentoHP = (function() {
+        // Compute HP increase from class cStats.modVida (rounded) and apply ±2 range
+        let modVida = Number((user.cStats && user.cStats.modVida) ?? 0);
+        if (!modVida || isNaN(modVida)) {
+          try { modVida = Number(computeStartingStats({ idClase: user.idClase || 0, idRaza: user.idRaza || 1, idGenero: user.idGenero || 1, idBody: user.idBody || 0 }).cStats.modVida || 0); } catch (e) { modVida = 7; }
+        }
+        const base = Math.round(modVida);
+        const minInc = Math.max(1, base - 2);
+        const maxInc = Math.max(minInc, base + 2);
+        return funct.randomIntFromInterval(minInc, maxInc);
+      })();
+
+      // New per-level mana: aumentoMana = floor(inteligencia_base * modifier)
+      // modifier: 2.65 for mago, 2 for other mana-using classes
+      const manaPerLevelModifier = (user.idClase === v.clases.mago) ? 2.65 : 2;
+      const inteligenciaPromedio = Number(user.bkAttrInteligencia ?? user.attrInteligencia ?? 0);
+      const aumentoMana = (user.maxMana > 0)
+        ? Math.floor(inteligenciaPromedio * manaPerLevelModifier)
+        : 0;
 
       // Aumento de golpe (mantengo tu lógica actual)
       let aumentoHIT = 0;

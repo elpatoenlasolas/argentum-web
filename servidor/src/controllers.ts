@@ -134,7 +134,7 @@ export async function createCharacter(req: Request, res: Response) {
       golpePreNivel36:   cStats.golpePreNivel36,
       golpePostNivel36:  cStats.golpePostNivel36,
 
-      level: 1, exp: 0, expNextLevel: 400, privileges: 0,
+      level: 1, exp: 0, expNextLevel: 1988, privileges: 0,
       criminal: false, dead: false, navegando: false, connected: false,
       countKilled: 0, countDie: 0, npcMatados: 0,
       ciudadanosMatados: 0, criminalesMatados: 0, fianza: 0,

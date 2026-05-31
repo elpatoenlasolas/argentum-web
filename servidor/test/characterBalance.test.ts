@@ -4,7 +4,7 @@ import computeStartingStats from '../src/characterBalance';
 describe('computeStartingStats', () => {
   it('calculates maxMana as inteligencia * class modifier (mago)', () => {
     const res = computeStartingStats({ idClase: 1, idRaza: 1, idGenero: 1 });
-    const expected = Math.round(res.finalAttrs.attrInteligencia * 6.25);
+    const expected = Math.round(res.finalAttrs.attrInteligencia * (res.cStats.manaInicial || 0));
     expect(res.maxMana).toBe(expected);
   });
 

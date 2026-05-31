@@ -97,15 +97,50 @@ export function computeStartingStats({ idClase, idRaza, idGenero, idBody }: Inpu
   const isSmallRace  = razaNum === 4 || razaNum === 5;
   const isMage       = claseNum === 1;
 
+  const potRedQty = 1000;
+  const potBlueQty = isMage ? 2000 : 1000;
+  const potYellowQty = isMage ? 0 : 1000;
+  const potGreenQty = isMage ? 0 : 1000;
+
   const starterItems: { idPos: number; idItem: number; cant: number; equipped: boolean }[] = [
-    { idPos: 1, idItem: isMage ? (isSmallRace ? 1045 : 1044) : (isSmallRace ? 466 : 463),           cant: 1,   equipped: true  },
+    { idPos: 1, idItem: isMage ? (isSmallRace ? 1045 : 1044) : (isSmallRace ? 1047 : 1046), cant: 1,   equipped: true  },
     { idPos: 2, idItem: isMage ? 862 : 460, cant: 1, equipped: true  }, // Báculo / Daga
-    { idPos: 3, idItem: 857,              cant: 100, equipped: false }, // Rojas
-    { idPos: 4, idItem: 856,              cant: 100, equipped: false }, // Azules
+    { idPos: 3, idItem: 857,              cant: potRedQty,  equipped: false }, // Rojas
+    { idPos: 4, idItem: 856,              cant: potBlueQty, equipped: false }, // Azules
   ];
   if (!isMage) {
-    starterItems.push({ idPos: 5, idItem: 855, cant: 100, equipped: false }); // Amarillas
-    starterItems.push({ idPos: 6, idItem: 858, cant: 100, equipped: false }); // Verdes
+    starterItems.push({ idPos: 5, idItem: 855, cant: potYellowQty, equipped: false }); // Amarillas
+    starterItems.push({ idPos: 6, idItem: 858, cant: potGreenQty, equipped: false }); // Verdes
+  }
+
+  // Add class/race-specific starter items per request
+  const addIfMissing = (idItem: number, cant = 1) => {
+    if (!starterItems.some(s => s.idItem === idItem)) {
+      starterItems.push({ idPos: starterItems.length + 1, idItem, cant, equipped: false });
+    }
+  };
+
+  const clasesItemsPrimarias = [4, 2, 9, 3, 10]; // asesino, clerigo, paladin, guerrero, cazador
+  if (clasesItemsPrimarias.includes(claseNum) && !isMage) {
+    if ([1,2,3].includes(razaNum)) {
+      [1044, 1048, 1051].forEach(id => addIfMissing(id));
+    } else if ([4,5].includes(razaNum)) {
+      addIfMissing(1047);
+    }
+  }
+
+  // clerigo, paladin y guerrero -> 861
+  if ([2,9,3].includes(claseNum)) addIfMissing(861);
+
+  // asesino, bardo, druida -> 460 (non-mage already has 460 as weapon)
+  if ([4,6,7].includes(claseNum) && !isMage) addIfMissing(460);
+
+  // cazador extras -> 1052,1053,860 (flechas)
+  if (claseNum === 10 && !isMage) {
+    addIfMissing(1052);
+    addIfMissing(1053);
+    // arrows with large qty (5000)
+    addIfMissing(860, 5000);
   }
 
   const starterSpells = hasMana ? [{ idPos: 1, idSpell: 2 }] : [];
