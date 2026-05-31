@@ -8,7 +8,8 @@
     "build:protocol": "pnpm --filter @ao/protocol build",
     "build:maps": "pnpm --filter @ao/servidor run build-maps",
     "build:servidor": "pnpm run build:protocol && pnpm run build:maps && pnpm --filter @ao/servidor build",
-    "build:cliente": "pnpm run build:protocol && pnpm run build:maps && pnpm --filter @ao/cliente build"
+    "build:cliente": "pnpm run build:protocol && pnpm run build:maps && pnpm --filter @ao/cliente build",
+    "build:vercel": "pnpm run build:maps && node scripts/check-manifest.js && pnpm --filter @ao/cliente build"
   },
   "engines": {
     "node": ">=20",

@@ -37,7 +37,42 @@ export class Inits {
   };
 
   loadMaps = async (): Promise<void> => {
-    // Solo cargar mapas individuales, AOLibre style
+    // Intentar cargar shards preconstruidos listados en all-maps-manifest.json
+    // (producción). Si no existe, cae al comportamiento por defecto
+    try {
+      const manifestResp = await fetch('/static/mapas/all-maps-manifest.json');
+      if (manifestResp.ok) {
+        const manifest = await manifestResp.json();
+        const shards: string[] = manifest.shards || [];
+        for (const shardName of shards) {
+          try {
+            const shardResp = await fetch('/static/mapas/' + shardName);
+            if (!shardResp.ok) continue;
+            const shard = await shardResp.json();
+            // merge shard into this.mapa
+            Object.assign(this.mapa, shard);
+            // ensure mapData exists for merged maps
+            for (const k of Object.keys(shard)) {
+              const mi = Number(k);
+              if (!this.mapData[mi]) this.createMapData(mi);
+            }
+            this.mapasCargados = Object.keys(this.mapa).length;
+            useGameStore.getState().setMapasCargados(this.mapasCargados);
+          } catch (e) {
+            // ignore single shard failures and continue
+            // eslint-disable-next-line no-console
+            console.warn('Failed to load shard', shardName, e);
+            continue;
+          }
+        }
+        await this.buildMapAdjacency();
+        return;
+      }
+    } catch (e) {
+      // Fallthrough to per-map loading if manifest isn't reachable
+    }
+
+    // Fallback: Solo cargar mapas individuales, estilo anterior
     const CONCURRENCY = 20;
     for (let i = 1; i <= 290; i += CONCURRENCY) {
       const batch: Promise<void>[] = [];
