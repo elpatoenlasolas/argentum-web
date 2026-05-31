@@ -434,19 +434,19 @@ class Command {
           break;
 
         case '/oro':
-          if (v.personajes[ws.id].privileges == 1) {
-            const oroParts = nextText.split(' ');
-            const oroNick = oroParts[0]?.trim();
-            const oroCant = parseInt(oroParts[1] ?? '');
-            if (!oroNick || isNaN(oroCant) || oroCant <= 0) {
-              handleProtocol.console('[GM] Sintaxis: /oro NICK CANTIDAD', '#FF4444', 0, 0, ws);
-              break;
-            }
-            const oroId = Object.keys(v.personajes).find(i => !v.personajes[i].isNpc && v.personajes[i].nameCharacter?.toLowerCase() === oroNick.toLowerCase());
+          if (v.personajes[ws.id].privileges == 1 || v.personajes[ws.id].privileges == 2) {
+            const txt = nextText.trim();
+            if (!txt) { handleProtocol.console('[GM] Sintaxis: /oro NICK CANTIDAD', '#FF4444', 0, 0, ws); break; }
+            const lastSpace = txt.lastIndexOf(' ');
+            if (lastSpace <= 0) { handleProtocol.console('[GM] Sintaxis: /oro NICK CANTIDAD', '#FF4444', 0, 0, ws); break; }
+            const oroNick = txt.slice(0, lastSpace).trim();
+            const oroCant = parseInt(txt.slice(lastSpace + 1));
+            if (!oroNick || isNaN(oroCant) || oroCant <= 0) { handleProtocol.console('[GM] Sintaxis: /oro NICK CANTIDAD', '#FF4444', 0, 0, ws); break; }
+            const oroId = (findOnlinePlayerIdByName as any)(oroNick) as string | undefined;
             if (!oroId) { handleProtocol.console('[GM] Jugador no encontrado.', '#FF4444', 0, 0, ws); break; }
-            v.personajes[oroId].gold += oroCant;
+            v.personajes[oroId].gold = (v.personajes[oroId].gold || 0) + oroCant;
             handleProtocol.actGold(v.personajes[oroId].gold, v.clients[oroId]);
-            handleProtocol.console(`[GM] ${oroCant} de oro entregado a ${oroNick}.`, '#E69500', 0, 0, ws);
+            handleProtocol.console(`[GM] ${oroCant} de oro entregado a ${v.personajes[oroId].nameCharacter}.`, '#E69500', 0, 0, ws);
           }
           break;
 
