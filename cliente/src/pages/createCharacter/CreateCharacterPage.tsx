@@ -86,7 +86,7 @@ export default function CreateCharacterPage() {
 
   const [name, setName]         = useState('');
   const [idRaza, setIdRaza]     = useState(1);
-  const [idClase, setIdClase]   = useState(3);
+  const [idClase, setIdClase]   = useState(1);
   const [idGenero, setIdGenero] = useState(1);
   const [idHead, setIdHead]     = useState(1);
 
