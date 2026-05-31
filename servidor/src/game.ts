@@ -1256,20 +1256,26 @@ class Game {
   }
 
   checkUserLevel(idUser: string) {
-    try {
-      const handleProtocol = getHandleProtocol();
-      const user = vars.personajes[idUser] as any;
-      const client = vars.clients[idUser];
-      const v = vars as any;
-      if (user.exp < user.expNextLevel) { handleProtocol.actExp(user.exp, client); return; }
+  try {
+    const handleProtocol = getHandleProtocol();
+    const user = vars.personajes[idUser] as any;
+    const client = vars.clients[idUser];
+    const v = vars as any;
 
-      const wasNewbie = user.level < 13; // NEWBIE = levels 1..12
-      while (user.exp >= user.expNextLevel) {
-        if (user.level >= 50) break;
-        user.level++;
-        user.exp -= user.expNextLevel;
+    if (user.exp < user.expNextLevel) {
+      handleProtocol.actExp(user.exp, client);
+      return;
+    }
 
-        const XP_TABLE: Record<number, number> = {
+    const wasNewbie = user.level < 13;
+
+    while (user.exp >= user.expNextLevel) {
+      if (user.level >= 50) break;
+
+      user.level++;
+      user.exp -= user.expNextLevel;
+
+      const XP_TABLE: Record<number, number> = {
           1: 1988, 2: 2_700, 3: 3_100, 4: 4_600, 5: 5_200, 6: 6_000, 7: 7_000,
           8: 8_200, 9: 9_600, 10: 10_200, 11: 15_000, 12: 22_200, 13: 24_700,
           14: 37_500, 15: 41_000, 16: 55_000, 17: 69_420, 18: 84_500, 19: 90_000,
@@ -1280,64 +1286,91 @@ class Game {
           42: 18_870_000, 43: 22_170_000, 44: 32_520_000, 45: 43_100_000, 46: 76_810_000, 
           47: 145_110_000, 48: 230_485_000, 49: 332_935_000, 50: 452_460_000,
         };
-        user.expNextLevel = XP_TABLE[user.level] ?? 0;
 
-        // Balance v1: HP plano por clase (sin escala de constitución)
-        const HP_PER_LEVEL: Record<number, number> = {
-          [v.clases.mago]: 5, [v.clases.clerigo]: 7, [v.clases.guerrero]: 10,
-          [v.clases.asesino]: 7, [v.clases.bardo]: 7,
-          [v.clases.paladin]: 9, [v.clases.cazador]: 8,
-        };
-        const aumentoHP = HP_PER_LEVEL[user.idClase] ?? 5;
+      user.expNextLevel = XP_TABLE[user.level] ?? 500000000;
 
-        // Balance v1: Mana plano por clase (sin escala de inteligencia)
-        const MANA_PER_LEVEL: Record<number, number> = {
-          [v.clases.mago]: 10, [v.clases.clerigo]: 6, [v.clases.guerrero]: 0,
-          [v.clases.asesino]: 6, [v.clases.bardo]: 6,
-          [v.clases.paladin]: user.level <= 25 ? 4 : 6,
-          [v.clases.cazador]: 0,
-        };
-        const aumentoMana = MANA_PER_LEVEL[user.idClase] ?? 0;
+      // ==================== NUEVO BALANCE HP / MANA ====================
 
-        let aumentoHIT = 0;
-        switch (user.idClase) {
-          case v.clases.guerrero: case v.clases.cazador:
-          case v.clases.paladin: case v.clases.asesino:
-            aumentoHIT = user.level > 35 ? 2 : 3; break;
-          case v.clases.mago:
-            aumentoHIT = 1; break;
-          case v.clases.clerigo: case v.clases.bardo:
-            aumentoHIT = 2; break;
-          default: aumentoHIT = 2;
-        }
-        user.maxHp += aumentoHP; user.hp = user.maxHp;
+      const HP_PER_LEVEL: Record<number, number> = {
+        [v.clases.mago]:      6,
+        [v.clases.clerigo]:   8,
+        [v.clases.guerrero]:  11,
+        [v.clases.asesino]:   8,
+        [v.clases.bardo]:     7,
+        [v.clases.druid]:     7,
+        [v.clases.paladin]:   10,
+        [v.clases.cazador]:   9,
+      };
+
+      const MANA_PER_LEVEL: Record<number, number> = {
+        [v.clases.mago]:      11,
+        [v.clases.clerigo]:   7,
+        [v.clases.guerrero]:  0,
+        [v.clases.asesino]:   7,
+        [v.clases.bardo]:     7,
+        [v.clases.druid]:     8,
+        [v.clases.paladin]:   user.level <= 25 ? 5 : 7,
+        [v.clases.cazador]:   0,
+      };
+
+      const aumentoHP = HP_PER_LEVEL[user.idClase] ?? 7;
+      const aumentoMana = MANA_PER_LEVEL[user.idClase] ?? 0;
+
+      // Aumento de golpe (mantengo tu lógica actual)
+      let aumentoHIT = 0;
+      switch (user.idClase) {
+        case v.clases.guerrero:
+        case v.clases.cazador:
+        case v.clases.paladin:
+        case v.clases.asesino:
+          aumentoHIT = user.level > 35 ? 2 : 3;
+          break;
+        case v.clases.mago:
+          aumentoHIT = 1;
+          break;
+        case v.clases.clerigo:
+        case v.clases.bardo:
+        case v.clases.druid:
+          aumentoHIT = 2;
+          break;
+        default:
+          aumentoHIT = 2;
+      }
+
+      user.maxHp += aumentoHP;
+      user.hp = user.maxHp;
+
+      if (aumentoMana > 0) {
         user.maxMana += aumentoMana;
-        user.minHit += aumentoHIT; user.maxHit += aumentoHIT;
+        user.mana = Math.min(user.mana + aumentoMana, user.maxMana);
+      }
 
-        handleProtocol.console(`¡Has subido a nivel ${user.level}!`, 'red', 1, 0, client);
-        handleProtocol.console(`¡Has ganado ${aumentoHP} puntos de vida!`, 'red', 1, 0, client);
-        if (aumentoMana) handleProtocol.console(`¡Has ganado ${aumentoMana} puntos de maná!`, 'red', 1, 0, client);
-        handleProtocol.console(`¡Tu golpe máximo aumento en ${aumentoHIT} puntos!`, 'red', 1, 0, client);
-        handleProtocol.console(`¡Tu golpe mínimo aumento en ${aumentoHIT} puntos!`, 'red', 1, 0, client);
-        handleProtocol.actMyLevel(idUser, client);
+      user.minHit += aumentoHIT;
+      user.maxHit += aumentoHIT;
 
-        // If the player just crossed from newbie (<13) to 13+ while inside a NEWBIE map,
-        // remove newbie items and teleport them to Ullathorpe (mapa_1).
-        if (user.level > 12) this.limpiarItemsNewbie(idUser, true);
-        if (wasNewbie && user.level >= 13) {
-          try {
-            const mapInfo = (vars as any).mapData[user.map] as any;
-            if (mapInfo?.restringir === 'NEWBIE') {
-              handleProtocol.console('Has alcanzado nivel 13 dentro de la Dungeon Newbie. Serás teletransportado a Ullathorpe.', 'yellow', 1, 0, client);
-              // Ullathorpe es mapa_1 — posicion segura cerca del spawn
-              this.telep(vars.clients[idUser] as unknown as WebSocket & { id: string }, 1, 50, 50);
-            }
-          } catch (e) { funct.dumpError(e); }
+      // Mensajes al usuario
+      handleProtocol.console(`¡Has subido a nivel ${user.level}!`, 'red', 1, 0, client);
+      handleProtocol.console(`¡Has ganado ${aumentoHP} puntos de vida!`, 'red', 1, 0, client);
+      if (aumentoMana) handleProtocol.console(`¡Has ganado ${aumentoMana} puntos de maná!`, 'red', 1, 0, client);
+      handleProtocol.console(`¡Tu golpe aumentó en ${aumentoHIT} puntos!`, 'red', 1, 0, client);
+
+      handleProtocol.actMyLevel(idUser, client);
+
+      // Limpieza de items newbie
+      if (user.level >= 13) this.limpiarItemsNewbie(idUser, true);
+
+      if (wasNewbie && user.level >= 13) {
+        const mapInfo = (v.mapData[user.map] as any);
+        if (mapInfo?.restringir === 'NEWBIE') {
+          handleProtocol.console('Has alcanzado nivel 13. Serás teletransportado a Ullathorpe.', 'yellow', 1, 0, client);
+          this.telep(vars.clients[idUser] as any, 1, 50, 50);
         }
       }
-      handleProtocol.actExp(user.exp, client);
-    } catch (err) { funct.dumpError(err); }
-  }
+    }
+
+    handleProtocol.actExp(user.exp, client);
+  } catch (err) { funct.dumpError(err); }
+}
 
   quitarUserInvItem(idUser: string, idPos: number | string, cant: number) {
     try {

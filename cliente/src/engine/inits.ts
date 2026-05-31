@@ -49,6 +49,23 @@ export class Inits {
             const shardResp = await fetch('/static/mapas/' + shardName);
             if (!shardResp.ok) continue;
             const shard = await shardResp.json();
+            // Normalize shard tile fields to client format (g, b, o)
+            for (const mapKey of Object.keys(shard)) {
+              const tiles = shard[mapKey] as Record<string, Record<string, any>>;
+              if (!tiles) continue;
+              for (const yKey of Object.keys(tiles)) {
+                const row = tiles[yKey];
+                if (!row) continue;
+                for (const xKey of Object.keys(row)) {
+                  const t = row[xKey];
+                  if (!t || typeof t !== 'object') continue;
+                  if (t.graphics) { t.g = t.graphics; delete t.graphics; }
+                  if (t.blocked) { t.b = t.blocked; delete t.blocked; }
+                  if (t.object) { t.o = t.object; delete t.object; }
+                  if (t.objInfo) { t.o = t.objInfo; delete t.objInfo; }
+                }
+              }
+            }
             // merge shard into this.mapa
             Object.assign(this.mapa, shard);
             // ensure mapData exists for merged maps

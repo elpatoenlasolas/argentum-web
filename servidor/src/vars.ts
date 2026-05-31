@@ -197,22 +197,6 @@ export const SKILL_KEYS: SkillKey[] = [
   'talar', 'mineria', 'pesca',
 ];
 
-/** Cap de auto-puntos por nivel según período */
-export const SKILL_NEWBIE_CAP = 4; // nivel < 13
-export const SKILL_NORMAL_CAP = 2; // nivel >= 13
-
-/** Cap máximo de cada skill por clase (0 = no puede usar) */
-export const SKILL_CLASS_CAPS: Record<number, Record<SkillKey, number>> = {
-  1:  { tacticas:60,  armas:30,  aDistancia:0,  punyaladas:0,   defensa:20,  magia:100, ocultar:100,  talar:50, mineria:50, pesca:50 }, // mago
-  2:  { tacticas:80,  armas:60,  aDistancia:0,  punyaladas:40,  defensa:70,  magia:90,  ocultar:100,  talar:50, mineria:50, pesca:50 }, // clerigo
-  3:  { tacticas:100, armas:100, aDistancia:80, punyaladas:60,  defensa:100, magia:0,   ocultar:100,  talar:50, mineria:50, pesca:50 }, // guerrero
-  4:  { tacticas:90,  armas:90,  aDistancia:75, punyaladas:100, defensa:50,  magia:60,  ocultar:100, talar:50, mineria:50, pesca:50 }, // asesino
-  6:  { tacticas:80,  armas:60,  aDistancia:0,  punyaladas:40,  defensa:70,  magia:80,  ocultar:100,  talar:50, mineria:50, pesca:50 }, // bardo
-  7:  { tacticas:80,  armas:60,  aDistancia:0,  punyaladas:40,  defensa:70,  magia:90,  ocultar:100,  talar:50, mineria:50, pesca:50 }, // druida
-  9:  { tacticas:90,  armas:90,  aDistancia:75, punyaladas:60,  defensa:100, magia:60,  ocultar:100,  talar:50, mineria:50, pesca:50 }, // paladin
-  10: { tacticas:90,  armas:80,  aDistancia:100,punyaladas:80,  defensa:60,  magia:0,   ocultar:100,talar:50, mineria:50, pesca:50 }, // cazador
-};
-
 /** IDs de items de herramientas de trabajo */
 export const ITEMS_HACHA   = [127, 128, 129];  // hachas de leñador
 export const ITEMS_PIQUETE = [562, 563, 564];  // piquetes de minero

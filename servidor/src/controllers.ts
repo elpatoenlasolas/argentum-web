@@ -99,12 +99,22 @@ export async function createCharacter(req: Request, res: Response) {
     5: { fuerza: 16, agilidad: 21, inteligencia: 22, constitucion: 18, carisma: 21 },
   };
 
+  // 18 de constitucion = 90 hp
   const razaHPBase: Record<number, number> = {
     1: 110,
     2: 100,
     3: 100,
     4: 120,
     5: 90,
+  };
+
+  // 18 de inteligencia = 90 de mana
+  const razaManaBase: Record<number, number> = {
+    1: 90,
+    2: 110,
+    3: 100,
+    4: 60,
+    5: 130,
   };
 
   // ── Modificadores de atributos por clase (se excluyen ids vacíos 5 y 8) ─────
@@ -136,17 +146,15 @@ export async function createCharacter(req: Request, res: Response) {
     golpePreNivel36:    number;
     golpePostNivel36:   number;
   }> = {
-    3:  { evasion: 0.90, resistenciaMagica: 0,    ataqueArmas: 1.10, apunyalar: 1.10, ataqueProyectiles: 0.80, danyoArmas: 1.05, danyoProyectiles: 0.85, danyoSinArmas: 0.95, modEscudo: 0.90, modVida: 10.5, manaInicial: 0,    aumentoStamina: 15, golpePreNivel36: 3, golpePostNivel36: 2 }, // Guerrero
-    10: { evasion: 0.70, resistenciaMagica: 0,    ataqueArmas: 0.80, apunyalar: 1.05, ataqueProyectiles: 1.00, danyoArmas: 0.80, danyoProyectiles: 1.00, danyoSinArmas: 0.80, modEscudo: 0.75, modVida: 10.0, manaInicial: 0,    aumentoStamina: 15, golpePreNivel36: 3, golpePostNivel36: 2 }, // Cazador
-    9:  { evasion: 0.70, resistenciaMagica: 0,    ataqueArmas: 1.00, apunyalar: 1.05, ataqueProyectiles: 0.70, danyoArmas: 0.95, danyoProyectiles: 0.80, danyoSinArmas: 0.80, modEscudo: 0.85, modVida: 10.0, manaInicial: 2.5,  aumentoStamina: 15, golpePreNivel36: 3, golpePostNivel36: 2 }, // Paladín
-    4:  { evasion: 1.00, resistenciaMagica: 0,    ataqueArmas: 1.00, apunyalar: 1.25, ataqueProyectiles: 0.70, danyoArmas: 0.90, danyoProyectiles: 0.80, danyoSinArmas: 0.75, modEscudo: 0.70, modVida: 9.0,  manaInicial: 2.5,  aumentoStamina: 15, golpePreNivel36: 3, golpePostNivel36: 2 }, // Asesino
-    2:  { evasion: 0.65, resistenciaMagica: 0,    ataqueArmas: 0.90, apunyalar: 1.10, ataqueProyectiles: 0.60, danyoArmas: 0.90, danyoProyectiles: 0.70, danyoSinArmas: 0.55, modEscudo: 0.80, modVida: 8.5,  manaInicial: 2.5,  aumentoStamina: 15, golpePreNivel36: 2, golpePostNivel36: 2 }, // Clérigo
-    6:  { evasion: 1.10, resistenciaMagica: 0,    ataqueArmas: 0.85, apunyalar: 1.20, ataqueProyectiles: 0.55, danyoArmas: 0.80, danyoProyectiles: 0.65, danyoSinArmas: 0.45, modEscudo: 0.70, modVida: 8.5,  manaInicial: 2.5,  aumentoStamina: 15, golpePreNivel36: 2, golpePostNivel36: 2 }, // Bardo
-    1:  { evasion: 0.15, resistenciaMagica: 0,    ataqueArmas: 0.25, apunyalar: 1.00, ataqueProyectiles: 0.25, danyoArmas: 0.30, danyoProyectiles: 0.40, danyoSinArmas: 0.20, modEscudo: 0.10, modVida: 7.5,  manaInicial: 8.33, aumentoStamina: 15, golpePreNivel36: 1, golpePostNivel36: 1 }, // Mago
-    7:  { evasion: 0.60, resistenciaMagica: 0,    ataqueArmas: 0.75, apunyalar: 1.20, ataqueProyectiles: 0.40, danyoArmas: 0.75, danyoProyectiles: 0.60, danyoSinArmas: 0.25, modEscudo: 0.10, modVida: 8.5,  manaInicial: 2.5,  aumentoStamina: 15, golpePreNivel36: 2, golpePostNivel36: 2 }, // Druida
+    3:  { evasion: 0.90, resistenciaMagica: 0, ataqueArmas: 1.10, apunyalar: 1.10, ataqueProyectiles: 0.80, danyoArmas: 1.05, danyoProyectiles: 0.85, danyoSinArmas: 0.95, modEscudo: 0.90, modVida: 10.5, manaInicial: 0,    aumentoStamina: 15, golpePreNivel36: 3, golpePostNivel36: 2 }, // Guerrero
+    10: { evasion: 0.70, resistenciaMagica: 0, ataqueArmas: 0.80, apunyalar: 1.05, ataqueProyectiles: 1.00, danyoArmas: 0.80, danyoProyectiles: 1.00, danyoSinArmas: 0.80, modEscudo: 0.75, modVida: 10.0, manaInicial: 0,    aumentoStamina: 15, golpePreNivel36: 3, golpePostNivel36: 2 }, // Cazador
+    9:  { evasion: 0.70, resistenciaMagica: 0, ataqueArmas: 1.00, apunyalar: 1.05, ataqueProyectiles: 0.70, danyoArmas: 0.95, danyoProyectiles: 0.80, danyoSinArmas: 0.80, modEscudo: 0.85, modVida: 10.0, manaInicial: 2.5,  aumentoStamina: 15, golpePreNivel36: 3, golpePostNivel36: 2 }, // Paladín
+    4:  { evasion: 1.00, resistenciaMagica: 0, ataqueArmas: 1.00, apunyalar: 1.25, ataqueProyectiles: 0.70, danyoArmas: 0.90, danyoProyectiles: 0.80, danyoSinArmas: 0.75, modEscudo: 0.70, modVida: 9.0,  manaInicial: 2.5,  aumentoStamina: 15, golpePreNivel36: 3, golpePostNivel36: 2 }, // Asesino
+    2:  { evasion: 0.65, resistenciaMagica: 0, ataqueArmas: 0.90, apunyalar: 1.10, ataqueProyectiles: 0.60, danyoArmas: 0.90, danyoProyectiles: 0.70, danyoSinArmas: 0.55, modEscudo: 0.80, modVida: 8.5,  manaInicial: 2.5,  aumentoStamina: 15, golpePreNivel36: 2, golpePostNivel36: 2 }, // Clérigo
+    6:  { evasion: 1.10, resistenciaMagica: 0, ataqueArmas: 0.85, apunyalar: 1.20, ataqueProyectiles: 0.55, danyoArmas: 0.80, danyoProyectiles: 0.65, danyoSinArmas: 0.45, modEscudo: 0.70, modVida: 8.5,  manaInicial: 2.5,  aumentoStamina: 15, golpePreNivel36: 2, golpePostNivel36: 2 }, // Bardo
+    1:  { evasion: 0.15, resistenciaMagica: 0, ataqueArmas: 0.25, apunyalar: 1.00, ataqueProyectiles: 0.25, danyoArmas: 0.30, danyoProyectiles: 0.40, danyoSinArmas: 0.20, modEscudo: 0.10, modVida: 7.5,  manaInicial: 8.33, aumentoStamina: 15, golpePreNivel36: 1, golpePostNivel36: 1 }, // Mago
+    7:  { evasion: 0.60, resistenciaMagica: 0, ataqueArmas: 0.75, apunyalar: 1.20, ataqueProyectiles: 0.40, danyoArmas: 0.75, danyoProyectiles: 0.60, danyoSinArmas: 0.25, modEscudo: 0.10, modVida: 8.5,  manaInicial: 2.5,  aumentoStamina: 15, golpePreNivel36: 2, golpePostNivel36: 2 }, // Druida
   };
-
-  // HP/Mana/Golpe base por clase — ahora proviene de characterDefaults
 
   const claseNum  = Number(idClase);
   const razaNum   = Number(idRaza);
@@ -165,7 +173,7 @@ export async function createCharacter(req: Request, res: Response) {
   };
   
   const maxHp   = (razaHPBase[razaNum] ?? 100) + hpMana.hpBonus;
-  const maxMana = hpMana.manaBase;
+  const maxMana = (razaManaBase[razaNum] ?? 0) + hpMana.manaBase;
 
   const BODY_MAP: Record<number, Record<number, number>> = {
     1: { 1: 21,  2: 39  }, // Humano
