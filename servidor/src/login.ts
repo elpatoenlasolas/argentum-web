@@ -10,6 +10,7 @@ import { AccountService } from './db/AccountService';
 import { CharacterService } from './db/CharacterService';
 import type { Personaje } from './serverTypes';
 import { SKILL_KEYS } from './vars';
+import { getManaBaseForClass, DEFAULT_ATTRS, getClassHpMana } from './characterDefaults';
 
 const accountService = new AccountService();
 const characterService = new CharacterService();
@@ -111,20 +112,16 @@ export async function connect(
     personaje.cooldownFuerza   = 0;
     personaje.cooldownAgilidad = 0;
 
-    // Fallback para personajes viejos sin stats de combate
-    if (!personaje.attrFuerza)       personaje.attrFuerza       = 18;
-    if (!personaje.attrAgilidad)     personaje.attrAgilidad     = 18;
-    if (!personaje.attrInteligencia) personaje.attrInteligencia = 18;
-    if (!personaje.attrConstitucion) personaje.attrConstitucion = 18;
-    if (!personaje.attrCarisma)      personaje.attrCarisma      = 18;
-    if (!personaje.minHit) personaje.minHit = 1;
-    if (!personaje.maxHit) personaje.maxHit = 3;
-    const clasesMana = [1, 2, 6, 9]; // mago, clerigo, bardo, paladin
-    if (clasesMana.includes(personaje.idClase as number)) {
-      if (!personaje.maxMana) personaje.maxMana = 100;
-    } else {
-      personaje.maxMana = 0; // Non-mage classes have no mana
-    }
+    // Fallback para personajes viejos: usar defaults centralizados
+    const classHp = getClassHpMana(personaje.idClase as number);
+    if (!personaje.attrFuerza)       personaje.attrFuerza       = DEFAULT_ATTRS.fuerza;
+    if (!personaje.attrAgilidad)     personaje.attrAgilidad     = DEFAULT_ATTRS.agilidad;
+    if (!personaje.attrInteligencia) personaje.attrInteligencia = DEFAULT_ATTRS.inteligencia;
+    if (!personaje.attrConstitucion) personaje.attrConstitucion = DEFAULT_ATTRS.constitucion;
+    if (!personaje.attrCarisma)      personaje.attrCarisma      = DEFAULT_ATTRS.carisma;
+    if (!personaje.minHit) personaje.minHit = classHp.minHit;
+    if (!personaje.maxHit) personaje.maxHit = classHp.maxHit;
+    if (!personaje.maxMana) personaje.maxMana = classHp.manaBase > 0 ? classHp.manaBase : 0;
     if (!personaje.mana || personaje.mana > personaje.maxMana) personaje.mana = personaje.maxMana;
 
     // Normalizar expNextLevel para chars viejos usando tabla v3
@@ -148,7 +145,7 @@ export async function connect(
       personaje.maxHp  = 9999;
       personaje.mana   = 9999;
       personaje.maxMana = 9999;
-      personaje.level  = 42;
+      personaje.level  = 50;
     }
 
     personaje.seguroActivado = true;

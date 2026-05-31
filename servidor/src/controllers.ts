@@ -3,6 +3,7 @@ import passport from './passport';
 import bcrypt from 'bcryptjs';
 import { AccountService } from './db/AccountService';
 import { CharacterService } from './db/CharacterService';
+import { CLASES_CON_MANA, getClassHpMana } from './characterDefaults';
 
 const accountService   = new AccountService();
 const characterService = new CharacterService();
@@ -145,24 +146,14 @@ export async function createCharacter(req: Request, res: Response) {
     7:  { evasion: 0.60, resistenciaMagica: 0,    ataqueArmas: 0.75, apunyalar: 1.20, ataqueProyectiles: 0.40, danyoArmas: 0.75, danyoProyectiles: 0.60, danyoSinArmas: 0.25, modEscudo: 0.10, modVida: 8.5,  manaInicial: 2.5,  aumentoStamina: 15, golpePreNivel36: 2, golpePostNivel36: 2 }, // Druida
   };
 
-  // ── HP/Mana/Golpe base por clase ─────────────────────────────────────────────
-  const claseHpMana: Record<number, { minHit: number; maxHit: number; hpBonus: number; manaBase: number }> = {
-    1:  { minHit: 1, maxHit: 2, hpBonus:  0, manaBase: 70 }, // Mago
-    2:  { minHit: 1, maxHit: 2, hpBonus: 14, manaBase: 50 }, // Clérigo
-    3:  { minHit: 2, maxHit: 5, hpBonus: 30, manaBase:  0 }, // Guerrero
-    4:  { minHit: 2, maxHit: 4, hpBonus:  6, manaBase: 50 }, // Asesino
-    6:  { minHit: 1, maxHit: 3, hpBonus: 10, manaBase: 50 }, // Bardo
-    7:  { minHit: 1, maxHit: 2, hpBonus: 12, manaBase: 50 }, // Druida
-    9:  { minHit: 2, maxHit: 4, hpBonus: 22, manaBase:  0 }, // Paladín
-    10: { minHit: 2, maxHit: 4, hpBonus: 12, manaBase:  0 }, // Cazador
-  };
+  // HP/Mana/Golpe base por clase — ahora proviene de characterDefaults
 
   const claseNum  = Number(idClase);
   const razaNum   = Number(idRaza);
   const generoNum = Number(idGenero);
   const raza      = razaStats[razaNum]      ?? razaStats[1];
   const claseMod  = claseModifiers[claseNum] ?? claseModifiers[3];
-  const hpMana    = claseHpMana[claseNum]    ?? claseHpMana[3];
+  const hpMana    = getClassHpMana(claseNum);
   const cStats    = (claseStats as any)[claseNum] ?? (claseStats as any)[3];
 
   const finalAttrs = {
@@ -185,9 +176,8 @@ export async function createCharacter(req: Request, res: Response) {
   };
   const computedBody = BODY_MAP[razaNum]?.[generoNum] ?? Number(idBody);
   const isSmallRace  = razaNum === 4 || razaNum === 5;
-  const clasesMana   = [1, 2, 4, 6, 7, 9];
   const isMage       = claseNum === 1;
-  const hasMana      = clasesMana.includes(claseNum);
+  const hasMana      = CLASES_CON_MANA.includes(claseNum);
 
   // Ropa: túnica para magos, vestimentas para el resto. Variante E/G para razas pequeñas.
   const ropaId = isMage
