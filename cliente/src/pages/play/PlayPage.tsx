@@ -4,6 +4,7 @@ import React, {
   useState,
   useCallback,
 } from 'react';
+import { useNavigate } from 'react-router-dom';
 import s from './PlayPage.module.css';
 import { useGameStore } from '../../store/gameStore';
 import { createEngine } from '../../engine';
@@ -113,6 +114,26 @@ export default function PlayPage() {
   const textosRef = useRef<HTMLCanvasElement>(null);
   const inputChatRef = useRef<HTMLInputElement>(null);
   const consoleRef = useRef<HTMLDivElement>(null);
+
+  // Redirect to /home if the page was reloaded (covers dev and prod)
+  const navigate = useNavigate();
+  useEffect(() => {
+    try {
+      const perf = performance as any;
+      let navType: any = undefined;
+      if (perf.getEntriesByType) {
+        const entries = perf.getEntriesByType('navigation');
+        navType = entries?.[0]?.type;
+      }
+      if (navType === undefined && (perf as any).navigation) {
+        navType = (perf as any).navigation.type;
+      }
+      const isReload = navType === 'reload' || navType === 1;
+      if (isReload) navigate('/home', { replace: true });
+    } catch (e) {
+      // ignore
+    }
+  }, [navigate]);
 
   // Engine instance (mutable, not reactive)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
