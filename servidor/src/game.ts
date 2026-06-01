@@ -44,7 +44,7 @@ function cancelarSalir(idUser: string) {
 function sorter(a: number, b: number) { return a - b; }
 
 class Game {
-  private MAPAS_SEGUROS = new Set([1,34,256,151,150,62,64,63,60,59,61,58,66,195,196,197,156,111,112,37,167,168,264]);
+  private MAPAS_SEGUROS = new Set([1,34,256,151,150,62,64,63,60,59,61,58,66,195,196,197,156,111,112,37,167,168,264,286]);
 
   isSafeZone(map: number, x: number, y: number) {
     try {

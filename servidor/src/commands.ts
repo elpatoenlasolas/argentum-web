@@ -242,9 +242,8 @@ class Command {
             handleProtocol.console('[Servidor] Desconexión cancelada.', '#AAAAAA', 0, 0, ws);
             break;
           }
-          const MAPAS_SEGUROS = new Set([1, 34, 256, 151, 150, 62, 64, 63, 60, 59, 61, 58, 66, 195, 196, 197, 156, 111, 112, 37, 167, 168, 264]);
-          const tile = v.mapa[user.map]?.[user.pos.y]?.[user.pos.x];
-          const enZonaSegura = MAPAS_SEGUROS.has(user.map) || (tile && tile.trigger == 6);
+          // Use centralized game.isSafeZone so map list stays in one place
+          const enZonaSegura = game.isSafeZone(user.map, user.pos.x, user.pos.y);
           if (enZonaSegura) {
             handleProtocol.console('[Servidor] Desconectando...', '#AAAAAA', 0, 0, ws);
             game.closeForce(ws.id);

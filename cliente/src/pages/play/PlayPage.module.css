@@ -594,18 +594,35 @@
 .expLabelRow { display: flex; justify-content: space-between; margin-bottom: 3px; }
 .expLabelText { color: var(--pp-muted); font-size: 12px; letter-spacing: 0.5px; }
 .expBarTrack {
-  height: 14px;
-  background: var(--pp-bg-inner);
+  height: 18px;
   border-radius: 3px;
   overflow: hidden;
   position: relative;
+  background: var(--pp-bg-inner);
 }
+
 .expBarFill {
   position: absolute;
-  top: 0; left: 0;
-  height: 100%;
-  background: #dcbd4ed0;
+  top: 0; left: 0; height: 100%;
   transition: width 0.3s;
+  background: var(--pp-accent);
+  opacity: 0.88;
+  z-index: 1;
+}
+
+.expInnerValue {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--pp-bg-inner);
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  /* text-shadow: 0 1px 0 rgba(238, 238, 238, 0.6); */
 }
 
 /* Level up animation */
@@ -645,8 +662,8 @@
   user-select: none;
 }
 .tabActive {
-  color: #fff;
-  background: var(--pp-accent);
+  color: var(--pp-text);
+  background: var(--pp-accent) opacity(0.15);
   border-color: var(--pp-accent);
 }
 
@@ -819,13 +836,22 @@
   flex-shrink: 0;
   user-select: none;
   transition: background 0.1s, color 0.1s;
-  background-color: rgba(180,138,55,0.65);
-  color: white;
-  border: 1px solid rgba(104, 103, 100, 0.486);
+  background-color: var(--pp-text);
+  color: var(--pp-bg-panel);
+  border: var(--pp-accent) 1px solid;
+  font-weight: 700;
 }
 
-.castBtn:hover { background: rgba(180, 138, 55, 0.422); color: #fff; }
-.castBtn:active { background: rgba(212,168,75,0.7); }
+.castBtn:hover { 
+  background: var(--pp-text); 
+  opacity: 0.85;
+  font-weight: 700;
+}
+
+.castBtn:active { 
+  background: var(--pp-accent); 
+  color: var(--pp-bg-panel);
+}
 
 /* ── Stats card ────────────────────────────────────────────────────────────── */
 .statsCard {
@@ -856,14 +882,28 @@
 .barLabel { color: var(--pp-muted); font-size: 13px; width: 36px; flex-shrink: 0; }
 .barTrack {
   flex: 1;
-  height: 16px;
+  height: 18px;
   background: var(--pp-bg-inner);
   border-radius: 3px;
   overflow: hidden;
   position: relative;
 }
 
-.barFill { position: absolute; top: 0; left: 0; height: 100%; transition: width 0.3s; }
+.barFill { position: absolute; top: 0; left: 0; height: 100%; transition: width 0.3s; z-index: 1; }
+
+.barInnerValue {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--pp-text);
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.6);
+  pointer-events: none;
+}
 
 .barValue { color: var(--pp-muted); font-size: 13px; width: 66px; text-align: right; flex-shrink: 0; }
 

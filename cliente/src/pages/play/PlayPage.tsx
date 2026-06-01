@@ -118,6 +118,7 @@ export default function PlayPage() {
   // Redirect to /home if the page was loaded directly (not via character select).
   // Use a ref so the value is computed once and stable across StrictMode double-renders.
   const navigate = useNavigate();
+  const [expShowPercent, setExpShowPercent] = useState(false);
   const isReloadRef = useRef(!sessionStorage.getItem('ao_play_ready'));
 
   useEffect(() => {
@@ -1741,6 +1742,16 @@ export default function PlayPage() {
                 </div>
                 <div className={s.expBarTrack}>
                   <div className={s.expBarFill} style={{ width: `${Math.min(100, ((user.exp || 0) * 100) / (user.expSig || 1))}%` }} />
+                  <div
+                    className={s.expInnerValue}
+                    onClick={() => setExpShowPercent((p) => !p)}
+                    role="button"
+                    title="Click para alternar porcentaje/valores"
+                  >
+                    {expShowPercent
+                      ? `${Math.floor(((user.exp || 0) * 100) / (user.expSig || 1))}%`
+                      : `${user.exp || 0} / ${user.expSig || 0}`}
+                  </div>
                 </div>
               </div>
 
@@ -1811,22 +1822,20 @@ export default function PlayPage() {
               <div className={s.statsTop}>
                 <div className={s.mapNameText}>{nameMap}</div>
 
-                {/* HP bar */}
+                {/* HP bar (numbers shown inside, full width) */}
                 <div className={s.barRow}>
-                  <span className={s.barLabel}>VIDA</span>
                   <div className={s.barTrack}>
                     <div className={s.barFill} style={{ background: '#c0392b', width: `${Math.min(100, ((user.hp || 0) * 100) / (user.maxHp || 1))}%` }} />
+                    <span className={s.barInnerValue}>{user.hp || 0}/{user.maxHp || 0}</span>
                   </div>
-                  <span className={s.barValue}>{user.hp || 0}/{user.maxHp || 0}</span>
                 </div>
 
-                {/* Mana bar */}
+                {/* Mana bar (numbers shown inside, full width) */}
                 <div className={s.barRow}>
-                  <span className={s.barLabel}>MANA</span>
                   <div className={s.barTrack}>
                     <div className={s.barFill} style={{ background: '#2471a3', width: `${Math.min(100, ((user.mana || 0) * 100) / (user.maxMana || 1))}%` }} />
+                    <span className={s.barInnerValue}>{user.mana || 0}/{user.maxMana || 0}</span>
                   </div>
-                  <span className={s.barValue}>{user.mana || 0}/{user.maxMana || 0}</span>
                 </div>
               </div>
 
