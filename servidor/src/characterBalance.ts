@@ -9,6 +9,15 @@ export const RAZA_BASE_STATS: Record<number, { fuerza: number; agilidad: number;
   5: { fuerza: 16, agilidad: 21, inteligencia: 22, constitucion: 18, carisma: 21 }, // Gnomo
 };
 
+// Incremento de buff por raza (cuánto puede subir/bajar fuerza y agilidad con pociones/hechizos)
+export const RAZA_BUFF_INCREMENT: Record<number, { fuerza: number; agilidad: number }> = {
+  1: { fuerza: 19, agilidad: 19 }, // Humano
+  2: { fuerza: 22, agilidad: 16 }, // Elfo
+  3: { fuerza: 20, agilidad: 19 }, // Elfo Oscuro
+  4: { fuerza: 21, agilidad: 18 }, // Enano
+  5: { fuerza: 16, agilidad: 21 }, // Gnomo
+};
+
 type Input = { idClase: number; idRaza: number; idGenero: number; idBody?: number };
 export function computeStartingStats({ idClase, idRaza, idGenero, idBody }: Input) {
 
