@@ -1,16 +1,18 @@
 import { CLASES_CON_MANA, getClassHpMana } from './characterDefaults';
 
+// Atributos base por raza — exportado para que el sistema de buffs use el cap correcto
+export const RAZA_BASE_STATS: Record<number, { fuerza: number; agilidad: number; inteligencia: number; constitucion: number; carisma: number }> = {
+  1: { fuerza: 19, agilidad: 19, inteligencia: 18, constitucion: 20, carisma: 18 }, // Humano
+  2: { fuerza: 18, agilidad: 20, inteligencia: 20, constitucion: 19, carisma: 19 }, // Elfo
+  3: { fuerza: 20, agilidad: 19, inteligencia: 19, constitucion: 19, carisma: 17 }, // Elfo Oscuro
+  4: { fuerza: 21, agilidad: 18, inteligencia: 15, constitucion: 21, carisma: 16 }, // Enano
+  5: { fuerza: 16, agilidad: 21, inteligencia: 22, constitucion: 18, carisma: 21 }, // Gnomo
+};
+
 type Input = { idClase: number; idRaza: number; idGenero: number; idBody?: number };
 export function computeStartingStats({ idClase, idRaza, idGenero, idBody }: Input) {
 
-  // Atributos base por raza
-  const razaStats: Record<number, Record<string, number>> = {
-    1: { fuerza: 19, agilidad: 19, inteligencia: 18, constitucion: 20, carisma: 18 }, // Humano
-    2: { fuerza: 18, agilidad: 20, inteligencia: 20, constitucion: 19, carisma: 19 }, // Elfo
-    3: { fuerza: 20, agilidad: 19, inteligencia: 19, constitucion: 19, carisma: 17 }, // Elfo Oscuro
-    4: { fuerza: 21, agilidad: 18, inteligencia: 15, constitucion: 21, carisma: 16 }, // Enano
-    5: { fuerza: 16, agilidad: 21, inteligencia: 22, constitucion: 18, carisma: 21 }, // Gnomo
-  };
+  const razaStats = RAZA_BASE_STATS;
 
   const razaNum = Number(idRaza);
   const claseNum = Number(idClase);

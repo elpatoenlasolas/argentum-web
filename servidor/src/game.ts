@@ -5,7 +5,7 @@ import { CharacterService } from './db/CharacterService';
 import type WebSocket from 'ws';
 import { ITEMS_HACHA, ITEMS_PIQUETE, ITEMS_CANYA } from './vars';
 import type { SkillKey } from './vars';
-import { computeStartingStats } from './characterBalance';
+import { computeStartingStats, RAZA_BASE_STATS } from './characterBalance';
 
 const characterService = new CharacterService();
 
@@ -549,7 +549,7 @@ class Game {
             this.quitarUserInvItem(ws.id, idPos, 1);
             consumed = true;
           } else if (obj.tipoPocion == (vars as any).typePociones.agilidad) {
-            maxAttr = user.bkAttrAgilidad + 19;
+            maxAttr = (RAZA_BASE_STATS[user.idRaza || 1]?.agilidad ?? user.bkAttrAgilidad) + 19;
             if (user.attrAgilidad < maxAttr) {
               user.attrAgilidad += funct.randomIntFromInterval(obj.minModificador, obj.maxModificador);
               if (user.attrAgilidad > maxAttr) user.attrAgilidad = maxAttr;
@@ -593,7 +593,7 @@ class Game {
               handleProtocol.updateFuerza(user.attrFuerza, ws, (user.buffFuerzaExpiry - nowAny));
             }
           } else if (obj.tipoPocion == (vars as any).typePociones.fuerza) {
-            maxAttr = user.bkAttrFuerza + 19;
+            maxAttr = (RAZA_BASE_STATS[user.idRaza || 1]?.fuerza ?? user.bkAttrFuerza) + 19;
             if (user.attrFuerza < maxAttr) {
               user.attrFuerza += funct.randomIntFromInterval(obj.minModificador, obj.maxModificador);
               if (user.attrFuerza > maxAttr) user.attrFuerza = maxAttr;
@@ -1616,7 +1616,7 @@ class Game {
           userAttacked.hp -= dmg;
           if (!userAttacked.isNpc) cancelarSalir(idUserAttacked);
         } else if (datSpell.subeAg === 1) {
-          maxAttr = userAttacked.bkAttrAgilidad + 19;
+          maxAttr = (RAZA_BASE_STATS[userAttacked.idRaza || 1]?.agilidad ?? userAttacked.bkAttrAgilidad) + 19;
           if (userAttacked.attrAgilidad < maxAttr) {
             userAttacked.attrAgilidad += funct.randomIntFromInterval(datSpell.minAg, datSpell.maxAg);
             if (userAttacked.attrAgilidad > maxAttr) userAttacked.attrAgilidad = maxAttr;
@@ -1659,7 +1659,7 @@ class Game {
           }
           dmg = 'Agilidad';
         } else if (datSpell.subeFz === 1) {
-          maxAttr = userAttacked.bkAttrFuerza + 19;
+          maxAttr = (RAZA_BASE_STATS[userAttacked.idRaza || 1]?.fuerza ?? userAttacked.bkAttrFuerza) + 19;
           if (userAttacked.attrFuerza < maxAttr) {
             userAttacked.attrFuerza += funct.randomIntFromInterval(datSpell.minFz, datSpell.maxFz);
             if (userAttacked.attrFuerza > maxAttr) userAttacked.attrFuerza = maxAttr;
@@ -1733,7 +1733,7 @@ class Game {
             if (user.seguroActivado) { handleProtocol.console('Debes desactivar el seguro para poder atacar a ciudadanos (S). ¡Te convertiras en un criminal!', 'white', 1, 0, v.clients[idUser]); return 0; }
             this.hacerCriminal(idUser);
           }
-          const minFz = Math.max(1, userAttacked.bkAttrFuerza - 19);
+          const minFz = Math.max(1, (RAZA_BASE_STATS[userAttacked.idRaza || 1]?.fuerza ?? userAttacked.bkAttrFuerza) - 19);
           if (userAttacked.attrFuerza > minFz) {
             userAttacked.attrFuerza -= funct.randomIntFromInterval(datSpell.minFz, datSpell.maxFz);
             if (userAttacked.attrFuerza < minFz) userAttacked.attrFuerza = minFz;
