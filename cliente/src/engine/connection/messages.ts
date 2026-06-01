@@ -290,7 +290,7 @@ export class Messages {
 
     this.engine.setPersonaje(tmpPersonaje as Personaje);
     this.inits.preloadCharGraphics(tmpPersonaje);
-    this.engine.setMapData(this.config.mapNumber, tmpPersonaje.pos!, tmpPersonaje.id!);
+    this.engine.setMapData(tmpPersonaje.map!, tmpPersonaje.pos!, tmpPersonaje.id!);
   };
 
   getNpc = (): void => {
@@ -325,7 +325,7 @@ export class Messages {
 
     this.engine.setPersonaje(tmpPersonaje as Personaje);
     this.inits.preloadCharGraphics(tmpPersonaje);
-    this.engine.setMapData(this.config.mapNumber, tmpPersonaje.pos!, tmpPersonaje.id!);
+    this.engine.setMapData(tmpPersonaje.map!, tmpPersonaje.pos!, tmpPersonaje.id!);
   };
 
   changeName = (): void => {
