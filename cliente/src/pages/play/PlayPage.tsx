@@ -1338,7 +1338,7 @@ export default function PlayPage() {
                   className={s.modalBtnTransfer}
                   style={{ flex: 1, padding: '8px 0', opacity: 0.75 }}
                   title="Retirar stack completo"
-                >↓↓ TODO</button>
+                >↓ TODO</button>
               </div>
               <div style={{ display: 'flex', flex: 1, gap: 4, minWidth: 0 }}>
                 <button
@@ -1353,7 +1353,7 @@ export default function PlayPage() {
                   className={s.modalBtnDeposit}
                   style={{ flex: 1, padding: '8px 0', opacity: 0.75 }}
                   title="Depositar stack completo"
-                >↑↑ TODO</button>
+                >↑ TODO</button>
               </div>
             </div>
 
@@ -1364,12 +1364,12 @@ export default function PlayPage() {
             </div>
 
             {/* Gold section */}
-            <div style={{ margin: '10px 18px 0', padding: '11px 14px', backgroundColor: '#0a0a0a', border: '1px solid #1a1a1a', borderRadius: 6 }}>
+            <div style={{ margin: '10px 18px 8px', padding: '11px 14px', backgroundColor: '#0a0a0a', border: '1px solid #1a1a1a', borderRadius: 6 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 9 }}>
                 <GiCoins size={12} color="#d4a84b" />
                 <span style={{ color: '#d4a84b', fontSize: 9, fontWeight: 700, letterSpacing: 2.5 }}>TRANSFERIR ORO</span>
               </div>
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 4 }}>
                 <input
                   type="number"
                   min="1"
@@ -1733,13 +1733,6 @@ export default function PlayPage() {
 
               {/* EXP bar */}
               <div className={s.expSection}>
-                <div className={s.expLabelRow}>
-                  <span className={s.expLabelText}>EXPERIENCIA</span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span className={s.expLabelText}>{user.exp || 0} / {user.expSig || 0}</span>
-
-                  </div>
-                </div>
                 <div className={s.expBarTrack}>
                   <div className={s.expBarFill} style={{ width: `${Math.min(100, ((user.exp || 0) * 100) / (user.expSig || 1))}%` }} />
                   <div

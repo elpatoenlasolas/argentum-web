@@ -25,10 +25,10 @@
 
 /* Base input used across all modals */
 .modalInput {
-  background: #0d0d0d;
-  border: 1px solid #2e2e2e;
-  border-radius: var(--m-radius-sm);
-  color: #e0e0e0;
+  background: var(--pp-bg-inner);
+  border: 1px solid var(--pp-border);
+  border-radius: var(--m-radius);
+  color: var(--pp-text);
   padding: 6px 10px;
   font-size: var(--m-font-base);
   font-family: 'Nunito Sans', sans-serif;
@@ -37,7 +37,7 @@
   transition: var(--m-transition);
 }
 .modalInput:focus       { border-color: var(--pp-accent); }
-.modalInput::placeholder { color: #3a3a3a; font-style: italic; }
+.modalInput::placeholder { color: var(--pp-muted); font-style: italic; }
 
 /* Narrow quantity input (trade/boveda qty) */
 .modalInputQty {
@@ -54,13 +54,16 @@
   justify-content: center;
   gap: 5px;
   padding: 7px 14px;
-  border-radius: var(--m-radius-sm);
+  border-radius: 6px;
   font-size: var(--m-font-sm);
   font-weight: 700;
   letter-spacing: 1.5px;
   cursor: pointer;
   transition: var(--m-transition);
-  border: 1px solid transparent;
+  border: 1px solid var(--pp-accent);
+  background: var(--pp-bg-card);
+  color: var(--pp-text);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.6), 0 0 0 1px rgba(212,168,75,0.04);
   font-family: 'Nunito Sans', sans-serif;
   white-space: nowrap;
 }
@@ -69,47 +72,51 @@
 /* Buy variant (green tones) */
 .modalBtnBuy {
   composes: modalBtn;
-  background: #1a3a1a;
+  background: linear-gradient(180deg,#183a16,#0f2a12);
   border-color: #3a6a3a;
-  color: #8fda8f;
+  color: #9fe59a;
 }
 .modalBtnBuy:hover:not(:disabled) { background: #1f481f; border-color: #4a8a4a; }
 
 /* Sell variant (red tones) */
 .modalBtnSell {
   composes: modalBtn;
-  background: #3a1a1a;
+  background: linear-gradient(180deg,#401616,#2a0f0f);
   border-color: #6a3a3a;
-  color: #f08080;
+  color: #f6a6a6;
 }
 .modalBtnSell:hover:not(:disabled) { background: #481f1f; border-color: #8a4a4a; }
 
 /* Neutral / transfer (blue tones) */
 .modalBtnTransfer {
   composes: modalBtn;
-  background: #0c1b2a;
+  background: linear-gradient(180deg,#081827,#062031);
   border-color: #1e3e5a;
-  color: #5aafd4;
+  color: #7fc9e8;
 }
 .modalBtnTransfer:hover:not(:disabled) { background: #0f243a; border-color: #2a5578; }
 
 /* Deposit (teal-green) */
 .modalBtnDeposit {
   composes: modalBtn;
-  background: #0c1f0c;
+  background: linear-gradient(180deg,#123218,#0b2a12);
   border-color: #1e4a1e;
-  color: #5ad45a;
+  color: #7df57f;
 }
 .modalBtnDeposit:hover:not(:disabled) { background: #10280f; border-color: #286228; }
 
-/* Ghost / secondary */
 .modalBtnGhost {
   composes: modalBtn;
-  background: #1c1c1c;
-  border-color: #333;
-  color: #888;
+  background: var(--pp-bg-card);
+  color: var(--pp-text);
 }
-.modalBtnGhost:hover:not(:disabled) { background: #262626; border-color: #444; }
+
+/* Unified hover for non green/red modal buttons: slight opacity only */
+.modalBtn:not(.modalBtnBuy):not(.modalBtnSell):hover:not(:disabled) {
+  background: var(--pp-bg-card);
+  border-color: var(--pp-accent);
+  opacity: 0.92;
+}
 
 /* Qty stepper button (− / +) */
 .modalBtnQty {
@@ -257,7 +264,7 @@
 /* ── Hotbar ────────────────────────────────────────────────────────────────── */
 .hotbar {
   display: flex;
-  background: var(--pp-bg-card);
+  background: linear-gradient(to top, #161e2776, #161e27);
   border-top: 1px solid var(--pp-border);
   padding: 0 12px;
   gap: 6px;
@@ -283,7 +290,7 @@
   justify-content: center;
 }
 .macroCellLabel {
-  color: var(--pp-text);
+  color: var(--pp-accent);
   font-size: 9px;
   text-align: center;
   max-width: 60px;
@@ -291,7 +298,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.macroCellKey { color: #666; font-size: 9px; }
+.macroCellKey { 
+  color: var(--pp-accent); 
+  font-size: 9px; 
+}
 
 /* ── Macro popup ───────────────────────────────────────────────────────────── */
 .macroPopup {
@@ -307,7 +317,10 @@
   width: 180px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.7), 0 0 0 1px rgba(212,168,75,0.1);
 }
-.macroPopupField { margin-bottom: 10px; }
+.macroPopupField { 
+  margin-bottom: 10px; 
+}
+
 .macroPopupLabel {
   display: block;
   font-size: 9px;
@@ -333,7 +346,11 @@
   box-sizing: border-box;
   transition: border-color 0.15s;
 }
-.macroPopupKeyInput:focus { border-color: var(--pp-accent); outline: none; }
+.macroPopupKeyInput:focus { 
+  border-color: var(--pp-accent); 
+  outline: none; 
+}
+
 .macroPopupSelect {
   display: block;
   width: 100%;
@@ -618,11 +635,12 @@
   align-items: center;
   justify-content: center;
   font-size: 12px;
-  color: var(--pp-bg-inner);
+  color: #ffe7b8;
   font-weight: 700;
   cursor: pointer;
   user-select: none;
   /* text-shadow: 0 1px 0 rgba(238, 238, 238, 0.6); */
+  text-shadow: 0 1px 0 rgba(0,0,0,0.6);
 }
 
 /* Level up animation */
@@ -647,7 +665,12 @@
 
 
 /* Tabs */
-.tabs { display: flex; gap: 6px; padding: 12px 10px 5px; }
+.tabs {
+  display: flex; 
+  gap: 6px; 
+  padding: 12px 10px 5px; 
+}
+
 .tab {
   flex: 1;
   text-align: center;
@@ -656,14 +679,22 @@
   font-size: 16px;
   color: var(--pp-muted);
   background: var(--pp-bg-inner);
-  border: 1px solid var(--pp-border);
+  border: 1px solid var(--pp-muted);
   border-radius: 4px;
   letter-spacing: 0.5px;
   user-select: none;
 }
+
+.tab:hover { 
+  background: linear-gradient(to top, #203248, var(--pp-bg-card)); 
+  opacity: 0.85;
+  color: var(--pp-accent);
+  border-color: var(--pp-accent);
+}
+
 .tabActive {
   color: var(--pp-text);
-  background: var(--pp-accent) opacity(0.15);
+  background: var(--pp-card);
   border-color: var(--pp-accent);
 }
 
@@ -836,21 +867,22 @@
   flex-shrink: 0;
   user-select: none;
   transition: background 0.1s, color 0.1s;
-  background-color: var(--pp-text);
-  color: var(--pp-bg-panel);
+  background-color: var(--pp-card);
+  color: var(--pp-accent);
   border: var(--pp-accent) 1px solid;
   font-weight: 700;
 }
 
 .castBtn:hover { 
-  background: var(--pp-text); 
+  background: linear-gradient(to top, #203145d8, var(--pp-bg-card));
   opacity: 0.85;
   font-weight: 700;
 }
 
 .castBtn:active { 
   background: var(--pp-accent); 
-  color: var(--pp-bg-panel);
+  color: var(--pp-bg-card);
+  opacity: 0.8;
 }
 
 /* ── Stats card ────────────────────────────────────────────────────────────── */
@@ -979,7 +1011,7 @@
   flex-direction: row;
   height: 120px;
   flex-shrink: 0;
-  background: var(--pp-bg-card);
+  background: linear-gradient(to bottom, #161e2776, #161e27);
   border-bottom: 1px solid var(--pp-border);
   overflow: hidden;
   margin-bottom: 12px;
@@ -1005,10 +1037,6 @@
   font-size: 12px;
   scrollbar-color: rgba(100,100,100,0.4) transparent;
   scrollbar-width: thin;
-}
-
-.topConsoleMsgsPrivados {
-  /* now uses standard DOM order (oldest first) so newest message appears at bottom */
 }
 
 .consoleLine {
@@ -1127,7 +1155,7 @@
 
 /* ── Change char button ──────────────────────────────────────────────────────── */
 .changeCharBtn {
-  background: var(--pp-bg-inner);
+  background: var(--pp-bg-card);
   border: 1px solid var(--pp-border);
   border-radius: 6px;
   color: var(--pp-muted);

@@ -1007,7 +1007,7 @@ export class Engine {
         const charCenterX = sX + 16;
 
         if (!personaje.isNpc) {
-          this.renderText2(personaje.nameCharacter, charCenterX, sY + 46, personaje.color, true, 13, 'Tahoma', 'center');
+          this.renderText2(personaje.nameCharacter, charCenterX, sY + 38, personaje.color, true, 13, 'Tahoma', 'center');
         }
 
         if (!personaje.isNpc && personaje.clan) {
@@ -1018,7 +1018,7 @@ export class Engine {
           this.renderDialog(
             personaje.id,
             sX + 16,
-            sY + this.inits.bodies[personaje.idBody!].headOffsetY - this.config.dialogs[personaje.id].y,
+            sY + this.inits.bodies[personaje.idBody!].headOffsetY - this.config.dialogs[personaje.id].y - 8,
             this.config.dialogs[personaje.id].color,
             false,
             13,
