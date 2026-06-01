@@ -44,44 +44,48 @@ export class Inits {
       if (manifestResp.ok) {
         const manifest = await manifestResp.json();
         const shards: string[] = manifest.shards || [];
-        for (const shardName of shards) {
-          try {
-            const shardResp = await fetch('/static/mapas/' + shardName);
-            if (!shardResp.ok) continue;
-            const shard = await shardResp.json();
-            // Normalize shard tile fields to client format (g, b, o)
-            for (const mapKey of Object.keys(shard)) {
-              const tiles = shard[mapKey] as Record<string, Record<string, any>>;
-              if (!tiles) continue;
-              for (const yKey of Object.keys(tiles)) {
-                const row = tiles[yKey];
-                if (!row) continue;
-                for (const xKey of Object.keys(row)) {
-                  const t = row[xKey];
-                  if (!t || typeof t !== 'object') continue;
-                  if (t.graphics) { t.g = t.graphics; delete t.graphics; }
-                  if (t.blocked) { t.b = t.blocked; delete t.blocked; }
-                  if (t.object) { t.o = t.object; delete t.object; }
-                  if (t.objInfo) { t.o = t.objInfo; delete t.objInfo; }
-                }
+
+        // Fetch + parse all shards in parallel for maximum throughput
+        const shardResults = await Promise.allSettled(
+          shards.map(name =>
+            fetch('/static/mapas/' + name)
+              .then(r => (r.ok ? r.json() : Promise.resolve(null)))
+              .catch(() => null)
+          )
+        );
+
+        for (const res of shardResults) {
+          if (res.status !== 'fulfilled' || !res.value) continue;
+          const shard = res.value as Record<string, Record<string, Record<string, any>>>;
+
+          // Normalize shard tile fields to client format (g, b, o)
+          for (const mapKey of Object.keys(shard)) {
+            const tiles = shard[mapKey];
+            if (!tiles) continue;
+            for (const yKey of Object.keys(tiles)) {
+              const row = tiles[yKey];
+              if (!row) continue;
+              for (const xKey of Object.keys(row)) {
+                const t = row[xKey];
+                if (!t || typeof t !== 'object') continue;
+                if (t.graphics) { t.g = t.graphics; delete t.graphics; }
+                if (t.blocked)  { t.b = t.blocked;  delete t.blocked;  }
+                if (t.object)   { t.o = t.object;   delete t.object;   }
+                if (t.objInfo)  { t.o = t.objInfo;  delete t.objInfo;  }
               }
             }
-            // merge shard into this.mapa
-            Object.assign(this.mapa, shard);
-            // ensure mapData exists for merged maps
-            for (const k of Object.keys(shard)) {
-              const mi = Number(k);
-              if (!this.mapData[mi]) this.createMapData(mi);
-            }
-            this.mapasCargados = Object.keys(this.mapa).length;
-            useGameStore.getState().setMapasCargados(this.mapasCargados);
-          } catch (e) {
-            // ignore single shard failures and continue
-            // eslint-disable-next-line no-console
-            console.warn('Failed to load shard', shardName, e);
-            continue;
           }
+
+          // Merge shard into this.mapa and ensure mapData slots exist
+          Object.assign(this.mapa, shard);
+          for (const k of Object.keys(shard)) {
+            const mi = Number(k);
+            if (!this.mapData[mi]) this.createMapData(mi);
+          }
+          this.mapasCargados = Object.keys(this.mapa).length;
+          useGameStore.getState().setMapasCargados(this.mapasCargados);
         }
+
         await this.buildMapAdjacency();
         return;
       }
@@ -89,7 +93,7 @@ export class Inits {
       // Fallthrough to per-map loading if manifest isn't reachable
     }
 
-    // Fallback: Solo cargar mapas individuales, estilo anterior
+    // Fallback: fetch all individual maps in parallel (capped at 20 concurrent)
     const CONCURRENCY = 20;
     for (let i = 1; i <= 290; i += CONCURRENCY) {
       const batch: Promise<void>[] = [];
@@ -267,9 +271,19 @@ export class Inits {
       }
     }
 
-    if (toLoad.size > 0) {
-      await Promise.allSettled([...toLoad].map(numFile => this.loadImage(numFile)));
-    }
+    if (toLoad.size === 0) return;
+
+    // Load images with bounded concurrency (avoids overwhelming the browser
+    // connection pool with hundreds of simultaneous image requests).
+    const CONCURRENCY = 10;
+    const queue = [...toLoad];
+    const workers = Array.from({ length: Math.min(CONCURRENCY, queue.length) }, async () => {
+      while (queue.length > 0) {
+        const numFile = queue.shift()!;
+        await this.loadImage(numFile).catch(() => {});
+      }
+    });
+    await Promise.all(workers);
   };
 
   preloadCharGraphics = (personaje: Partial<Personaje>): void => {
