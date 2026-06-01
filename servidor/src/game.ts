@@ -1356,8 +1356,9 @@ class Game {
 
       if (aumentoMana > 0) {
         user.maxMana += aumentoMana;
-        user.mana = Math.min(user.mana + aumentoMana, user.maxMana);
       }
+      // Al subir de nivel, recargar vida y maná al máximo
+      user.mana = user.maxMana;
 
       user.minHit += aumentoHIT;
       user.maxHit += aumentoHIT;
