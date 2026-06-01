@@ -1245,10 +1245,15 @@ class Game {
       const user = vars.personajes[idUser] as any;
       user.idBody = this.bodyNaked(idUser);
       user.idHead = user.idLastHead;
-      user.hp = user.maxHp;
+      // Revive with a small portion of max HP and no mana
+      const MIN_REVIVE_FRACTION = 0.2; // 20% of max HP
+      user.hp = Math.max(1, Math.floor((user.maxHp || 1) * MIN_REVIVE_FRACTION));
+      user.mana = 0;
       user.dead = 0;
       this.setNewAreas(vars.clients[idUser] as any);
       handleProtocol.updateHP(user.hp, vars.clients[idUser]);
+      // Ensure client knows mana was set to 0 on revive
+      handleProtocol.updateMana(user.mana, vars.clients[idUser]);
       this.loopArea(vars.clients[idUser] as any, (target: any) => {
         if (!target.isNpc) handleProtocol.revivirUsuario(idUser, vars.clients[target.id]);
       });

@@ -356,10 +356,15 @@ class HandleServer {
   actMyLevel(idUser: string, client: any) {
     const user = vars.personajes[idUser] as any;
     pkg.setPackageID(pkg.clientPacketID.actMyLevel);
+    // Send the same fields and order as getMyCharacter so client handlers
+    // can reuse the same deserialization logic: exp, expNextLevel, level,
+    // hp, maxHp, mana, maxMana
     pkg.writeDouble(user.exp);
     pkg.writeDouble(user.expNextLevel);
     pkg.writeByte(user.level);
+    pkg.writeShort(user.hp);
     pkg.writeShort(user.maxHp);
+    pkg.writeShort(user.mana);
     pkg.writeShort(user.maxMana);
     getSocket().send(client);
   }

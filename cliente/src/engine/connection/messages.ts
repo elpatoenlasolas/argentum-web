@@ -597,11 +597,13 @@ export class Messages {
     this.user.exp = this.pkg.getDouble();
     this.user.expNextLevel = this.pkg.getDouble();
     this.user.level = this.pkg.getByte();
+    // Server now sends hp, maxHp, mana, maxMana (same order as getMyCharacter)
     this.user.hp = this.pkg.getShort();
-    this.user.maxHp = this.user.hp;
+    this.user.maxHp = this.pkg.getShort();
+    this.user.mana = this.pkg.getShort();
     this.user.maxMana = this.pkg.getShort();
     const store = useGameStore.getState();
-    store.setUser({ ...store.user, exp: this.user.exp, expSig: this.user.expNextLevel, level: this.user.level, hp: this.user.hp, maxHp: this.user.maxHp, maxMana: this.user.maxMana });
+    store.setUser({ ...store.user, exp: this.user.exp, expSig: this.user.expNextLevel, level: this.user.level, hp: this.user.hp, maxHp: this.user.maxHp, mana: this.user.mana, maxMana: this.user.maxMana });
   };
 
   actGold = (): void => {

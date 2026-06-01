@@ -1004,10 +1004,11 @@ export class Engine {
           }
         }
 
+        // pj and dialog
         const charCenterX = sX + 16;
 
         if (!personaje.isNpc) {
-          this.renderText2(personaje.nameCharacter, charCenterX, sY + 38, personaje.color, true, 13, 'Tahoma', 'center');
+          this.renderText2(personaje.nameCharacter, charCenterX, sY + 46, personaje.color, true, 13, 'Tahoma', 'center');
         }
 
         if (!personaje.isNpc && personaje.clan) {
@@ -1018,7 +1019,7 @@ export class Engine {
           this.renderDialog(
             personaje.id,
             sX + 16,
-            sY + this.inits.bodies[personaje.idBody!].headOffsetY - this.config.dialogs[personaje.id].y - 8,
+            sY + this.inits.bodies[personaje.idBody!].headOffsetY - this.config.dialogs[personaje.id].y - 10,
             this.config.dialogs[personaje.id].color,
             false,
             13,
@@ -1161,7 +1162,8 @@ export class Engine {
 
       const dlg = this.config.dialogs[id];
       if (!dlg) return;
-      if (dlg.life > 150) {
+      // Increase dialog on-screen duration by 1/3: from 150 -> 200 frames
+      if (dlg.life > 200) {
         delete this.config.dialogs[id];
       } else {
         if (dlg.y < 30) dlg.y++;

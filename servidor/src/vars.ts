@@ -117,9 +117,7 @@ export class Vars {
     brazoDerecho: 4, brazoIzquierdo: 5, torso: 6,
   } as const;
 
-  // Multiplicadores de eventos
-  // Gold triplicado, experience duplicada
-  multiplicadorExp = 25 * 2; // antes 25
+  multiplicadorExp = 20; // antes 25
   multiplicadorGold = 3 * 3; // antes 3
 
   // Timers de logout (/salir)
