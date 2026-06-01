@@ -212,11 +212,9 @@ export class Messages {
       await this.inits.loadMap(this.config.mapNumber);
     }
 
-    // Kick off graphics preload for the current map without blocking engine start.
-    // Tiles will pop-in on first frame but the game is immediately responsive;
-    // the browser will stream images in from cache/CDN within milliseconds
-    // on subsequent sessions.
-    this.inits.preloadMapGraphics(this.config.mapNumber).catch(() => {});
+    // Preload graphics for the current map — blocking so the background is fully
+    // rendered on the very first frame (no flickering tiles).
+    await this.inits.preloadMapGraphics(this.config.mapNumber);
 
     console.log('[getMyCharacter] maps loaded, starting engine');
 
@@ -290,7 +288,7 @@ export class Messages {
 
     this.engine.setPersonaje(tmpPersonaje as Personaje);
     this.inits.preloadCharGraphics(tmpPersonaje);
-    this.engine.setMapData(tmpPersonaje.map!, tmpPersonaje.pos!, tmpPersonaje.id!);
+    this.engine.setMapData(this.config.mapNumber, tmpPersonaje.pos!, tmpPersonaje.id!);
   };
 
   getNpc = (): void => {
@@ -325,7 +323,7 @@ export class Messages {
 
     this.engine.setPersonaje(tmpPersonaje as Personaje);
     this.inits.preloadCharGraphics(tmpPersonaje);
-    this.engine.setMapData(tmpPersonaje.map!, tmpPersonaje.pos!, tmpPersonaje.id!);
+    this.engine.setMapData(this.config.mapNumber, tmpPersonaje.pos!, tmpPersonaje.id!);
   };
 
   changeName = (): void => {

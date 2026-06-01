@@ -115,25 +115,19 @@ export default function PlayPage() {
   const inputChatRef = useRef<HTMLInputElement>(null);
   const consoleRef = useRef<HTMLDivElement>(null);
 
-  // Redirect to /home if the page was reloaded (covers dev and prod)
+  // Redirect to /home if the page was loaded directly (not via character select).
+  // Use a ref so the value is computed once and stable across StrictMode double-renders.
   const navigate = useNavigate();
+  const isReloadRef = useRef(!sessionStorage.getItem('ao_play_ready'));
+
   useEffect(() => {
-    try {
-      const perf = performance as any;
-      let navType: any = undefined;
-      if (perf.getEntriesByType) {
-        const entries = perf.getEntriesByType('navigation');
-        navType = entries?.[0]?.type;
-      }
-      if (navType === undefined && (perf as any).navigation) {
-        navType = (perf as any).navigation.type;
-      }
-      const isReload = navType === 'reload' || navType === 1;
-      if (isReload) navigate('/home', { replace: true });
-    } catch (e) {
-      // ignore
+    if (isReloadRef.current) {
+      navigate('/home', { replace: true });
+    } else {
+      sessionStorage.removeItem('ao_play_ready');
     }
-  }, [navigate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Engine instance (mutable, not reactive)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -268,6 +262,7 @@ export default function PlayPage() {
   // ── Mount: init engine ────────────────────────────────────────────────────────
 
   useEffect(() => {
+    if (isReloadRef.current) return; // Prevent starting engine/ws when user refreshed the /play route
     if (
       !backgroundRef.current || !foregroundRef.current ||
       !itemsRef.current || !techosRef.current || !textosRef.current
@@ -644,7 +639,7 @@ export default function PlayPage() {
       titleItem: item?.name || '',
       infoItem: item?.info || '',
       imgItem: item?.imgItem || '',
-      retirarAmount: item?.cant || 1,
+      retirarAmount: 1,
     } as any);
   };
 
@@ -657,7 +652,7 @@ export default function PlayPage() {
       titleItem: item?.name || '',
       infoItem: item?.info || '',
       imgItem: item?.imgItem || '',
-      depositAmount: item?.cant || 1,
+      depositAmount: 1,
     } as any);
   };
 

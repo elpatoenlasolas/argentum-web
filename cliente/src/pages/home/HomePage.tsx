@@ -230,6 +230,7 @@ export default function HomePage() {
     localStorage.setItem('email',       account.email);
     localStorage.setItem('idCharacter', char._id);
     localStorage.setItem('typeGame',    '1');
+    sessionStorage.setItem('ao_play_ready', '1');
     navigate('/play');
   };
 
