@@ -45,7 +45,8 @@ function buyItem(ws: any) {
   try {
     const idPos = pkg.getByte();
     const cant = pkg.getShort();
-    if (!putils.isValidSlot(idPos, MAX_INV_SLOTS)) return;
+    const idPosNum = Number(idPos);
+    if (!Number.isInteger(idPosNum) || idPosNum < 0 || idPosNum > MAX_INV_SLOTS) return;
     if (!putils.isPositiveInt(cant)) return;
     getGame().buyItem(ws.id, idPos, cant);
   } catch (err) { funct.dumpError(err); }

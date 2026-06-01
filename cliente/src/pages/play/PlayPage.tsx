@@ -516,6 +516,21 @@ export default function PlayPage() {
     };
   }, []);
 
+  // ── ESC: close any open modal ─────────────────────────────────────────────
+  useEffect(() => {
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      const st = useGameStore.getState();
+      if (st.showInputText) return; // chat input gets it first
+      if (st.showModalTrade)  { st.setShowModalTrade(false); st.setCantTrade(1); return; }
+      if (st.showModalBoveda) { st.setShowModalBoveda(false); return; }
+      if (st.showModalTirar)  { st.setShowModalTirar(false); return; }
+      if (showModalControlPanel) { setShowModalControlPanel(false); return; }
+    };
+    document.addEventListener('keydown', handleEsc);
+    return () => document.removeEventListener('keydown', handleEsc);
+  }, [showModalControlPanel]);
+
   // ── Canvas click ──────────────────────────────────────────────────────────────
 
   const handleClickCanvas = useCallback((e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -545,7 +560,10 @@ export default function PlayPage() {
 
   // ── Trade ─────────────────────────────────────────────────────────────────────
 
-  const closeModalTrade = () => useGameStore.getState().setShowModalTrade(false);
+  const closeModalTrade = () => {
+    useGameStore.getState().setShowModalTrade(false);
+    useGameStore.getState().setCantTrade(1);
+  };
   const closeModalBoveda = () => useGameStore.getState().setShowModalBoveda(false);
 
   const selectItemUserTrade = (i: number) => {
@@ -582,7 +600,6 @@ export default function PlayPage() {
     instances.pkg.writeByte(t.idPosTrade);
     instances.pkg.writeShort(qty);
     instances.config.ws?.send(instances.pkg.dataSend());
-    useGameStore.getState().setCantTrade(1);
   };
 
   const sellTrade = () => {
@@ -593,7 +610,6 @@ export default function PlayPage() {
     instances.pkg.writeByte(t.idPosInv);
     instances.pkg.writeShort(qty);
     instances.config.ws?.send(instances.pkg.dataSend());
-    useGameStore.getState().setCantTrade(1);
   };
 
   // ── Bóveda ────────────────────────────────────────────────────────────────────
@@ -636,6 +652,28 @@ export default function PlayPage() {
     instances.config.ws?.send(instances.pkg.dataSend());
   };
 
+  const depositarBovedaStack = () => {
+    const b = useGameStore.getState().boveda as any;
+    const instances = engineRef.current as any;
+    if (!instances || !b.idPosInv) return;
+    const cant = b.itemsUser[b.idPosInv]?.cant || 1;
+    instances.pkg.setPackageID(instances.pkg.serverPacketID.depositBoveda);
+    instances.pkg.writeByte(b.idPosInv);
+    instances.pkg.writeShort(cant);
+    instances.config.ws?.send(instances.pkg.dataSend());
+  };
+
+  const retirarBovedaStack = () => {
+    const b = useGameStore.getState().boveda as any;
+    const instances = engineRef.current as any;
+    if (!instances || !b.idPosBoveda) return;
+    const cant = b.itemsBoveda[b.idPosBoveda]?.cant || 1;
+    instances.pkg.setPackageID(instances.pkg.serverPacketID.retirarBoveda);
+    instances.pkg.writeByte(b.idPosBoveda);
+    instances.pkg.writeShort(cant);
+    instances.config.ws?.send(instances.pkg.dataSend());
+  };
+
   const retirarBoveda = () => {
     const b = useGameStore.getState().boveda as any;
     const instances = engineRef.current as any;
@@ -675,7 +713,7 @@ export default function PlayPage() {
     const instances = engineRef.current as any;
     if (!instances || !b.itemsUser) return;
     Object.entries(b.itemsUser).forEach(([slot, item]: any) => {
-      if (!item || !item.idItem || item.equipped) return;
+      if (!item || item.equipped) return;
       instances.pkg.setPackageID(instances.pkg.serverPacketID.depositBoveda);
       instances.pkg.writeByte(Number(slot));
       instances.pkg.writeShort(item.cant || 1);
@@ -688,7 +726,7 @@ export default function PlayPage() {
     const instances = engineRef.current as any;
     if (!instances || !b.itemsBoveda) return;
     Object.entries(b.itemsBoveda).forEach(([slot, item]: any) => {
-      if (!item || !item.idItem) return;
+      if (!item) return;
       instances.pkg.setPackageID(instances.pkg.serverPacketID.retirarBoveda);
       instances.pkg.writeByte(Number(slot));
       instances.pkg.writeShort(item.cant || 1);
@@ -1155,18 +1193,19 @@ export default function PlayPage() {
             </div>
             {/* Footer */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', borderTop: '1px solid #2a2a2a' }}>
-              <button onClick={buyTrade} style={{ padding: '6px 14px', background: '#1a3a1a', border: '1px solid #3a6a3a', color: '#8f8', cursor: 'pointer' }}>COMPRAR</button>
+              <button onClick={buyTrade} className={s.modalBtnBuy}>COMPRAR</button>
               <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <button onClick={() => useGameStore.getState().setCantTrade(Math.max(1, Number(cantTrade) - 1))} style={{ padding: '4px 8px', cursor: 'pointer', background: '#222', border: '1px solid #444', color: '#ccc' }}>−</button>
+                <button onClick={() => useGameStore.getState().setCantTrade(Math.max(1, Number(cantTrade) - 1))} className={s.modalBtnQty}>−</button>
                 <input
                   type="text"
-                  value={cantTrade}
+                  value={cantTrade === 1 ? '' : cantTrade}
+                  placeholder="1"
                   onChange={e => useGameStore.getState().setCantTrade(Number(e.target.value) || 1)}
-                  style={{ width: 40, textAlign: 'center', background: '#1a1a1a', border: '1px solid #444', color: '#fff', padding: '4px' }}
+                  className={s.modalInputQty}
                 />
-                <button onClick={() => useGameStore.getState().setCantTrade(Number(cantTrade) + 1)} style={{ padding: '4px 8px', cursor: 'pointer', background: '#222', border: '1px solid #444', color: '#ccc' }}>+</button>
+                <button onClick={() => useGameStore.getState().setCantTrade(Number(cantTrade) + 1)} className={s.modalBtnQty}>+</button>
               </div>
-              <button onClick={sellTrade} style={{ padding: '6px 14px', background: '#3a1a1a', border: '1px solid #6a3a3a', color: '#f88', cursor: 'pointer' }}>VENDER</button>
+              <button onClick={sellTrade} className={s.modalBtnSell}>VENDER</button>
             </div>
           </div>
         </div>
@@ -1249,12 +1288,14 @@ export default function PlayPage() {
                     <input
                       type="number"
                       min="1"
-                      value={boveda.depositAmount || 1}
+                      value={boveda.depositAmount || ''}
+                      placeholder="1"
                       onChange={e => {
                         const v = Math.max(1, parseInt(e.target.value) || 1);
                         useGameStore.getState().setBoveda({ ...boveda, depositAmount: v, retirarAmount: v });
                       }}
-                      style={{ width: 92, textAlign: 'center', backgroundColor: '#0d0d0d', border: '1px solid #2e2e2e', color: '#e0e0e0', padding: '6px 8px', borderRadius: 6, fontSize: 13 }}
+                      className={s.modalInput}
+                      style={{ width: 92, textAlign: 'center' }}
                     />
                   </div>
                 </div>
@@ -1265,44 +1306,44 @@ export default function PlayPage() {
               )}
             </div>
 
-            {/* Item action buttons */}
-            <div style={{ display: 'flex', gap: 8, padding: '10px 18px 0' }}>
-              <button
-                onClick={retirarBoveda}
-                style={{
-                  flex: 1, padding: '9px 0',
-                  backgroundColor: boveda.titleItem ? '#0c1b2a' : '#0a0a0a',
-                  border: `1px solid ${boveda.titleItem ? '#1e3e5a' : '#181818'}`,
-                  color: boveda.titleItem ? '#5aafd4' : '#2a2a2a',
-                  cursor: boveda.titleItem ? 'pointer' : 'default',
-                  borderRadius: 5, fontSize: 11, fontWeight: 700, letterSpacing: 2,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-                }}
-              >↓ RETIRAR</button>
-              <button
-                onClick={depositarBoveda}
-                style={{
-                  flex: 1, padding: '9px 0',
-                  backgroundColor: boveda.titleItem ? '#0c1f0c' : '#0a0a0a',
-                  border: `1px solid ${boveda.titleItem ? '#1e4a1e' : '#181818'}`,
-                  color: boveda.titleItem ? '#5ad45a' : '#2a2a2a',
-                  cursor: boveda.titleItem ? 'pointer' : 'default',
-                  borderRadius: 5, fontSize: 11, fontWeight: 700, letterSpacing: 2,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-                }}
-              >↑ DEPOSITAR</button>
+            {/* Item action buttons: RETIRAR | RETIRAR TODO  /  DEPOSITAR | DEPOSITAR TODO */}
+            <div style={{ display: 'flex', gap: 6, padding: '10px 18px 0', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', flex: 1, gap: 4, minWidth: 0 }}>
+                <button
+                  onClick={retirarBoveda}
+                  disabled={!boveda.titleItem}
+                  className={s.modalBtnTransfer}
+                  style={{ flex: 1, padding: '8px 0' }}
+                >↓ RETIRAR</button>
+                <button
+                  onClick={retirarBovedaStack}
+                  disabled={!boveda.titleItem}
+                  className={s.modalBtnTransfer}
+                  style={{ flex: 1, padding: '8px 0', opacity: 0.75 }}
+                  title="Retirar stack completo"
+                >↓↓ TODO</button>
+              </div>
+              <div style={{ display: 'flex', flex: 1, gap: 4, minWidth: 0 }}>
+                <button
+                  onClick={depositarBoveda}
+                  disabled={!boveda.titleItem}
+                  className={s.modalBtnDeposit}
+                  style={{ flex: 1, padding: '8px 0' }}
+                >↑ DEPOSITAR</button>
+                <button
+                  onClick={depositarBovedaStack}
+                  disabled={!boveda.titleItem}
+                  className={s.modalBtnDeposit}
+                  style={{ flex: 1, padding: '8px 0', opacity: 0.75 }}
+                  title="Depositar stack completo"
+                >↑↑ TODO</button>
+              </div>
             </div>
 
-            {/* Bulk actions (moved up for visibility) */}
-            <div style={{ display: 'flex', gap: 8, padding: '10px 18px 12px' }}>
-              <button
-                onClick={retirarBovedaTodo}
-                style={{ flex: 1, padding: '8px 0', backgroundColor: '#12232b', border: '1px solid #22485a', color: '#7fb7d0', cursor: 'pointer', borderRadius: 6, fontSize: 11, fontWeight: 700 }}
-              >↓ RETIRAR TODO</button>
-              <button
-                onClick={depositarBovedaTodo}
-                style={{ flex: 1, padding: '8px 0', backgroundColor: '#122b12', border: '1px solid #224a22', color: '#7fd07f', cursor: 'pointer', borderRadius: 6, fontSize: 11, fontWeight: 700 }}
-              >↑ DEPOSITAR TODO</button>
+            {/* Bulk inventory actions */}
+            <div style={{ display: 'flex', gap: 8, padding: '8px 18px 12px' }}>
+              <button onClick={retirarBovedaTodo} className={s.modalBtnBulkWithdraw} style={{ padding: '7px 0' }}>↓ RETIRAR INVENTARIO</button>
+              <button onClick={depositarBovedaTodo} className={s.modalBtnBulkDeposit} style={{ padding: '7px 0' }}>↑ DEPOSITAR INVENTARIO</button>
             </div>
 
             {/* Gold section */}
@@ -1318,15 +1359,15 @@ export default function PlayPage() {
                   placeholder="Cantidad de oro"
                   value={boveda.oroAmount || ''}
                   onChange={e => useGameStore.getState().setBoveda({ ...boveda, oroAmount: e.target.value })}
-                  style={{ flex: 1, backgroundColor: '#0d0d0d', border: '1px solid #252525', color: '#e0e0e0', padding: '6px 10px', borderRadius: 4, fontSize: 12 }}
+                  className={s.modalInput} style={{ flex: 1 }}
                 />
                 <button
                   onClick={retirarBovedaOro}
-                  style={{ padding: '6px 16px', backgroundColor: '#0c1b2a', border: '1px solid #1e3e5a', color: '#5aafd4', cursor: 'pointer', borderRadius: 4, fontSize: 11, fontWeight: 700, letterSpacing: 1, whiteSpace: 'nowrap' }}
+                  className={s.modalBtnTransfer}
                 >↓ RETIRAR</button>
                 <button
                   onClick={depositarBovedaOro}
-                  style={{ padding: '6px 16px', backgroundColor: '#0c1f0c', border: '1px solid #1e4a1e', color: '#5ad45a', cursor: 'pointer', borderRadius: 4, fontSize: 11, fontWeight: 700, letterSpacing: 1, whiteSpace: 'nowrap' }}
+                  className={s.modalBtnDeposit}
                 >↑ DEPOSITAR</button>
               </div>
             </div>

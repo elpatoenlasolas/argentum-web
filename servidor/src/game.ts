@@ -2260,10 +2260,11 @@ class Game {
         }
         const itemNpc = npc.objs[idPos] as any;
         const objItem = (vars.datObj as any)[itemNpc.item];
-        if (parseInt(String((objItem.valor * cant) / 2)) > user.gold) {
+        const price = parseInt(String(objItem.valor * cant));
+        if (price > user.gold) {
           handleProtocol.console('No tienes oro suficiente.', 'white', 1, 0, vars.clients[idUser]); return;
         }
-        user.gold -= parseInt(String((objItem.valor * cant) / 2));
+        user.gold -= price;
         this.putItemToInv(idUser, itemNpc.item, cant);
         handleProtocol.actGold(user.gold, vars.clients[idUser]);
       }

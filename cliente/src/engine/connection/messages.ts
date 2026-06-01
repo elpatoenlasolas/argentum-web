@@ -801,7 +801,7 @@ export class Messages {
         name,
         info,
         cant,
-        gold: parseInt(String(gold / 2)),
+        gold: parseInt(String(gold)),
         imgItem: `/static/graficos/${this.inits.graphics[objIndex]?.numFile}.png`,
         validUser: itemValidUser,
       };
