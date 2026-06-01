@@ -884,21 +884,20 @@ class Game {
 
   existPjOrClose(ws: WebSocket & { id?: string }): boolean {
     try {
-      const socket = getSocket();
       if ((ws as any).readyState == (ws as any).OPEN) {
         if ((ws as any).id) {
           if (vars.personajes[(ws as any).id]) return true;
           console.log('ID desconectada: ' + (ws as any).id);
-          socket.close(ws);
+          getSocket().close(ws);
           return false;
         } else {
           console.log('WS desconectado');
-          socket.close(ws);
+          getSocket().close(ws);
           return false;
         }
       } else {
         console.log('WS desconectado por diferente state');
-        socket.close(ws);
+        getSocket().close(ws);
         return false;
       }
     } catch (err) { funct.dumpError(err); return false; }

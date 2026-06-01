@@ -808,15 +808,10 @@ function attackMele(ws: any) {
     if (user.dead) { handleProtocol.console('Los muertos no pueden atacar.', 'white', 0, 0, ws); return; }
     if (user.meditar) { handleProtocol.console('Debes dejar de meditar para realizar esta acción.', 'white', 0, 0, ws); return; }
 
-    // Con arco equipado: marcar preparación para ataque a distancia en vez de
-    // disparar inmediatamente. El cliente envía `attackMele` para indicar que
-    // preparó, y luego al click enviar `attackRange` con coordenadas.
     const itemWeapon = user.inv[user.idItemWeapon];
     if (itemWeapon && v.datObj[itemWeapon.idItem]?.proyectil) {
       if (!user.idItemArrow) { handleProtocol.console('No tienes flechas equipadas.', 'white', 0, 0, ws); return; }
       user.preparingRangeAt = +Date.now();
-      // record last range-hit time so immediate follow-up `attackRange` is accepted
-      user.hitRange = +Date.now();
       return;
     }
 
@@ -922,17 +917,17 @@ function attackRange(ws: any) {
     if (!mapRows || !mapRows[pos.y]) return;
     const tileSelected = mapRows[pos.y][pos.x];
 
-    // FIX 2 (range): validar target ANTES de consumir la flecha
+    // Consumir flecha siempre (se disparó, independientemente del target)
+    try {
+      if (user.idItemArrow) game.quitarUserInvItem(ws.id, user.idItemArrow, 1);
+    } catch (e) { /* ignore */ }
+
+    // Validar target (sin target = disparo al aire, flecha ya consumida)
     if (!tileSelected || !tileSelected.id) { user.spellsErrados++; return; }
     const pjSelectedRange = v.personajes[tileSelected.id] || v.npcs[tileSelected.id];
     if (!pjSelectedRange) { user.spellsErrados++; return; }
     if (pjSelectedRange.dead) { handleProtocol.console('No puedes atacar a un usuario muerto.', 'white', 0, 0, ws); return; }
     if (pjSelectedRange.isNpc && v.npcs[pjSelectedRange.id]?.movement !== 3) { handleProtocol.console('No puedes atacar a este personaje.', 'white', 0, 0, ws); return; }
-
-    // Consumir flecha una vez validado el target
-    try {
-      if (user.idItemArrow) game.quitarUserInvItem(ws.id, user.idItemArrow, 1);
-    } catch (e) { /* ignore */ }
 
     if (pjSelectedRange.hp > 0) {
       const dmg = pjSelectedRange.isNpc ? game.userDmgNpc(ws.id, pjSelectedRange.id) : game.userDmgUser(ws.id, pjSelectedRange.id);
