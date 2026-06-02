@@ -211,17 +211,42 @@ class Game {
           }
           delete v.hogarTimers[idUser];
           // find sacerdote (cura) in homeMap
+          // find sacerdote (cura) in homeMap and attempt to place player 4 tiles below
           let targetPos = { x: 50, y: 50 };
+          let sacerdoteFound = false;
           for (const nid in v.npcs) {
             const npc = v.npcs[nid];
             if (!npc) continue;
             if ((npc.nameCharacter || '').toLowerCase().includes('sacerdote') && npc.map === user.homeMap) {
-              targetPos = { x: npc.pos.x, y: npc.pos.y };
+              // preferred landing spot: 4 tiles below the priest
+              targetPos = { x: npc.pos.x, y: Math.min(100, npc.pos.y + 4) };
+              sacerdoteFound = true;
               break;
             }
           }
           if (v.clients && v.clients[idUser]) {
-            await (this as any).telep(v.clients[idUser], user.homeMap, targetPos.x, targetPos.y);
+            try {
+              // Ensure chosen spot is valid; otherwise search nearby free space
+              const free = await this.getFreeSpace(v.clients[idUser], user.homeMap, targetPos.x, targetPos.y);
+              if (free) {
+                await (this as any).telep(v.clients[idUser], user.homeMap, free.x, free.y);
+              } else {
+                // fallback: teleport to priest exact pos or default home center
+                if (sacerdoteFound) {
+                  // try priest's own tile first
+                  for (const nid in v.npcs) {
+                    const npc = v.npcs[nid];
+                    if (!npc) continue;
+                    if ((npc.nameCharacter || '').toLowerCase().includes('sacerdote') && npc.map === user.homeMap) {
+                      await (this as any).telep(v.clients[idUser], user.homeMap, npc.pos.x, npc.pos.y);
+                      sacerdoteFound = true;
+                      break;
+                    }
+                  }
+                }
+                if (!sacerdoteFound) await (this as any).telep(v.clients[idUser], user.homeMap, targetPos.x, targetPos.y);
+              }
+            } catch (err) { funct.dumpError(err); }
           }
         } catch (err) { funct.dumpError(err); }
       }, seconds * 1000);
@@ -1048,9 +1073,6 @@ class Game {
       const handleProtocol = getHandleProtocol();
       const user = vars.personajes[ws.id] as any;
       if (_hops > 0) { }
-
-      // Block entry to NEWBIE-restricted maps for players above level 12
-      // Allow GMs (privileges 1 or 2) to enter mapa_286 even if level > 12
       if (_hops === 0 && (vars.mapData[numMap] as any)?.restringir === 'NEWBIE' && user.level > 12) {
         const isGM = user.privileges === 1 || user.privileges === 2;
         const allowGmFor286 = isGM && Number(numMap) === 286;
@@ -1070,8 +1092,7 @@ class Game {
           } else if (target.isNpc && vars.areaNpc[target.id]) {
             const index = vars.areaNpc[target.id].indexOf(ws.id);
             if (index > -1) vars.areaNpc[target.id].splice(index, 1);
-          }
-          if (target.isNpc) handleProtocol.deleteCharacter(target.id, ws);
+          } if (target.isNpc) handleProtocol.deleteCharacter(target.id, ws);
         });
       }
 
@@ -1112,6 +1133,12 @@ class Game {
         vars.mapData[user.map][user.pos.y][user.pos.x].id = ws.id;
         handleProtocol.telepMe(ws.id, user.map, user.pos, ws);
         this.setNewAreas(ws);
+        // Ensure NPCs are definitely sent after potential client race conditions:
+        // resend area data shortly after teleport to fix transient invisible NPCs.
+        try {
+          setTimeout(() => { try { this.setNewAreas(ws); } catch (e) {} }, 120);
+          setTimeout(() => { try { this.setNewAreas(ws); } catch (e) {} }, 420);
+        } catch (e) { /* ignore */ }
       }
     } catch (err) { funct.dumpError(err); }
   }
@@ -1295,17 +1322,6 @@ class Game {
       user.expNextLevel = XP_TABLE[user.level] ?? 500000000;
 
       // ==================== NUEVO BALANCE HP / MANA ====================
-
-      const HP_PER_LEVEL: Record<number, number> = {
-        [v.clases.mago]:      6,
-        [v.clases.clerigo]:   8,
-        [v.clases.guerrero]:  11,
-        [v.clases.asesino]:   8,
-        [v.clases.bardo]:     7,
-        [v.clases.druid]:     7,
-        [v.clases.paladin]:   10,
-        [v.clases.cazador]:   9,
-      };
 
       // MANA: compute per-level increase from class cStats.manaInicial and user's base intelligence
       const intBase = Number(user.bkAttrInteligencia ?? user.attrInteligencia ?? 0);
