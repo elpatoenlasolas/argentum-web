@@ -400,7 +400,12 @@ function equiparItem(ws: any) {
     const idItem = itemInventary.idItem;
     const item = v.datObj[idItem];
 
-    if (item.clasesPermitidas && item.clasesPermitidas.length > 0 && item.clasesPermitidas.indexOf(user.idClase) < 0) { handleProtocol.console('Tu clase no puede equipar ese item.', 'white', 0, 0, ws); return; }
+    if (item.clasesPermitidas && item.clasesPermitidas.length > 0 && item.clasesPermitidas.indexOf(user.idClase) < 0) {
+      // Allow GMs/admins (privileges 1 & 2) to bypass class restrictions
+      if (!(user.privileges === 1 || user.privileges === 2)) {
+        handleProtocol.console('Tu clase no puede equipar ese item.', 'white', 0, 0, ws); return;
+      }
+    }
     if ((item.razaEnana && !game.isRazaEnana(user.idRaza) && item.objType == v.objType.armaduras) ||
         (!item.razaEnana && game.isRazaEnana(user.idRaza) && item.objType == v.objType.armaduras)) {
       handleProtocol.console('Tu raza no puede equipar ese item.', 'white', 0, 0, ws); return;

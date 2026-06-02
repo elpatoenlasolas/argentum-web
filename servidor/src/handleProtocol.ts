@@ -46,7 +46,10 @@ function itemValidUser(idUser: string, idItem: number): number {
   if (!user || !obj) return 1;
 
   // Class restriction: list non-empty and user's class not in it → invalid
-  if (obj.clasesPermitidas && obj.clasesPermitidas.length > 0 && obj.clasesPermitidas.indexOf(user.idClase) < 0) return 0;
+  // Allow GMs/admins (privileges 1 & 2) to bypass class restrictions.
+  if (obj.clasesPermitidas && obj.clasesPermitidas.length > 0 && obj.clasesPermitidas.indexOf(user.idClase) < 0) {
+    if (!(user.privileges === 1 || user.privileges === 2)) return 0;
+  }
 
   if (obj.objType == v.objType.armaduras) {
     // Dwarf armor on non-dwarf
