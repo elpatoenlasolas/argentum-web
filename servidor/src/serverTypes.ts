@@ -145,6 +145,7 @@ export type MapBlockData = MapBlockRow[] & {
   noEncriptarMp?: number;
   terreno?: string;
   zona?: string;
+  noDrop?: number;
   restringir?: number;
   backup?: number;
   pk?: number;

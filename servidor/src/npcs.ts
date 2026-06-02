@@ -618,6 +618,8 @@ class Npcs {
     try {
       const handleProtocol = getHandleProtocol();
       const game = getGame();
+      // Respect map-level noDrop flag: do not place items on the ground if set
+      if ((vars as any).mapData[idMap]?.noDrop) return;
       const tmpPos = { x: pos.x, y: pos.y };
       let count = 0, level = 1;
       while (game.hayObjAndBlock(idMap, tmpPos)) {

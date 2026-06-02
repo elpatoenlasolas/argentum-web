@@ -101,7 +101,7 @@ class Command {
           break;
 
         case '/darexp':
-          if (v.personajes[ws.id].privileges == 1) {
+          if (v.personajes[ws.id].privileges == 1 || v.personajes[ws.id].privileges == 2) {
             v.personajes[ws.id].exp += 9999999999;
             game.checkUserLevel(ws.id);
           }

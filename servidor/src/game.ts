@@ -2235,6 +2235,8 @@ class Game {
       const user = vars.personajes[idUser] as any;
       if (user.privileges === 1 || user.privileges === 2) return;
       const ws = vars.clients[idUser] as any;
+      // Do not drop items on maps flagged with `noDrop`
+      if (vars.mapData[user.map]?.noDrop) return;
       // Drop ALL items, including equipped ones
       for (const idPos in user.inv) {
         const item = user.inv[idPos];

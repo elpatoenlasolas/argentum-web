@@ -929,9 +929,22 @@ function attackRange(ws: any) {
     } catch (e) { /* ignore */ }
 
     // Validar target (sin target = disparo al aire, flecha ya consumida)
-    if (!tileSelected || !tileSelected.id) { user.spellsErrados++; return; }
+    if (!tileSelected || !tileSelected.id) {
+      user.spellsErrados++;
+      // If the user is a hunter, play SWING instead of impact when shooting empty space
+      if (user.idClase == v.clases.cazador) {
+        game.loopArea(ws, (target: any) => { if (!target.isNpc) handleProtocol.playSound(ws.id, v.arSounds.SND_SWING, v.clients[target.id]); });
+      }
+      return;
+    }
     const pjSelectedRange = v.personajes[tileSelected.id] || v.npcs[tileSelected.id];
-    if (!pjSelectedRange) { user.spellsErrados++; return; }
+    if (!pjSelectedRange) {
+      user.spellsErrados++;
+      if (user.idClase == v.clases.cazador) {
+        game.loopArea(ws, (target: any) => { if (!target.isNpc) handleProtocol.playSound(ws.id, v.arSounds.SND_SWING, v.clients[target.id]); });
+      }
+      return;
+    }
     if (pjSelectedRange.dead) { handleProtocol.console('No puedes atacar a un usuario muerto.', 'white', 0, 0, ws); return; }
     if (pjSelectedRange.isNpc && v.npcs[pjSelectedRange.id]?.movement !== 3) { handleProtocol.console('No puedes atacar a este personaje.', 'white', 0, 0, ws); return; }
 
@@ -945,6 +958,11 @@ function attackRange(ws: any) {
           }
         });
         respawn.muere(ws, tileSelected.id);
+      } else {
+        // Impacto fallido: hunters should play SWING instead of impact
+        if (user.idClase == v.clases.cazador) {
+          game.loopArea(ws, (target: any) => { if (!target.isNpc) handleProtocol.playSound(ws.id, v.arSounds.SND_SWING, v.clients[target.id]); });
+        }
       }
     }
   } catch (err) { funct.dumpError(err); }
