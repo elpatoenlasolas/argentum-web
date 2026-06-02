@@ -181,7 +181,7 @@ class Command {
         case '/reset':
           if (v.personajes[ws.id].privileges == 1 && v.personajes[ws.id].nameCharacter == 'Midraks') {
             handleProtocol.consoleToAll('[Servidor] Guardando personajes.', '#E69500', 0, 0);
-            await game.worldSave(() => {});
+            await game.worldSave(() => { });
             console.log('[COMANDO] Reset');
           }
           break;
@@ -189,7 +189,7 @@ class Command {
         case '/worldsave':
           if (v.personajes[ws.id].privileges == 1) {
             handleProtocol.consoleToAll('[Servidor] Guardando personajes.', '#E69500', 0, 0);
-            await game.worldSave(() => {});
+            await game.worldSave(() => { });
             console.log('[COMANDO] WorldSave');
           }
           break;
@@ -490,16 +490,16 @@ class Command {
               if ((sender.privados as any).length > 100) (sender.privados as any).shift();
             }
             // remember last recipient for sender
-            try { v.personajes[ws.id].lastPrivateRecipientId = wId; v.personajes[ws.id].lastPrivateRecipientName = v.personajes[wId].nameCharacter; } catch (e) {}
+            try { v.personajes[ws.id].lastPrivateRecipientId = wId; v.personajes[ws.id].lastPrivateRecipientName = v.personajes[wId].nameCharacter; } catch (e) { }
             handleProtocol.console(formatted, '#F9B64C', 0, 0, ws, true);
             handleProtocol.console(formatted, '#F9B64C', 0, 0, v.clients[wId], true);
             // Emit overhead dialog to both sender and recipient with background (noBackground = 0)
             try {
-              handleProtocol.dialog(ws.id, wMsg, v.personajes[ws.id].nameCharacter, '#F9B64C', 1, v.clients[wId], 0);
-            } catch (e) {}
+              handleProtocol.dialog(ws.id, wMsg, v.personajes[ws.id].nameCharacter, '#F9B64C', 1, v.clients[wId]);
+            } catch (e) { }
             try {
-              handleProtocol.dialog(ws.id, wMsg, v.personajes[ws.id].nameCharacter, '#F9B64C', 1, ws, 0);
-            } catch (e) {}
+              handleProtocol.dialog(ws.id, wMsg, v.personajes[ws.id].nameCharacter, '#F9B64C', 1, ws);
+            } catch (e) { }
           } else {
             // Target offline: try to find by name among all characters to store for delivery
             const normalizedTarget = normalize(wNick);
@@ -523,7 +523,7 @@ class Command {
               if ((sender.privados as any).length > 100) (sender.privados as any).shift();
             }
             // remember last recipient for sender (offline target)
-            try { v.personajes[ws.id].lastPrivateRecipientId = anyId; v.personajes[ws.id].lastPrivateRecipientName = v.personajes[anyId].nameCharacter; } catch (e) {}
+            try { v.personajes[ws.id].lastPrivateRecipientId = anyId; v.personajes[ws.id].lastPrivateRecipientName = v.personajes[anyId].nameCharacter; } catch (e) { }
             handleProtocol.console(formatted, '#F9B64C', 0, 0, ws, true);
           }
           break;
