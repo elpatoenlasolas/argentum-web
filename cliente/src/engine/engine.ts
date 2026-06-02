@@ -49,6 +49,7 @@ export class Engine {
   private lastDelta: number = 0;
   private timerTicksPerFrame: number = 0;
   private lFrameTimer: number = 0;
+  private lastFrameTime: number = 0;
   private framesPerSecCounter: number = 0;
   FPS: number = 0;
   ping: number = 0;
@@ -196,9 +197,9 @@ export class Engine {
       useGameStore.getState().setCrosshair(false);
 
       if (+Date.now() - this.config.timeSpellStart > this.config.intervalSpell) {
+        this.config.timeSpellStart = +Date.now();
         const spell = this.user.spells[this.config.hechizoSelected];
         if (spell && this.user.mana >= spell.manaRequired) {
-          this.config.timeSpellStart = +Date.now();
           const target = resolveTargetTile(pos);
           this.pkg.setPackageID(this.pkg.serverPacketID.attackSpell);
           this.pkg.writeByte(this.config.hechizoSelected);
@@ -208,9 +209,10 @@ export class Engine {
         } else {
           this.game.writeConsole('No tenés suficiente mana para lanzar este hechizo.', 'white');
         }
-        this.config.hechizoSelected = 0;
       } else {
-        this.game.writeConsole('Aún no puedes realizar esa acción.', 'white');
+        const msg = 'No puedes lanzar hechizos tan rápido!';
+        this.game.writeConsole(msg, 'white');
+        try { useGameStore.getState().setGameToast(msg); } catch (e) {}
       }
     }
 
@@ -226,7 +228,10 @@ export class Engine {
         this.config.ws.send(this.pkg.dataSend());
         this.config.itemSelected = 0;
       } else {
-        this.game.writeConsole('Aún no puedes realizar esa acción.', 'gray');
+        const msg = 'No puedes disparar tan rápido!';
+        this.game.writeConsole(msg, 'white');
+        try { useGameStore.getState().setGameToast(msg); } catch (e) {}
+        this.config.itemSelected = 0;
       }
     }
   };
@@ -339,9 +344,21 @@ export class Engine {
   };
 
   loop = (): void => {
+    const now = this.timestamp();
+    this.delta = now - this.lastDelta;
+    this.lastDelta = now;
+
+    const maxFps = this.config.MAX_FPS ?? 0;
+    if (maxFps > 0) {
+      const MS_PER_FRAME = 1000 / maxFps;
+      if (now - this.lastFrameTime < MS_PER_FRAME) {
+        requestAnimationFrame(this.loop);
+        return;
+      }
+    }
+    this.lastFrameTime = now;
+
     if (this.user.id) {
-      this.delta = this.timestamp() - this.lastDelta;
-      this.lastDelta = this.timestamp();
       this.check();
       this.render();
     }
@@ -532,6 +549,8 @@ export class Engine {
     this.clearRender('foreground');
     this.clearRender('textos');
 
+    const animFactor = this.config.ANIMATION_SPEED_FACTOR ?? 1;
+
     let PixelOffsetXTemp = 0;
     let PixelOffsetYTemp = 0;
     let minXOffset = 0;
@@ -568,7 +587,7 @@ export class Engine {
 
           let grhCapa1 = this.inits.graphics[this.inits.mapa[this.config.mapNumber]?.[y]?.[x]?.g?.[1]!];
           if (grhCapa1 && (grhCapa1.numFrames ?? 0) > 1 && grhCapa1.frames && grhCapa1.speed) {
-            const frame1 = (Math.floor(Date.now() / grhCapa1.speed) % grhCapa1.numFrames!) + 1;
+            const frame1 = (Math.floor((Date.now() * animFactor) / grhCapa1.speed) % grhCapa1.numFrames!) + 1;
             const currentGrh1 = this.inits.graphics[grhCapa1.frames[frame1]];
             if (currentGrh1) this.drawGrhCapa('foreground', currentGrh1, tempPixelOffsetX, tempPixelOffsetY);
           }
@@ -577,7 +596,7 @@ export class Engine {
           if (grhCapa2Raw) {
             let grhCapa2 = grhCapa2Raw;
             if ((grhCapa2Raw.numFrames ?? 0) > 1 && grhCapa2Raw.frames && grhCapa2Raw.speed) {
-              const frame2 = (Math.floor(Date.now() / grhCapa2Raw.speed) % grhCapa2Raw.numFrames!) + 1;
+              const frame2 = (Math.floor((Date.now() * animFactor) / grhCapa2Raw.speed) % grhCapa2Raw.numFrames!) + 1;
               grhCapa2 = this.inits.graphics[grhCapa2Raw.frames[frame2]];
             }
             if (grhCapa2) this.drawGrhCapa('foreground', grhCapa2, tempPixelOffsetX, tempPixelOffsetY);
@@ -603,7 +622,7 @@ export class Engine {
         if (objInfo) {
           let grhObj = this.inits.graphics[this.inits.objs[objInfo.oi]?.grhIndex];
           if (grhObj && (grhObj.numFrames ?? 0) > 1 && grhObj.frames && grhObj.speed) {
-            const frameObj = (Math.floor(Date.now() / grhObj.speed) % grhObj.numFrames!) + 1;
+            const frameObj = (Math.floor((Date.now() * animFactor) / grhObj.speed) % grhObj.numFrames!) + 1;
             grhObj = this.inits.graphics[grhObj.frames[frameObj]];
             if (grhObj) {
               PixelOffsetXTemp -= Math.floor((grhObj.width * 16) / 32) - 48;
@@ -868,6 +887,8 @@ export class Engine {
     try {
       if (!this.delta) return;
 
+      const animFactor = this.config.ANIMATION_SPEED_FACTOR ?? 1;
+
       let grhRopa: number = 0;
       let grhWeapon: number = 0;
       let grhShield: number = 0;
@@ -881,19 +902,19 @@ export class Engine {
       if (!ropaGrh) return;
 
       if (personaje.moving) {
-        personaje.frameCounter += this.delta / ropaGrh.speed!;
+        personaje.frameCounter += (this.delta * animFactor) / ropaGrh.speed!;
         if (Math.ceil(personaje.frameCounter) > ropaGrh.numFrames!) {
           personaje.frameCounter = 0;
-          personaje.frameCounter += this.delta / ropaGrh.speed!;
+          personaje.frameCounter += (this.delta * animFactor) / ropaGrh.speed!;
         }
 
         if (grhWeapon) {
           const weapGrh = this.inits.graphics[grhWeapon];
           if (weapGrh) {
-            personaje.frameCounterWeapon += this.delta / weapGrh.speed!;
+            personaje.frameCounterWeapon += (this.delta * animFactor) / weapGrh.speed!;
             if (Math.ceil(personaje.frameCounterWeapon) > weapGrh.numFrames!) {
               personaje.frameCounterWeapon = 0;
-              personaje.frameCounterWeapon += this.delta / weapGrh.speed!;
+              personaje.frameCounterWeapon += (this.delta * animFactor) / weapGrh.speed!;
             }
           }
         }
@@ -901,10 +922,10 @@ export class Engine {
         if (grhShield) {
           const shieldGrh = this.inits.graphics[grhShield];
           if (shieldGrh) {
-            personaje.frameCounterShield = (personaje.frameCounterShield ?? 1) + this.delta / shieldGrh.speed!;
+            personaje.frameCounterShield = (personaje.frameCounterShield ?? 1) + (this.delta * animFactor) / shieldGrh.speed!;
             if (Math.ceil(personaje.frameCounterShield!) > shieldGrh.numFrames!) {
               personaje.frameCounterShield = 0;
-              personaje.frameCounterShield += this.delta / shieldGrh.speed!;
+              personaje.frameCounterShield += (this.delta * animFactor) / shieldGrh.speed!;
             }
           }
         }
@@ -1037,6 +1058,7 @@ export class Engine {
     try {
       if (!this.delta) return;
 
+      const animFactor = this.config.ANIMATION_SPEED_FACTOR ?? 1;
       const fxData = this.inits.fxs[personaje.fxId];
       if (!fxData) return;
 
@@ -1044,11 +1066,11 @@ export class Engine {
       const grhData = this.inits.graphics[grh];
       if (!grhData || !grhData.speed) return;
 
-      personaje.frameFxCounter += this.delta / grhData.speed;
+      personaje.frameFxCounter += (this.delta * animFactor) / grhData.speed;
 
       if (Math.ceil(personaje.frameFxCounter) > grhData.numFrames!) {
         personaje.frameFxCounter = 0;
-        personaje.frameFxCounter += this.delta / grhData.speed;
+        personaje.frameFxCounter += (this.delta * animFactor) / grhData.speed;
         const loopFx = [4, 5, 6, 16, 34];
         if (!loopFx.includes(personaje.fxId)) {
           personaje.fxId = 0;

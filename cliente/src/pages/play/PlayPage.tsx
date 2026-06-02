@@ -498,11 +498,14 @@ export default function PlayPage() {
           const { user: storeUser } = useGameStore.getState();
           if (hit.spellId) {
             if ((instances as any).user.maxMana > 0) {
+                  const wasAlreadySelected = config.hechizoSelected === hit.spellId;
                   config.hechizoSelected = hit.spellId;
                   useGameStore.getState().setCrosshair(true);
-                  // Allow immediate cast after selecting macro (bypass leftover cooldown)
-                  try { config.timeSpellStart = +Date.now() - config.intervalSpell - 1; } catch (e) {}
-                  game.writeConsole('Haz click sobre el objetivo...', 'gray');
+                  // Only reset timer when selecting a NEW spell (not if already selected)
+                  if (!wasAlreadySelected) {
+                    try { config.timeSpellStart = +Date.now() - config.intervalSpell - 1; } catch (e) {}
+                    game.writeConsole('Haz click sobre el objetivo...', 'gray');
+                  }
             }
           } else if (hit.itemId) {
             const items = storeUser.items as any;
@@ -890,11 +893,14 @@ export default function PlayPage() {
     if (!sp) return;
     const instances = engineRef.current as any;
     if (!instances || !instances.user.maxMana) return;
+    const wasAlreadySelected = instances.config.hechizoSelected === sp;
     instances.config.hechizoSelected = sp;
     useGameStore.getState().setCrosshair(true);
-    // Allow immediate cast (reset spell timer relative to interval)
-    try { instances.config.timeSpellStart = +Date.now() - instances.config.intervalSpell - 1; } catch (e) {}
-    instances.game.writeConsole('Haz click sobre el objetivo...', 'gray');
+    // Only reset timer when selecting a NEW spell
+    if (!wasAlreadySelected) {
+      try { instances.config.timeSpellStart = +Date.now() - instances.config.intervalSpell - 1; } catch (e) {}
+      instances.game.writeConsole('Haz click sobre el objetivo...', 'gray');
+    }
   };
 
   const moveSpell = (e: React.MouseEvent, idPos: number, direction: 'up' | 'down') => {
@@ -1066,10 +1072,13 @@ export default function PlayPage() {
             useGameStore.getState().setSelectedSpell(idPos);
             const instances = engineRef.current as any;
             if (instances?.user.maxMana > 0) {
+              const wasAlreadySelected = instances.config.hechizoSelected === idPos;
               instances.config.hechizoSelected = idPos;
               useGameStore.getState().setCrosshair(true);
-              try { instances.config.timeSpellStart = +Date.now() - instances.config.intervalSpell - 1; } catch (e) {}
-              instances.game.writeConsole('Haz click sobre el objetivo...', 'gray');
+              if (!wasAlreadySelected) {
+                try { instances.config.timeSpellStart = +Date.now() - instances.config.intervalSpell - 1; } catch (e) {}
+                instances.game.writeConsole('Haz click sobre el objetivo...', 'gray');
+              }
             }
           }}
         >
@@ -1749,10 +1758,13 @@ export default function PlayPage() {
                       if (macro.spellId) {
                         const instances = engineRef.current as any;
                         if (instances?.user.maxMana > 0) {
+                          const wasAlreadySelected = instances.config.hechizoSelected === macro.spellId;
                           instances.config.hechizoSelected = macro.spellId;
                           useGameStore.getState().setCrosshair(true);
-                          try { instances.config.timeSpellStart = +Date.now() - instances.config.intervalSpell - 1; } catch (e) {}
-                          instances.game.writeConsole('Haz click sobre el objetivo...', 'gray');
+                          if (!wasAlreadySelected) {
+                            try { instances.config.timeSpellStart = +Date.now() - instances.config.intervalSpell - 1; } catch (e) {}
+                            instances.game.writeConsole('Haz click sobre el objetivo...', 'gray');
+                          }
                         }
                       } else if (macro.itemId) {
                         const slot = Object.keys(items as any).find(k => (items as any)[k] && (items as any)[k].idItem === macro.itemId);

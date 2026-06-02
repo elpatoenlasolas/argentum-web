@@ -988,7 +988,7 @@ function attackSpell(ws: any) {
       user.spell.lanzados = 0; user.spell.startTimer = +Date.now();
     }
     user.spell.lanzados++;
-    if (+Date.now() - user.hitSpell < 750) return;
+    if (+Date.now() - user.hitSpell < 1000) return;
     user.hitSpell = +Date.now();
 
     if (user.meditar) { handleProtocol.console('Debes dejar de meditar para realizar esta acción.', 'white', 0, 0, ws); return; }
