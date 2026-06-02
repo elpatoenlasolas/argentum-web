@@ -1215,9 +1215,12 @@ export default function PlayPage() {
                 <button onClick={() => useGameStore.getState().setCantTrade(Math.max(1, Number(cantTrade) - 1))} className={s.modalBtnQty}>−</button>
                 <input
                   type="text"
-                  value={cantTrade === 1 ? '' : cantTrade}
+                  value={String(cantTrade)}
                   placeholder="1"
-                  onChange={e => useGameStore.getState().setCantTrade(Number(e.target.value) || 1)}
+                  onChange={e => {
+                    const v = e.target.value.replace(/[^0-9]/g, '');
+                    useGameStore.getState().setCantTrade(v === '' ? 1 : Number(v));
+                  }}
                   className={s.modalInputQty}
                 />
                 <button onClick={() => useGameStore.getState().setCantTrade(Number(cantTrade) + 1)} className={s.modalBtnQty}>+</button>
