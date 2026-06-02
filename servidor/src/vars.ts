@@ -123,6 +123,9 @@ export class Vars {
   // Timers de logout (/salir)
   salirTimers: Record<string, { interval: ReturnType<typeof setInterval>; timeout: ReturnType<typeof setTimeout> }> = {};
 
+  // Mapas protegidos donde NPCs civiles y PvP están deshabilitados
+  protectedMapIds: number[] = [1, 34, 37, 167, 168, 62, 63, 64, 195, 196, 197, 59, 60, 61, 112, 150, 151, 286, 287, 288, 289, 290 ];
+
   // Sonidos
   arSounds = {
     SND_SWING: 2,

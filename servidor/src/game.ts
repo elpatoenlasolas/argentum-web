@@ -1443,11 +1443,18 @@ class Game {
   userSpellNpc(idUser: string, idNpc: string, idSpell: number): number | string {
     try {
       const handleProtocol = getHandleProtocol();
+      const v = vars as any;
       const user = vars.personajes[idUser] as any;
       const npc = vars.npcs[idNpc] as any;
       const datSpell = vars.datSpell[idSpell] as any;
       let dmg: number | string = 0;
       let curo: number;
+
+      // Bloquear ataque por hechizo a NPCs no agresivos en mapas protegidos
+      if ((v.protectedMapIds || []).includes(Number(npc.map)) && (npc.movement !== 3)) {
+        handleProtocol.console('No puedes atacar NPCs civiles en este mapa.', 'white', 0, 0, vars.clients[idUser]);
+        return 0;
+      }
 
       if (datSpell.paraliza) {
         if (npc.npcType == 6) { handleProtocol.console('Este hechizo no funciona sobre esta criatura.', 'white', 1, 0, vars.clients[idUser]); return 0; }
@@ -1494,6 +1501,12 @@ class Game {
       const user = vars.personajes[idUser] as any;
       const userAttacked = vars.personajes[idUserAttacked] as any;
       const v = vars as any;
+
+      // Bloquear PvP en mapas protegidos
+      if ((v.protectedMapIds || []).includes(Number(user.map)) || (v.protectedMapIds || []).includes(Number(userAttacked.map))) {
+        handleProtocol.console('No puedes atacar a otros personajes en este mapa.', 'white', 0, 0, v.clients[idUser]);
+        return 0;
+      }
 
       if (v.mapData[user.map].pk && !user.isNpc && idUser != idUserAttacked &&
           (this.isSafeZone(user.map, user.pos.x, user.pos.y) || this.isSafeZone(userAttacked.map, userAttacked.pos.x, userAttacked.pos.y))) {
@@ -1958,6 +1971,11 @@ class Game {
         handleProtocol.console('No puedes atacar NPCs civiles en zona segura.', 'white', 0, 0, vars.clients[idUser]);
         return 0;
       }
+      // Bloquear ataque a NPCs no agresivos en mapas protegidos
+      if ((v.protectedMapIds || []).includes(Number(npc.map)) && (npc.movement !== 3)) {
+        handleProtocol.console('No puedes atacar NPCs civiles en este mapa.', 'white', 0, 0, vars.clients[idUser]);
+        return 0;
+      }
       const poderAtaque = this.poderAtaqueArma(idUser);
       const probExito = Math.max(10, Math.min(90, 50 + (poderAtaque - npc.poderEvasion) * 0.4));
       if (funct.randomIntFromInterval(1, 100) <= probExito) {
@@ -1980,6 +1998,11 @@ class Game {
       const userAttacked = vars.personajes[idUserAttacked] as any;
       const v = vars as any;
 
+      // Bloquear PvP en mapas protegidos
+      if ((v.protectedMapIds || []).includes(Number(user.map)) || (v.protectedMapIds || []).includes(Number(userAttacked.map))) {
+        handleProtocol.console('No puedes atacar a otros personajes en este mapa.', 'white', 0, 0, v.clients[idUser]);
+        return;
+      }
       if (idUser == idUserAttacked) { handleProtocol.console('¡No puedes atacarte a ti mismo!', 'white', 0, 0, v.clients[idUser]); return; }
       // Bloquear ataque si cualquiera de los dos está en zona segura
       if (v.mapData[user.map].pk && !userAttacked.isNpc && idUser != idUserAttacked &&

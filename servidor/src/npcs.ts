@@ -159,6 +159,8 @@ class Npcs {
       // Bloquear ataque a cualquier NPC en zona segura salvo bichos hostiles (comun, dragon)
       const cell = v.mapa[npc.map]?.[npc.pos.y]?.[npc.pos.x];
       if (cell?.trigger === 6 && ![v.npcType.comun, v.npcType.dragon].includes(npc.npcType)) return false;
+      // Bloquear ataque a NPCs no agresivos en mapas protegidos (Banderbill, Arkhein, Esperanza)
+      if ((v.protectedMapIds || []).includes(Number(npc.map)) && (npc.movement !== 3)) return false;
       const x = user.pos.x - npc.pos.x;
       const y = user.pos.y - npc.pos.y;
       return (x == 0 && y == 1) || (x == -1 && y == 0) || (x == 0 && y == -1) || (x == 1 && y == 0);
