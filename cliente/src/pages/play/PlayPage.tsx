@@ -388,10 +388,9 @@ export default function PlayPage() {
   useEffect(() => {
     const el = consoleRef.current;
     if (!el) return;
-    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
-    if (nearBottom) {
-      el.scrollTop = el.scrollHeight;
-    }
+    // Ensure the console stays pinned to the visual bottom when new messages arrive.
+    // Use direct assignment as it's the most robust across browsers.
+    try { el.scrollTop = el.scrollHeight; } catch (e) { /* ignore */ }
   }, [messagesConsole, messagesPrivados]);
 
   // When switching to PRIVADOS tab, always jump to bottom so newest messages are visible
@@ -399,7 +398,11 @@ export default function PlayPage() {
     const el = consoleRef.current;
     if (!el) return;
     if (activeChatTab === 'PRIVADOS') {
-      el.scrollTop = el.scrollHeight;
+      try {
+        el.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (e) {
+        el.scrollTop = 0;
+      }
     }
   }, [activeChatTab]);
 
@@ -1590,7 +1593,7 @@ export default function PlayPage() {
                 ? (messagesPrivados || []).map((m: any, i: number) => (
                     <div key={i} className={s.consoleLine}>{m.element || m}</div>
                   ))
-                : (messagesConsole || []).map((m: any, i: number) => (
+                : (messagesConsole || []).slice().map((m: any, i: number) => (
                     <div key={i} className={s.consoleLine}>{m}</div>
                   ))
               }

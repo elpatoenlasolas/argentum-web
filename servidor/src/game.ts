@@ -1266,14 +1266,14 @@ class Game {
     } catch (err) { funct.dumpError(err); }
   }
 
-  revivirUsuario(idUser: string) {
+  revivirUsuario(idUser: string, reviveFraction?: number) {
     try {
       const handleProtocol = getHandleProtocol();
       const user = vars.personajes[idUser] as any;
       user.idBody = this.bodyNaked(idUser);
       user.idHead = user.idLastHead;
-      // Revive with a small portion of max HP and no mana
-      const MIN_REVIVE_FRACTION = 0.2; // 20% of max HP
+      // Revive with a portion of max HP and no mana
+      const MIN_REVIVE_FRACTION = typeof reviveFraction === 'number' ? reviveFraction : 0.2; // default 20%
       user.hp = Math.max(1, Math.floor((user.maxHp || 1) * MIN_REVIVE_FRACTION));
       user.mana = 0;
       user.dead = 0;
@@ -1612,7 +1612,8 @@ class Game {
         dmg = 'Remueve Parálisis';
       } else if (datSpell.revivir) {
         if (!userAttacked.dead) { handleProtocol.console('Ese personaje no está muerto.', 'white', 1, 0, v.clients[idUser]); return 0; }
-        this.revivirUsuario(idUserAttacked);
+        // Spell revive: resurrect with 1% of max HP
+        this.revivirUsuario(idUserAttacked, 0.01);
         handleProtocol.console(`Has resucitado a ${userAttacked.nameCharacter}.`, 'red', 1, 0, v.clients[idUser]);
         handleProtocol.console(`${user.nameCharacter} te ha resucitado.`, 'red', 1, 0, v.clients[idUserAttacked]);
         dmg = 'Revive';
@@ -1854,10 +1855,20 @@ class Game {
     const target = v.npcs[sc.targetId] || v.personajes[sc.targetId];
 
     // ── Validaciones mínimas ──────────────────────────────────────
-    if (!target || target.dead) {
+    // Allow targeting dead players only for spells flagged with `revivir`.
+    if (!target) {
       user.spellsErrados = (user.spellsErrados || 0) + 1;
       user.spellCasting = undefined;
       return;
+    }
+    if (target.dead) {
+      const isReviveSpell = Boolean(datSpell.revivir);
+      // If it's not a revive spell, abort. If it is, only allow reviving players (not NPCs).
+      if (!isReviveSpell || target.isNpc) {
+        user.spellsErrados = (user.spellsErrados || 0) + 1;
+        user.spellCasting = undefined;
+        return;
+      }
     }
     if (target.map !== user.map) {
       user.spellsErrados = (user.spellsErrados || 0) + 1;

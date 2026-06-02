@@ -319,7 +319,7 @@ function eventClick(ws: any) {
         handleProtocol.dialog(tileSelected.id, pjSelected.desc, '', 'white', 0, ws);
       }
       if (pjSelected.isNpc && (pjSelected.npcType === v.npcType.sacerdote || pjSelected.npcType === v.npcType.sacerdoteNewbie)) {
-        if (user.dead) { game.revivirUsuario(ws.id); }
+        if (user.dead) { game.revivirUsuario(ws.id, 1); }
         else if (user.hp < user.maxHp) { user.hp = user.maxHp; handleProtocol.updateHP(user.hp, ws); }
       }
       if (pjSelected.isNpc && pjSelected.npcType === v.npcType.banquero && !user.dead) {
