@@ -610,11 +610,17 @@ export default function PlayPage() {
   };
 
   const buyTrade = () => {
-    const { trade: t, cantTrade: qty } = useGameStore.getState();
+    const state = useGameStore.getState();
+    const t = state.trade as any;
+    const qty = state.cantTrade;
     const instances = engineRef.current as any;
     if (!instances || t.idPosTrade === null || t.idPosTrade === undefined) return;
     instances.pkg.setPackageID(instances.pkg.serverPacketID.buyItem);
-    instances.pkg.writeByte(t.idPosTrade);
+    // Send the server-side idPos for the selected trade item (may differ
+    // from the displayed index if some NPC items were filtered out).
+    const selected = t.itemsTrade[t.idPosTrade];
+    const serverIdPos = selected?.idPos ?? t.idPosTrade;
+    instances.pkg.writeByte(serverIdPos);
     instances.pkg.writeShort(qty);
     instances.config.ws?.send(instances.pkg.dataSend());
   };

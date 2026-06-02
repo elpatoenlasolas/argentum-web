@@ -465,11 +465,16 @@ class HandleServer {
     const user = v.personajes[idUser];
     const npc = v.npcs[idNpc];
     pkg.setPackageID(pkg.clientPacketID.openTrade);
-    // NPC sell list: only include items that have valid datObj entries
-    const npcObjs = (Object.values(npc.objs || {}) as any[]).filter((it: any) => v.datObj && v.datObj[it.item]);
-    pkg.writeByte(npcObjs.length);
-    for (const item of npcObjs) {
-      const objItem = v.datObj[item.item];
+    // NPC sell list: include items that have valid datObj entries. Send the
+    // original npc.objs key (idPos) so the client can reference the exact
+    // server-side slot when requesting a purchase. This avoids index shifts
+    // when some entries are filtered out.
+    const npcEntries = Object.entries(npc.objs || {}).filter(([, it]: any) => v.datObj && v.datObj[(it as any).item]) as [string, any][];
+    pkg.writeByte(npcEntries.length);
+    for (const [key, item] of npcEntries as [string, any][]) {
+      const idPos = parseInt(String(key));
+      const objItem = v.datObj[(item as any).item];
+      pkg.writeByte(idPos);
       pkg.writeShort(objItem.grhIndex || 0);
       pkg.writeString(objItem.name || '');
       pkg.writeShort(item.cant || 0);

@@ -791,6 +791,7 @@ export class Messages {
     };
 
     for (let i = 0; i < itemsLength; i++) {
+      const idPosServer = this.pkg.getByte();
       const objIndex = this.pkg.getShort();
       const name = this.pkg.getString();
       const cant = this.pkg.getShort();
@@ -799,7 +800,7 @@ export class Messages {
       const info = this.pkg.getString();
 
       trade.itemsTrade[i] = {
-        idPos: i,
+        idPos: idPosServer,
         name,
         info,
         cant,
