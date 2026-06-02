@@ -260,7 +260,9 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
+      2,
       3,
+      4,
       9
     ],
     "indexAbierta": 0,
@@ -437,7 +439,6 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
       2,
       3,
       4,
@@ -562,6 +563,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
+      2,
       3,
       9
     ],
@@ -3634,7 +3636,9 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      3
+      2,
+      3,
+      9
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -3699,8 +3703,10 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
+      2,
       3,
-      9
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -3839,7 +3845,9 @@
     "clasesPermitidas": [
       2,
       3,
-      9
+      4,
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -4724,6 +4732,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
+      2,
       3,
       9,
       10
@@ -4910,8 +4919,6 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      1,
-      2,
       3,
       4,
       6,
@@ -5810,7 +5817,8 @@
     "clasesPermitidas": [
       2,
       3,
-      9
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -6161,7 +6169,7 @@
     "maxDefMag": 0
   },
   "207": {
-    "name": "Remover Parálisis",
+    "name": "Devolver Movilidad",
     "objType": 24,
     "tipoPocion": 0,
     "minModificador": 0,
@@ -7224,7 +7232,8 @@
     "clasesPermitidas": [
       2,
       3,
-      9
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -10783,7 +10792,6 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      2,
       3,
       4,
       6,
@@ -10821,7 +10829,8 @@
     "noSeCae": 0,
     "clasesPermitidas": [
       3,
-      4
+      4,
+      6
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -11570,6 +11579,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
+      2,
       3,
       9
     ],
@@ -11817,7 +11827,8 @@
       2,
       3,
       4,
-      9
+      9,
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -11848,7 +11859,6 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      2,
       3,
       4,
       6,
@@ -12057,7 +12067,9 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
+      2,
       3,
+      4,
       9,
       10
     ],
@@ -14266,7 +14278,7 @@
       4,
       6,
       9,
-      11
+      10
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -15685,9 +15697,7 @@
     "proyectil": 0,
     "noSeCae": 0,
     "clasesPermitidas": [
-      2,
-      6,
-      7
+      2
     ],
     "indexAbierta": 0,
     "indexCerrada": 0,
@@ -23197,35 +23207,6 @@
     "minDefMag": 0,
     "maxDefMag": 0
   },
-  "793": {
-    "name": "Escudo de Armas",
-    "objType": 20,
-    "tipoPocion": 0,
-    "minModificador": 0,
-    "maxModificador": 0,
-    "grhIndex": 1489,
-    "anim": 0,
-    "agarrable": 1,
-    "valor": 0,
-    "minHit": 0,
-    "maxHit": 0,
-    "minDef": 0,
-    "maxDef": 0,
-    "newbie": 0,
-    "proyectil": 0,
-    "noSeCae": 0,
-    "clasesPermitidas": [],
-    "indexAbierta": 0,
-    "indexCerrada": 0,
-    "llave": 0,
-    "cerrada": 0,
-    "spellIndex": 0,
-    "razaEnana": 0,
-    "apu": 0,
-    "staffDamageBonus": 0,
-    "minDefMag": 0,
-    "maxDefMag": 0
-  },
   "794": {
     "name": "Arbolito en Maceta",
     "objType": 20,
@@ -28594,7 +28575,7 @@
     "noSeCae": 0,
     "clasesPermitidas": [
       2,
-      4,
+      3,
       9
     ],
     "indexAbierta": 0,
