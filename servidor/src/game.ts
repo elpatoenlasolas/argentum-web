@@ -1949,8 +1949,11 @@ class Game {
 
       const dmgUser = funct.randomIntFromInterval(user.minHit || 0, user.maxHit || 0);
       const fuerza = user.attrFuerza || 15;
-      const dmg = parseInt(String((3 * dmgArma + (dmgMaxArma / 5) * Math.max(0, fuerza - 15) + dmgUser) * modClase));
-      return isNaN(dmg) || dmg < 0 ? 0 : dmg;
+      const dmg = parseInt(String((dmgArma + (dmgMaxArma / 5) * Math.max(0, fuerza - 15) + dmgUser) * modClase));
+      // Level-based additive bonus: starts at level 1, scaled by 1.5 per level above 1
+      const levelBonus = Math.floor(1.5 * Math.max((user.level || 0) - 1, 0));
+      const finalDmg = Math.max(1, dmg + levelBonus);
+      return isNaN(finalDmg) || finalDmg < 0 ? 0 : finalDmg;
     } catch (err) { funct.dumpError(err); return 0; }
   }
 
