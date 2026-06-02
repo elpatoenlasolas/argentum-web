@@ -85,6 +85,8 @@ export class Game {
         const from = ((msg || '').replace(/^\[(PRIVADO|W)\]\s*/i, '').split(':') || [])[0] || '';
         const myName = store.user?.name || '';
         if (from && from !== myName) {
+          // remember last private sender as last recipient for quick reply
+          try { useGameStore.setState({ lastPrivateRecipient: from }); } catch (e) {}
           if (store.activeChatTab !== 'PRIVADOS') {
             const prev = store.unreadPrivados || 0;
             useGameStore.setState({ unreadPrivados: prev + 1 });

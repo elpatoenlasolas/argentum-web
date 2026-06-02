@@ -6161,7 +6161,7 @@
     "maxDefMag": 0
   },
   "207": {
-    "name": "Devolver Movilidad",
+    "name": "Remover Parálisis",
     "objType": 24,
     "tipoPocion": 0,
     "minModificador": 0,

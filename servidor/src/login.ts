@@ -285,8 +285,8 @@ export async function connect(
       if (pending && Array.isArray(pending) && pending.length > 0) {
         for (const pm of pending) {
           const formatted = `${pm.fromName}: ${pm.text}`;
-          // send as private console packet
-          handleProtocol.console(formatted, '#75dfa6d3', 0, 0, ws as WebSocket, true);
+          // send as private console packet (use private color)
+          handleProtocol.console(formatted, '#F9B64C', 0, 0, ws as WebSocket, true);
         }
         // Clear delivered messages
         (personajeWS as any).privados = [];

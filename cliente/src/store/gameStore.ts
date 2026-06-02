@@ -158,6 +158,9 @@ interface GameStore {
   addPrivateConsoleMessage: (msg: string) => void;
   unreadPrivados: number;
   clearUnread: (tab: string) => void;
+  // Last private recipient (nickname)
+  lastPrivateRecipient: string | null;
+  setLastPrivateRecipient: (nick: string | null) => void;
 
   textDialog: string;
   setTextDialog: (v: string) => void;
@@ -287,6 +290,8 @@ export const useGameStore = create<GameStore>((set) => ({
     if (tab === 'PARTY') return { unreadParty: 0 } as any;
     return {} as any;
   }),
+  lastPrivateRecipient: null,
+  setLastPrivateRecipient: (nick) => set({ lastPrivateRecipient: nick }),
   textDialog: '',
   setTextDialog: (v) => set({ textDialog: v }),
 

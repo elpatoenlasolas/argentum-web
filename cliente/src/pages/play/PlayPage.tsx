@@ -440,7 +440,21 @@ export default function PlayPage() {
       // Enter / Numpad Enter
       if (keyCode === 13 || keyCode === 108) {
         if (showInputText) {
-          if (textDialog.trim()) general.sendDialog(textDialog);
+          if (textDialog.trim()) {
+            const store = useGameStore.getState();
+            let toSend = textDialog.trim();
+            // If PRIVADOS tab is active and message is not a command, auto-prefix with last recipient
+            if (store.activeChatTab === 'PRIVADOS' && !toSend.startsWith('/')) {
+              const last = store.lastPrivateRecipient;
+              if (last) toSend = `/w ${last} ${toSend}`;
+            }
+            // If user explicitly used /w, remember the target as lastPrivateRecipient
+            if (toSend.toLowerCase().startsWith('/w ')) {
+              const parts = toSend.split(' ');
+              if (parts[1]) useGameStore.getState().setLastPrivateRecipient(parts[1]);
+            }
+            general.sendDialog(toSend);
+          }
           useGameStore.getState().setTextDialog('');
           useGameStore.getState().setShowInputText(false);
           // Remove focus from input so engine movement keys resume immediately
