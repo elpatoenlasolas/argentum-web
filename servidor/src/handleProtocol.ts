@@ -596,6 +596,13 @@ class HandleServer {
     pkg.writeShort(pendingPoints);
     getSocket().send(client);
   }
+
+  dragItemInv(idUser: string, fromPos: number, toPos: number, client: any) {
+    pkg.setPackageID(pkg.clientPacketID.dragItemInv);
+    pkg.writeByte(fromPos);
+    pkg.writeByte(toPos);
+    getSocket().send(client);
+  }
 }
 
 const handleServer = new HandleServer();

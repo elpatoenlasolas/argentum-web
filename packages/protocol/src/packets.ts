@@ -62,6 +62,7 @@ export const clientPacketID = {
   veneno:             54,
   updateSkill:        55,
   openSkillModal:     56,
+  dragItemInv:        57,
 } as const;
 
 // ─── Client → Server (cliente envía, servidor recibe) ────────────────────────

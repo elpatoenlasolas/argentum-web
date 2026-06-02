@@ -239,6 +239,12 @@ export default function PlayPage() {
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const buffTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  // ── Drag & Drop inventory states ──────────────────────────────────────────────
+  const [draggedSlot, setDraggedSlot] = useState<number | null>(null);
+  const [dragMousePos, setDragMousePos] = useState<{ x: number; y: number } | null>(null);
+  const [hoverSlot, setHoverSlot] = useState<number | null>(null);
+  const inventoryContainerRef = useRef<HTMLDivElement>(null);
+
   // ── helpers ──────────────────────────────────────────────────────────────────
 
   const showToast = useCallback((message: string, duration = 2500) => {
@@ -548,6 +554,63 @@ export default function PlayPage() {
     return () => document.removeEventListener('keydown', handleEsc);
   }, [showModalControlPanel]);
 
+  // ── Drag & Drop global handlers ───────────────────────────────────────────────
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (draggedSlot !== null) {
+        setDragMousePos({ x: e.clientX, y: e.clientY });
+        
+        // Calculate which slot we're hovering over
+        const container = inventoryContainerRef.current;
+        if (container) {
+          const slots = container.querySelectorAll('[data-slot]');
+          let foundSlot: number | null = null;
+          
+          slots.forEach((slotEl) => {
+            const rect = slotEl.getBoundingClientRect();
+            if (
+              e.clientX >= rect.left &&
+              e.clientX <= rect.right &&
+              e.clientY >= rect.top &&
+              e.clientY <= rect.bottom
+            ) {
+              foundSlot = parseInt(slotEl.getAttribute('data-slot') || '0');
+            }
+          });
+          
+          setHoverSlot(foundSlot);
+        }
+      }
+    };
+
+    const handleMouseUp = () => {
+      if (draggedSlot !== null && hoverSlot !== null && hoverSlot !== draggedSlot) {
+        const instances = engineRef.current;
+        if (instances) {
+          const { pkg, config } = instances as any;
+          pkg.setPackageID(pkg.serverPacketID.dragItemEnInventario);
+          pkg.writeByte(draggedSlot);
+          pkg.writeByte(hoverSlot);
+          config.ws?.send(pkg.dataSend());
+        }
+      }
+      // Always reset drag state after mouseUp
+      setDraggedSlot(null);
+      setDragMousePos(null);
+      setHoverSlot(null);
+    };
+
+    if (draggedSlot !== null) {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+    }
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [draggedSlot, hoverSlot]);
+
   // ── Canvas click ──────────────────────────────────────────────────────────────
 
   const handleClickCanvas = useCallback((e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -573,6 +636,24 @@ export default function PlayPage() {
     }
     clickUseRef.current++;
     lastClickIdItemRef.current = i;
+  }, []);
+
+  // ── Drag Item Inventory ───────────────────────────────────────────────────────
+
+  const handleDragItem = useCallback((fromSlot: number, toSlot: number) => {
+    const instances = engineRef.current;
+    if (!instances) return;
+    const { pkg, config } = instances as any;
+    
+    pkg.setPackageID(pkg.serverPacketID.dragItemEnInventario);
+    pkg.writeByte(fromSlot);
+    pkg.writeByte(toSlot);
+    config.ws?.send(pkg.dataSend());
+
+    // Reset drag state
+    setDraggedSlot(null);
+    setDragMousePos(null);
+    setHoverSlot(null);
   }, []);
 
   // ── Trade ─────────────────────────────────────────────────────────────────────
@@ -902,12 +983,41 @@ export default function PlayPage() {
     for (let i = 1; i < 25; i++) {
       const item = (items as any)[i];
       const grhNumFile = item && initsRef ? initsRef.graphics[item.grhIndex]?.numFile : null;
+      const isDragging = draggedSlot === i;
+      const isHovering = hoverSlot === i && draggedSlot !== null && draggedSlot !== i;
+      
       html.push(
         <div
           key={i}
+          data-slot={i}
           className={`${s.itemCell} ${selectItem === i ? s.itemCellSelected : ''} ${item && !item.validUser ? s.itemCellInvalid : ''}`}
-          onClick={() => handleSelectItem(i)}
-          onDoubleClick={() => { if (item) (engineRef.current as any)?.game.equiparItem(i, item.idItem); }}
+          onClick={() => {
+            if (draggedSlot === null) {
+              handleSelectItem(i);
+            }
+          }}
+          onDoubleClick={() => { 
+            if (item && draggedSlot === null) {
+              (engineRef.current as any)?.game.equiparItem(i, item.idItem);
+            }
+          }}
+          onContextMenu={(e) => {
+            e.preventDefault();
+            if (item && draggedSlot === null) {
+              setDraggedSlot(i);
+              setDragMousePos({ x: e.clientX, y: e.clientY });
+            }
+          }}
+          onMouseLeave={() => {
+            if (hoverSlot === i) {
+              setHoverSlot(null);
+            }
+          }}
+          style={{
+            opacity: isDragging ? 0.3 : 1,
+            outline: isHovering ? '2px solid #d4a84b' : 'none',
+            cursor: draggedSlot !== null ? 'grabbing' : 'pointer',
+          }}
         >
           {grhNumFile && (
             <div className={s.itemGraphic} style={{ backgroundImage: `url("/static/graficos/${grhNumFile}.png")` }} />
@@ -1774,7 +1884,7 @@ export default function PlayPage() {
                 <div className={s.spellScrollWrap}>
                   <div className={s.scrollArea}>
                     {showInventary ? (
-                      <div className={s.itemsGrid}>
+                      <div className={s.itemsGrid} ref={inventoryContainerRef}>
                         {renderBoxItems()}
                       </div>
                     ) : (
@@ -1931,6 +2041,59 @@ export default function PlayPage() {
           }}
         />
       )}
+
+      {/* Dragged Item Ghost */}
+      {draggedSlot !== null && dragMousePos && (() => {
+        const items = user.items || {};
+        const item = (items as any)[draggedSlot];
+        const initsRef = engineRef.current ? (engineRef.current as any).inits : null;
+        const grhNumFile = item && initsRef ? initsRef.graphics[item.grhIndex]?.numFile : null;
+        
+        if (!grhNumFile) return null;
+        
+        return (
+          <div
+            style={{
+              position: 'fixed',
+              left: dragMousePos.x - 20,
+              top: dragMousePos.y - 20,
+              width: 40,
+              height: 40,
+              pointerEvents: 'none',
+              zIndex: 10000,
+              opacity: 0.8,
+              backgroundImage: `url("/static/graficos/${grhNumFile}.png")`,
+              backgroundSize: 'contain',
+              backgroundRepeat: 'no-repeat',
+              backgroundPosition: 'center',
+            }}
+          >
+            {item?.cant > 1 && (
+              <span style={{
+                position: 'absolute',
+                bottom: 0,
+                right: 2,
+                fontSize: 10,
+                color: '#fff',
+                textShadow: '0 0 2px #000',
+                fontWeight: 600,
+              }}>{item.cant}</span>
+            )}
+            {!!item?.equipped && (
+              <span style={{
+                position: 'absolute',
+                top: 1,
+                left: 2,
+                fontSize: 10,
+                color: '#fff',
+                textShadow: '0 0 2px #000',
+                fontWeight: 600,
+                border: '1px solid #000',
+              }}>E</span>
+            )}
+          </div>
+        );
+      })()}
     </>
   );
 }

@@ -142,8 +142,7 @@ function depositBovedaOro(ws: any) {
   } catch (err) { funct.dumpError(err); }
 }
 
-function retirarBovedaOro(ws: any) {
-  try {
+      // protocol IDs loaded
     const handleProtocol = getHandleProtocol();
     const game = getGame();
     if (!game.existPjOrClose(ws)) return;

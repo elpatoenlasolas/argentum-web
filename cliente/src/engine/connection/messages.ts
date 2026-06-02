@@ -78,6 +78,7 @@ export class Messages {
       [this.pkg.clientPacketID.invisible]: this.invisible,
       [this.pkg.clientPacketID.ceguera]: this.ceguera,
       [this.pkg.clientPacketID.openBoveda]: this.openBoveda,
+      [this.pkg.clientPacketID.dragItemInv]: this.dragItemInv,
 
     };
   }
@@ -746,6 +747,29 @@ export class Messages {
         equipped: newItem.equipped,
       };
       store.setTrade(trade);
+    }
+
+    this.syncUserToStore();
+  };
+
+  dragItemInv = (): void => {
+    const fromPos = this.pkg.getByte();
+    const toPos = this.pkg.getByte();
+
+    const fromItem = this.user.items[fromPos];
+    const toItem = this.user.items[toPos];
+
+    // Swap items
+    if (fromItem) {
+      this.user.items[toPos] = fromItem;
+    } else {
+      delete this.user.items[toPos];
+    }
+
+    if (toItem) {
+      this.user.items[fromPos] = toItem;
+    } else {
+      delete this.user.items[fromPos];
     }
 
     this.syncUserToStore();
