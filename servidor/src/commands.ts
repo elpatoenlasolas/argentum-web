@@ -145,9 +145,9 @@ class Command {
         case '/telepme':
           if (v.personajes[ws.id].privileges == 1) {
             const splitText = nextText.split('@');
-            let numMap = parseInt(splitText[0]);
-            let posX = parseInt(splitText[1]);
-            let posY = parseInt(splitText[2]);
+            let numMap = parseInt(splitText[0], 10);
+            let posX = parseInt(splitText[1], 10);
+            let posY = parseInt(splitText[2], 10);
             if (isNaN(numMap)) {
               handleProtocol.console('[GM] Sintaxis: /telepme mapa@x@y  (ej: /telepme 10@50@50)', '#FF4444', 0, 0, ws);
               break;
@@ -165,8 +165,8 @@ class Command {
         case '/telep':
           if (v.personajes[ws.id].privileges == 1) {
             const splitTextXY = nextText.split('@');
-            let tpX = parseInt(splitTextXY[0]);
-            let tpY = parseInt(splitTextXY[1]);
+            let tpX = parseInt(splitTextXY[0], 10);
+            let tpY = parseInt(splitTextXY[1], 10);
             if (isNaN(tpX) || isNaN(tpY)) {
               handleProtocol.console('[GM] Sintaxis: /telep x@y  (ej: /telep 50@50)', '#FF4444', 0, 0, ws);
               break;
@@ -439,7 +439,7 @@ class Command {
             const lastSpace = txt.lastIndexOf(' ');
             if (lastSpace <= 0) { handleProtocol.console('[GM] Sintaxis: /oro NICK CANTIDAD', '#FF4444', 0, 0, ws); break; }
             const oroNick = txt.slice(0, lastSpace).trim();
-            const oroCant = parseInt(txt.slice(lastSpace + 1));
+            const oroCant = parseInt(txt.slice(lastSpace + 1), 10);
             if (!oroNick || isNaN(oroCant) || oroCant <= 0) { handleProtocol.console('[GM] Sintaxis: /oro NICK CANTIDAD', '#FF4444', 0, 0, ws); break; }
             const oroId = (findOnlinePlayerIdByName as any)(oroNick) as string | undefined;
             if (!oroId) { handleProtocol.console('[GM] Jugador no encontrado.', '#FF4444', 0, 0, ws); break; }
@@ -452,8 +452,8 @@ class Command {
         case '/item':
           if (v.personajes[ws.id].privileges == 1) {
             const itemParts = nextText.split(' ');
-            const itemId = parseInt(itemParts[0] ?? '');
-            const itemCant = parseInt(itemParts[1] ?? '1');
+            const itemId = parseInt(itemParts[0] ?? '', 10);
+            const itemCant = parseInt(itemParts[1] ?? '1', 10);
             if (isNaN(itemId) || itemId <= 0) {
               handleProtocol.console('[GM] Sintaxis: /item ITEM_ID [CANTIDAD]', '#FF4444', 0, 0, ws);
               break;
@@ -531,7 +531,7 @@ class Command {
 
         case '/spawn':
           if (v.personajes[ws.id].privileges == 1) {
-            const npcId = parseInt(nextText.trim());
+            const npcId = parseInt(nextText.trim(), 10);
             if (isNaN(npcId) || npcId <= 0) {
               handleProtocol.console('[GM] Sintaxis: /spawn NPC_ID', '#FF4444', 0, 0, ws);
               break;

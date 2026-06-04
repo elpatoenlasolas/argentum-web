@@ -19,6 +19,7 @@ import { closePj } from './socket';
 import { dbConnect, clientPromise } from './db/mongodb';
 import passportInstance from './passport';
 import apiRouter from './routes';
+import { checkPacketRateLimit, banClient, isClientBanned } from './middleware/wsRateLimiter';
 
 process.on('uncaughtException',   (err)    => console.error('[Servidor] uncaughtException:', err));
 process.on('unhandledRejection',  (reason) => console.error('[Servidor] unhandledRejection:', reason));
@@ -39,12 +40,18 @@ const app = express();
 
 const isProd = process.env.NODE_ENV === 'production';
 
+// Require SESSION_SECRET to prevent session hijacking
+if (!process.env.SESSION_SECRET) {
+  console.error('[Servidor] ERROR: SESSION_SECRET environment variable is required');
+  process.exit(1);
+}
+
 app.set('trust proxy', 1);
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(session({
-  secret: process.env.SESSION_SECRET ?? 'ao-secret-change-me',
+  secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
   store: MongoStore.create({
@@ -59,6 +66,9 @@ app.use(session({
 }));
 app.use(passportInstance.initialize());
 app.use(passportInstance.session());
+
+// Note: CSRF protection is applied at route level in routes.ts
+// to allow WebSocket connections without CSRF tokens
 app.use('/api', apiRouter);
 app.get('/', (_req, res) => res.send('Argentum Online Server'));
 
@@ -130,6 +140,30 @@ wss.on('connection', (ws: WebSocket & { id?: string }) => {
   ws.on('message', (data) => {
     try {
       if (ws.readyState !== ws.OPEN || !vars.serverReady) return;
+
+      // Rate limiting for WebSocket packets
+      const clientId = ws.id || (ws as any)._socket?.remoteAddress || 'unknown';
+
+      // Check if client is banned
+      if (isClientBanned(clientId)) {
+        ws.close(1008, 'Rate limit exceeded - temporarily banned');
+        return;
+      }
+
+      // Check packet rate limit
+      const { allowed, shouldBan } = checkPacketRateLimit(clientId);
+
+      if (shouldBan) {
+        banClient(clientId);
+        ws.close(1008, 'Packet flooding detected');
+        return;
+      }
+
+      if (!allowed) {
+        // Silently drop packet (already warned in rate limiter)
+        return;
+      }
+
       packageBuffer.setData(data as Buffer);
       protocol.handleData(ws, packageBuffer.getPackageID());
     } catch (err) { dumpError(err); }

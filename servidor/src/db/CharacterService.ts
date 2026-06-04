@@ -10,7 +10,9 @@ export class CharacterService {
     return Character.findById(id).lean();
   }
   findByName(name: string) {
-    return Character.findOne({ name: new RegExp(`^${name}$`, 'i') }).lean();
+    // Escape regex special characters to prevent ReDoS attacks
+    const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return Character.findOne({ name: new RegExp(`^${escapedName}$`, 'i') }).lean();
   }
   create(data: Record<string, unknown>) {
     return new Character(data).save();
