@@ -1,5 +1,9 @@
 [phases.install]
-cmds = ["pnpm install --frozen-lockfile --prod=false"]
+cmds = [
+	"corepack enable",
+	"corepack prepare pnpm@11.5.1 --activate",
+	"pnpm install --frozen-lockfile --prod=false"
+]
 
 [phases.build]
 cmds = ["pnpm run build:servidor"]
