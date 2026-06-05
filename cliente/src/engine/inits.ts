@@ -165,17 +165,45 @@ export class Inits {
     }
   };
 
-  loadImage = (numFile: number): Promise<boolean> => {
+  loadImage = (numFile: number, retries = 2): Promise<boolean> => {
+    // Already loaded
+    if (this.preCacheGraphics[numFile]) {
+      return Promise.resolve(true);
+    }
+
     return new Promise((resolve, reject) => {
       const image = new Image();
-      image.src = '/static/graficos/' + numFile + '.png';
+      
+      // Timeout for slow networks (10s)
+      const timeout = setTimeout(() => {
+        image.src = ''; // Cancel
+        if (retries > 0) {
+          setTimeout(() => {
+            this.loadImage(numFile, retries - 1).then(resolve).catch(reject);
+          }, 300);
+        } else {
+          reject(new Error(`Timeout loading ${numFile}.png`));
+        }
+      }, 10000);
+
       image.onload = () => {
+        clearTimeout(timeout);
         this.preCacheGraphics[numFile] = image;
         resolve(true);
       };
+
       image.onerror = () => {
-        reject(true);
+        clearTimeout(timeout);
+        if (retries > 0) {
+          setTimeout(() => {
+            this.loadImage(numFile, retries - 1).then(resolve).catch(reject);
+          }, 300);
+        } else {
+          reject(new Error(`Failed to load ${numFile}.png`));
+        }
       };
+
+      image.src = '/static/graficos/' + numFile + '.png';
     });
   };
 

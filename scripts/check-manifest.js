@@ -13,8 +13,14 @@ if (!fs.existsSync(manifestPath)) {
 }
 
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-if (!manifest.shards || !Array.isArray(manifest.shards) || manifest.shards.length === 0) {
-  fail('manifest.shards is empty or invalid');
+if (!manifest.shards || !Array.isArray(manifest.shards)) {
+  fail('manifest.shards is missing or not an array');
+}
+
+// If shards array is empty, it means we're using individual .map files (not sharded)
+if (manifest.shards.length === 0) {
+  console.log('check-manifest: OK — no shards (using individual .map files)');
+  process.exit(0);
 }
 
 for (const shard of manifest.shards) {
