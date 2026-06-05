@@ -45,7 +45,7 @@
   width: 56px;
   text-align: center;
   padding: 5px 6px;
-  overflow-y: scroll; /* force scrollbar rendering */
+  overflow-y: auto; /* show scrollbar only when needed */
 }
 
 /* Base button */
@@ -91,20 +91,20 @@
 /* Neutral / transfer (blue tones) */
 .modalBtnTransfer {
   composes: modalBtn;
-  background: linear-gradient(180deg,#081827,#062031);
-  border-color: #1e3e5a;
-  color: #7fc9e8;
+  background: linear-gradient(180deg,#08182780,#06203185);
+  border-color: var(--pp-border);
+  color: var(--pp-accent);
 }
-.modalBtnTransfer:hover:not(:disabled) { background: #0f243a; border-color: #2a5578; }
+.modalBtnTransfer:hover:not(:disabled) { background: var(--pp-bg-card); border-color: var(--pp-accent); }
 
 /* Deposit (teal-green) */
 .modalBtnDeposit {
   composes: modalBtn;
-  background: linear-gradient(180deg,#123218,#0b2a12);
-  border-color: #1e4a1e;
-  color: #7df57f;
+  background: linear-gradient(180deg,#1232186d,#0b2a127e);
+  border-color: var(--pp-border);
+  color: var(--pp-accent);
 }
-.modalBtnDeposit:hover:not(:disabled) { background: #10280f; border-color: #286228; }
+.modalBtnDeposit:hover:not(:disabled) { background: var(--pp-bg-card); border-color: var(--pp-accent); }
 
 .modalBtnGhost {
   composes: modalBtn;
@@ -223,7 +223,7 @@
 }
 .consoleMessages {
   max-height: 120px;
-  overflow-y: scroll; /* force scrollbar rendering */
+  overflow-y: auto; /* show scrollbar only when needed */
   opacity: 0.7;
   background: rgba(0, 0, 0, 0.75);
   padding: 4px 8px;
@@ -1032,7 +1032,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  overflow: scroll;
+  overflow: hidden;
 }
 
 .topConsoleMsgs {
@@ -1261,4 +1261,36 @@
   font-size: 13px;
   z-index: 9998;
   pointer-events: none;
+}
+
+/* Bóveda item card: used for selected item and empty placeholder
+   Ensures consistent size with or without an item selected. */
+.bovedaItemCard {
+  border-radius: 6px;
+  background-color: #111;
+  border: 1px solid #252525;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  box-sizing: border-box;
+}
+.bovedaItemEmpty {
+  background-color: #0a0a0a;
+  border: 1px dashed #1c1c1c;
+  color: #2e2e2e;
+  justify-content: center;
+}
+
+.bovedaItemImage {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-color: #0a0a0a;
+  border: 1px solid #222;
+  border-radius: 4px;
 }

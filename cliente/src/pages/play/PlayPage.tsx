@@ -462,6 +462,7 @@ export default function PlayPage() {
           useGameStore.getState().setShowInputText(false);
           // Remove focus from input so engine movement keys resume immediately
           try { inputChatRef.current?.blur(); } catch (err) { /* ignore */ }
+          try { (engineRef.current as any)?.engine?.clearInputKeys(); } catch (err) { /* ignore */ }
         } else {
           useGameStore.getState().setTextDialog('');
           useGameStore.getState().setShowConsole(true);
@@ -474,6 +475,7 @@ export default function PlayPage() {
       if (keyCode === 27 && showInputText) {
         useGameStore.getState().setShowInputText(false);
         try { inputChatRef.current?.blur(); } catch (err) { /* ignore */ }
+        try { (engineRef.current as any)?.engine?.clearInputKeys(); } catch (err) { /* ignore */ }
       }
 
       // Meditar
@@ -1395,16 +1397,16 @@ export default function PlayPage() {
             <div style={{ display: 'flex', padding: '16px 18px 14px' }}>
               {/* Vault */}
               <div style={{ flex: 1 }}>
-                <div style={{ color: '#555', fontSize: 9, fontWeight: 700, letterSpacing: 2.5, marginBottom: 9, display: 'flex', alignItems: 'center', gap: 5 }}>
+                <div style={{ color: 'var(--pp-accent)', fontSize: 9, fontWeight: 700, letterSpacing: 2.5, marginBottom: 9, display: 'flex', alignItems: 'center', gap: 5 }}>
                   <FiLock size={10} />BÓVEDA
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 38px)', gap: 3 }}>
                   {renderBoxItemsBoveda()}
                 </div>
                 <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
-                  <GiCoins size={13} color="#d4a84b" />
-                  <span style={{ color: '#555', fontSize: 10 }}>Oro:</span>
-                  <span style={{ color: '#d4a84b', fontSize: 11, fontWeight: 600 }}>{(boveda.oroBoveda || 0).toLocaleString('es-AR')}</span>
+                  <GiCoins size={13} color="var(--pp-accent)" />
+                  <span style={{ color: 'var(--pp-muted)', fontSize: 11 }}>Oro:</span>
+                  <span style={{ color: 'var(--pp-accent)', fontSize: 11, fontWeight: 600 }}>{(boveda.oroBoveda || 0).toLocaleString('es-AR')}</span>
                 </div>
               </div>
 
@@ -1413,59 +1415,57 @@ export default function PlayPage() {
 
               {/* Inventory */}
               <div style={{ flex: 1 }}>
-                <div style={{ color: '#555', fontSize: 9, fontWeight: 700, letterSpacing: 2.5, marginBottom: 9, display: 'flex', alignItems: 'center', gap: 5 }}>
+                <div style={{ color: 'var(--pp-accent)', fontSize: 9, fontWeight: 700, letterSpacing: 2.5, marginBottom: 9, display: 'flex', alignItems: 'center', gap: 5 }}>
                   <GiKnapsack size={11} />INVENTARIO
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 38px)', gap: 3 }}>
                   {renderBoxInvBoveda()}
                 </div>
                 <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
-                  <GiCoins size={13} color="#d4a84b" />
-                  <span style={{ color: '#555', fontSize: 10 }}>Oro:</span>
-                  <span style={{ color: '#d4a84b', fontSize: 11, fontWeight: 600 }}>{(boveda.oroUser || 0).toLocaleString('es-AR')}</span>
+                  <GiCoins size={13} color="var(--pp-accent)" />
+                  <span style={{ color: 'var(--pp-muted)', fontSize: 11 }}>Oro:</span>
+                  <span style={{ color: 'var(--pp-accent)', fontSize: 11, fontWeight: 600 }}>{(boveda.oroUser || 0).toLocaleString('es-AR')}</span>
                 </div>
               </div>
             </div>
 
             {/* Item context panel */}
             <div style={{ margin: '0 18px' }}>
-              {boveda.titleItem ? (
-                <div style={{ borderRadius: 6, backgroundColor: '#111', border: '1px solid #252525', padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 12 }}>
-                  {boveda.imgItem && (
-                    <div style={{
-                      width: 44, height: 44, flexShrink: 0,
-                      backgroundImage: `url("${boveda.imgItem}")`,
-                      backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center',
-                      backgroundColor: '#0a0a0a', border: '1px solid #222', borderRadius: 4,
-                    }} />
-                  )}
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ color: '#d4a84b', fontWeight: 700, fontSize: 12, letterSpacing: 0.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {boveda.titleItem}
+              <div className={`${s.bovedaItemCard} ${!boveda.titleItem ? s.bovedaItemEmpty : ''}`}>
+                {boveda.titleItem ? (
+                  <>
+                    {boveda.imgItem && (
+                      <div
+                        className={s.bovedaItemImage}
+                        style={{ backgroundImage: `url("${boveda.imgItem}")` }}
+                      />
+                    )}
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ color: 'var(--pp-accent)', fontWeight: 700, fontSize: 12, letterSpacing: 0.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {boveda.titleItem}
+                      </div>
+                      <div style={{ color: '#444', fontSize: 10, marginTop: 2 }}>Ítem seleccionado</div>
                     </div>
-                    <div style={{ color: '#444', fontSize: 10, marginTop: 2 }}>Ítem seleccionado</div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
-                    <span style={{ color: '#555', fontSize: 10 }}>Cant.</span>
-                    <input
-                      type="number"
-                      min="1"
-                      value={boveda.depositAmount || ''}
-                      placeholder="1"
-                      onChange={e => {
-                        const v = Math.max(1, parseInt(e.target.value) || 1);
-                        useGameStore.getState().setBoveda({ ...boveda, depositAmount: v, retirarAmount: v });
-                      }}
-                      className={s.modalInput}
-                      style={{ width: 92, textAlign: 'center' }}
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div style={{ borderRadius: 6, backgroundColor: '#0a0a0a', border: '1px dashed #1c1c1c', padding: '11px 14px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
+                      <span style={{ color: '#555', fontSize: 10 }}>Cant.</span>
+                      <input
+                        type="number"
+                        min="1"
+                        value={boveda.depositAmount || ''}
+                        placeholder="1"
+                        onChange={e => {
+                          const v = Math.max(1, parseInt(e.target.value) || 1);
+                          useGameStore.getState().setBoveda({ ...boveda, depositAmount: v, retirarAmount: v });
+                        }}
+                        className={s.modalInput}
+                        style={{ width: 92, textAlign: 'center' }}
+                      />
+                    </div>
+                  </>
+                ) : (
                   <span style={{ color: '#2e2e2e', fontSize: 11, letterSpacing: 1 }}>Seleccioná un ítem para transferirlo</span>
-                </div>
-              )}
+                )}
+              </div>
             </div>
 
             {/* Item action buttons: RETIRAR | RETIRAR TODO  /  DEPOSITAR | DEPOSITAR TODO */}
@@ -1502,11 +1502,7 @@ export default function PlayPage() {
               </div>
             </div>
 
-            {/* Bulk inventory actions */}
-            <div style={{ display: 'flex', gap: 8, padding: '8px 18px 12px' }}>
-              <button onClick={retirarBovedaTodo} className={s.modalBtnBulkWithdraw} style={{ padding: '7px 0' }}>↓ RETIRAR INVENTARIO</button>
-              <button onClick={depositarBovedaTodo} className={s.modalBtnBulkDeposit} style={{ padding: '7px 0' }}>↑ DEPOSITAR INVENTARIO</button>
-            </div>
+            {/* Bulk inventory actions removed per UX request */}
 
             {/* Gold section */}
             <div style={{ margin: '10px 18px 8px', padding: '11px 14px', backgroundColor: '#0a0a0a', border: '1px solid #1a1a1a', borderRadius: 6 }}>
@@ -1533,9 +1529,6 @@ export default function PlayPage() {
                 >↑ DEPOSITAR</button>
               </div>
             </div>
-
-            {/* (bulk actions moved above) */}
-
           </div>
         </div>
       )}

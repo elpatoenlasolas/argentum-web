@@ -109,8 +109,7 @@ export class Engine {
     });
 
     document.addEventListener('keyup', e => {
-      // Ignore if typing into an input-like element
-      if (isTypingElement(document.activeElement)) return;
+      // Always process keyup so key state is cleared even when an input had focus.
       const keys = useGameStore.getState().keyCodeDefault;
       if ([0, 1, 2, 3, 4].map(i => keys[i]).includes(e.keyCode)) {
         this.keydown[e.keyCode] = false;
@@ -172,6 +171,15 @@ export class Engine {
     this.user.moving = false;
   };
 
+  /**
+   * Force clear key state and pending direction queue to avoid stuck movement
+   * when focus changes (e.g. closing chat).
+   */
+  clearInputKeys = (): void => {
+    this.keydown = {};
+    this.directionQueue = [];
+  };
+
   clickCanvas = (pos: { x: number; y: number }): void => {
     if (!this.config.ws || this.config.ws.readyState !== WebSocket.OPEN) return;
     this.pkg.setPackageID(this.pkg.serverPacketID.click);
@@ -206,6 +214,11 @@ export class Engine {
           this.pkg.writeByte(target.x);
           this.pkg.writeByte(target.y);
           this.config.ws.send(this.pkg.dataSend());
+          // Clear spell selection client-side so subsequent clicks don't
+          // keep attempting to cast the same spell. Keep the UI list
+          // selection highlighted by NOT clearing `selectedSpell` in the store.
+          try { this.config.hechizoSelected = 0; } catch (e) {}
+          try { useGameStore.getState().setCrosshair(false); } catch (e) {}
         } else {
           this.game.writeConsole('No tenés suficiente mana para lanzar este hechizo.', 'white');
         }
@@ -345,23 +358,37 @@ export class Engine {
 
   loop = (): void => {
     const now = this.timestamp();
-    this.delta = now - this.lastDelta;
-    this.lastDelta = now;
+
+    // On first invocation, initialize timers and wait for the next RAF.
+    if (!this.lastFrameTime) {
+      this.lastFrameTime = now;
+      this.lastDelta = now;
+      requestAnimationFrame(this.loop);
+      return;
+    }
 
     const maxFps = this.config.MAX_FPS ?? 0;
+    const elapsed = now - this.lastFrameTime;
+
     if (maxFps > 0) {
       const MS_PER_FRAME = 1000 / maxFps;
-      if (now - this.lastFrameTime < MS_PER_FRAME) {
+      if (elapsed < MS_PER_FRAME) {
         requestAnimationFrame(this.loop);
         return;
       }
     }
+
+    // Use elapsed since last processed frame as delta. This avoids updating
+    // lastDelta on skipped frames (when capped) which produced very small
+    // deltas and caused animation/movement jitter.
+    this.delta = elapsed;
     this.lastFrameTime = now;
 
     if (this.user.id) {
       this.check();
       this.render();
     }
+
     requestAnimationFrame(this.loop);
   };
 

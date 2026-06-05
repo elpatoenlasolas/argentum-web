@@ -1532,13 +1532,18 @@ class Game {
         return 0;
       }
 
-      if (v.mapData[user.map].pk && !user.isNpc && idUser != idUserAttacked &&
+      // Load spell data early so we can make exceptions for non-offensive buffs
+      const datSpell = v.datSpell[idSpell] as any;
+
+      // Block PvP in safe/protected maps, but allow benign buffs (e.g. Celeridad/Fuerza)
+      // to be cast on others while in safe zones. We consider `subeAg === 1` and
+      // `subeFz === 1` as non-offensive buff spells and exempt them from this check.
+      const isBenignBuff = datSpell && (datSpell.subeAg === 1 || datSpell.subeFz === 1 || datSpell.subeHp === 1);
+      if ((v.mapData[user.map].pk) && !user.isNpc && idUser != idUserAttacked && !isBenignBuff &&
           (this.isSafeZone(user.map, user.pos.x, user.pos.y) || this.isSafeZone(userAttacked.map, userAttacked.pos.x, userAttacked.pos.y))) {
         handleProtocol.console('No puedes atacar a otro usuario estando en una zona segura.', 'white', 0, 0, v.clients[idUser]);
         return 0;
       }
-
-      const datSpell = v.datSpell[idSpell] as any;
       let dmg: number | string = 0;
       let maxAttr = 0;
       let curo: number;
