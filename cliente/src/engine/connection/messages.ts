@@ -237,7 +237,10 @@ export class Messages {
     // Preload adjacent maps graphics + background-load all remaining maps individually
     this.inits.loadAdjacentMaps(this.config.mapNumber);
     if (Object.keys(this.inits.mapa).length < 290) {
-      this.inits.loadMaps(); // non-blocking — populates mapa[] in background
+      // Defer massive background map loading so first movement frames stay smooth.
+      setTimeout(() => {
+        this.inits.loadMaps(); // non-blocking — populates mapa[] in background
+      }, 1200);
     }
 
     console.log('[getMyCharacter] done');

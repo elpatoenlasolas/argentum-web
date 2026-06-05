@@ -6,6 +6,7 @@ export type { GrhFrame, MapTile, MapDataCell, BodyData, CascoData, ObjData, FxDa
 
 export class Inits {
   preCacheGraphics: Record<number, HTMLImageElement> = {};
+  private loadingImages = new Map<number, Promise<boolean>>();
   graphics: Record<number, GrhFrame> = {};
   heads: Record<number, Record<number, number>> = {};
   bodies: Record<number, BodyData> = {};
@@ -93,14 +94,17 @@ export class Inits {
       // Fallthrough to per-map loading if manifest isn't reachable
     }
 
-    // Fallback: fetch all individual maps in parallel (capped at 20 concurrent)
-    const CONCURRENCY = 20;
+    // Fallback: fetch all individual maps in parallel.
+    // Keep concurrency conservative to avoid main-thread jank while playing.
+    const CONCURRENCY = 6;
     for (let i = 1; i <= 290; i += CONCURRENCY) {
       const batch: Promise<void>[] = [];
       for (let j = i; j < i + CONCURRENCY && j <= 290; j++) {
         if (!this.mapa[j]) batch.push(this.loadMap(j));
       }
       await Promise.allSettled(batch);
+      // Yield between batches so render/input keeps responsive on slower devices.
+      await new Promise(res => setTimeout(res, 0));
     }
     await this.buildMapAdjacency();
   };
@@ -171,7 +175,13 @@ export class Inits {
       return Promise.resolve(true);
     }
 
-    return new Promise((resolve, reject) => {
+    // Reuse in-flight request to avoid request storms for the same sprite.
+    const inFlight = this.loadingImages.get(numFile);
+    if (inFlight) {
+      return inFlight;
+    }
+
+    const promise = new Promise<boolean>((resolve, reject) => {
       const image = new Image();
       
       // Timeout for slow networks (10s)
@@ -204,7 +214,12 @@ export class Inits {
       };
 
       image.src = '/static/graficos/' + numFile + '.png';
+    }).finally(() => {
+      this.loadingImages.delete(numFile);
     });
+
+    this.loadingImages.set(numFile, promise);
+    return promise;
   };
 
   loadObjs = async (): Promise<void> => {
