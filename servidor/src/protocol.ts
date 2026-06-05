@@ -37,6 +37,7 @@ const getHandleProtocol = makeLazy('./handleProtocol');
 // ── Constants ────────────────────────────────────────────────────────────────
 const MAX_BOVEDA_SLOTS = 20;
 const MAX_INV_SLOTS = 24;
+const MAX_STACK_ITEM = 10000;
 const MAX_USER_HECHIZOS = 46; // ajustado al número de hechizos en jsons/spells.json
 const MAX_RANGE_ATTACK = 35; // tiles (bow/proyectile)
 // ── Handlers ─────────────────────────────────────────────────────────────────
@@ -95,14 +96,51 @@ function depositBoveda(ws: any) {
       return;
     }
 
-    user.boveda[freeSlot] = { idItem: item.idItem, cant: qty };
-    if (qty >= item.cant) {
+    // Try to stack into existing boveda slots first (up to MAX_STACK_ITEM),
+    // then create new stacks in free slots. If not all qty could be stored,
+    // transfer as much as possible and leave the remainder in inventory.
+    let remaining = qty;
+    // Fill existing stacks
+    for (let s = 1; s <= MAX_BOVEDA_SLOTS && remaining > 0; s++) {
+      const bs = user.boveda[s];
+      if (bs && bs.idItem === item.idItem) {
+        const space = MAX_STACK_ITEM - (bs.cant || 0);
+        if (space > 0) {
+          const add = Math.min(space, remaining);
+          bs.cant = (bs.cant || 0) + add;
+          remaining -= add;
+        }
+      }
+    }
+    // Create new stacks in free slots
+    for (let s = 1; s <= MAX_BOVEDA_SLOTS && remaining > 0; s++) {
+      if (!user.boveda[s]) {
+        const add = Math.min(remaining, MAX_STACK_ITEM);
+        user.boveda[s] = { idItem: item.idItem, cant: add };
+        remaining -= add;
+      }
+    }
+
+    const transferred = qty - remaining;
+    if (transferred <= 0) {
+      handleProtocol.console('No se pudo depositar: la bóveda está llena o los stacks están completos.', 'white', 1, 0, ws);
+      return;
+    }
+
+    // Remove transferred amount from inventory slot
+    if (transferred >= item.cant) {
+      // removed whole stack
       delete user.inv[idPos];
-      handleProtocol.quitarUserInvItem(ws.id, idPos, qty, ws);
+      handleProtocol.quitarUserInvItem(ws.id, idPos, transferred, ws);
     } else {
-      user.inv[idPos].cant -= qty;
+      user.inv[idPos].cant -= transferred;
       handleProtocol.agregarUserInvItem(ws.id, idPos, ws); // resync partial stack
     }
+
+    if (remaining > 0) {
+      handleProtocol.console('Parte del stack no pudo ser depositado (bóveda llena o límite por stack).', 'white', 1, 0, ws);
+    }
+
     handleProtocol.openBoveda(ws.id, ws);
   } catch (err) { funct.dumpError(err); }
 }
@@ -125,9 +163,49 @@ function retirarBoveda(ws: any) {
     if (freeSlot === null) { handleProtocol.console('No tienes espacio en el inventario.', 'white', 1, 0, ws); return; }
     // Re-validate slot is still free (defensive check)
     if (user.inv[freeSlot]) { handleProtocol.console('No tienes espacio en el inventario.', 'white', 1, 0, ws); return; }
-    user.inv[freeSlot] = { idItem: item.idItem, cant: qty, equipped: false };
-    if (qty >= item.cant) { delete user.boveda[idPos]; } else { user.boveda[idPos].cant -= qty; }
-    handleProtocol.agregarUserInvItem(ws.id, freeSlot, ws);
+    // When withdrawing, try to stack into existing inventory slots (up to MAX_STACK_ITEM),
+    // otherwise use free slots and split stacks if necessary.
+    let remaining = qty;
+    // First try to add to existing stacks of same item
+    for (let s = 1; s <= MAX_INV_SLOTS && remaining > 0; s++) {
+      const invSlot = user.inv[s];
+      if (invSlot && invSlot.idItem === item.idItem) {
+        const space = MAX_STACK_ITEM - (invSlot.cant || 0);
+        if (space > 0) {
+          const add = Math.min(space, remaining);
+          invSlot.cant = (invSlot.cant || 0) + add;
+          remaining -= add;
+          handleProtocol.agregarUserInvItem(ws.id, s, ws);
+        }
+      }
+    }
+    // Then create new stacks in free slots
+    for (let s = 1; s <= MAX_INV_SLOTS && remaining > 0; s++) {
+      if (!user.inv[s]) {
+        const add = Math.min(remaining, MAX_STACK_ITEM);
+        user.inv[s] = { idItem: item.idItem, cant: add, equipped: false };
+        remaining -= add;
+        handleProtocol.agregarUserInvItem(ws.id, s, ws);
+      }
+    }
+
+    const moved = qty - remaining;
+    if (moved <= 0) {
+      handleProtocol.console('No tienes espacio en el inventario para retirar ese item.', 'white', 1, 0, ws);
+      return;
+    }
+
+    // Subtract moved amount from boveda slot
+    if (moved >= item.cant) {
+      delete user.boveda[idPos];
+    } else {
+      user.boveda[idPos].cant -= moved;
+    }
+
+    if (remaining > 0) {
+      handleProtocol.console('Parte del stack no pudo ser retirada por falta de espacio en el inventario.', 'white', 1, 0, ws);
+    }
+
     handleProtocol.openBoveda(ws.id, ws);
   } catch (err) { funct.dumpError(err); }
 }

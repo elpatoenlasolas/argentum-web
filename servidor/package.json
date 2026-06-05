@@ -27,7 +27,6 @@
     "express": "^5.2.1",
     "express-rate-limit": "^7.5.0",
     "express-session": "^1.19.0",
-    "csurf": "^1.11.0",
     "lodash": "^4.17.21",
     "mongoose": "^8.0.0",
     "node-fetch": "^3.3.0",

@@ -116,8 +116,8 @@ const config: EngineConfig = {
   actTechos: true,
 
   timeWalkMS: 150,
-  ANIMATION_SPEED_FACTOR: 0.8,
-  MAX_FPS: 0, // 0 = uncapped, set to 60 to cap
+  ANIMATION_SPEED_FACTOR: 0.88,
+  MAX_FPS: 100, // 0 = uncapped, set to 60 to cap
   intervalSpell: 1111,
   rangeInterval: 1111,
   intervalHit: 1111,
