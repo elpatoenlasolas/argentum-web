@@ -28,9 +28,18 @@ function ensureDir(dir) {
       const destName = `mapa_${mapNum}.map`;
       const dest = path.join(destMaps, destName);
       try {
-        const content = fs.readFileSync(src);
-        fs.writeFileSync(dest, content);
-        console.log('copied', src, '->', dest);
+        const content = fs.readFileSync(src, 'utf8');
+        let write = true;
+        if (fs.existsSync(dest)) {
+          const existing = fs.readFileSync(dest, 'utf8');
+          if (existing === content) write = false;
+        }
+        if (write) {
+          fs.writeFileSync(dest, content);
+          console.log('copied', src, '->', dest);
+        } else {
+          console.log('skipped (identical)', dest);
+        }
       } catch (e) {
         console.error('failed copying', src, e);
       }
