@@ -11,7 +11,11 @@ passport.use(
     async (name, password, done) => {
       try {
         const user = await accountService.findByName(name) as any;
-        if (!user || !bcrypt.compareSync(password, user.password)) {
+        // Always compare password even if user not found to prevent timing attacks
+        const hash = user?.password || '$2a$10$invalidhashtopreventtimingattacksXXXXXXXXXXXXXXX';
+        const valid = bcrypt.compareSync(password, hash);
+
+        if (!user || !valid) {
           return done(null, { error: true, message: 'Usuario o contraseña incorrectos.' });
         }
         return done(null, {

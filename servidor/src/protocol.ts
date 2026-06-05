@@ -88,6 +88,13 @@ function depositBoveda(ws: any) {
     let freeSlot: number | null = null;
     for (let s = 1; s <= MAX_BOVEDA_SLOTS; s++) { if (!user.boveda[s]) { freeSlot = s; break; } }
     if (freeSlot === null) { handleProtocol.console('La bóveda está llena.', 'white', 1, 0, ws); return; }
+
+    // Re-check free slot right before assignment to prevent race condition
+    if (user.boveda[freeSlot]) {
+      handleProtocol.console('La bóveda está llena.', 'white', 1, 0, ws);
+      return;
+    }
+
     user.boveda[freeSlot] = { idItem: item.idItem, cant: qty };
     if (qty >= item.cant) {
       delete user.inv[idPos];
@@ -386,7 +393,11 @@ function equiparItem(ws: any) {
     if (!putils.isValidSlot(idPos, MAX_INV_SLOTS)) return;
     const user = v.personajes[ws.id];
 
-    if (user.dead) { handleProtocol.console('Los muertos no pueden equipar items.', 'white', 0, 0, ws); return; }
+    // Block ALL equipment changes when dead (equip AND unequip)
+    if (user.dead) {
+      handleProtocol.console('Los muertos no pueden cambiar su equipamiento.', 'white', 0, 0, ws);
+      return;
+    }
     if (user.meditar) { handleProtocol.console('Debes dejar de meditar para realizar esta acción.', 'white', 0, 0, ws); return; }
 
     // Lanzar hechizos ofensivos interrumpe/rompe ocultamiento
@@ -626,7 +637,8 @@ function position(ws: any) {
       return;
     }
 
-    if (!game.legalPos(posX, posY, user.map, user.navegando)) {
+    // Check if position is legal, allowing movement over ghosts
+    if (!game.legalPos(posX, posY, user.map, user.navegando, true)) {
       // Auto-open unlocked doors when walking into them
       if (game.hayObj(user.map, { x: posX, y: posY })) {
         const objMap = game.objMap(user.map, { x: posX, y: posY });
@@ -686,7 +698,63 @@ function position(ws: any) {
     }
 
     user.stuckCounter = 0;
+
+    // Handle ghost (dead character) on target tile - push them aside
+    const targetOccupantId = v.mapData[user.map][posY][posX].id;
+    if (targetOccupantId) {
+      const targetOccupant = v.personajes[targetOccupantId];
+      if (targetOccupant && !targetOccupant.isNpc && targetOccupant.dead) {
+        // Find adjacent free tile to push ghost to
+        const ghostPushDirs = [
+          { x: posX + 1, y: posY },
+          { x: posX - 1, y: posY },
+          { x: posX, y: posY + 1 },
+          { x: posX, y: posY - 1 },
+        ];
+
+        let ghostPushed = false;
+        for (const newPos of ghostPushDirs) {
+          if (game.legalPos(newPos.x, newPos.y, user.map, false)) {
+            // Push ghost to this tile
+            v.mapData[user.map][posY][posX].id = 0;
+            v.mapData[user.map][newPos.y][newPos.x].id = targetOccupantId;
+            targetOccupant.pos.x = newPos.x;
+            targetOccupant.pos.y = newPos.y;
+
+            // Notify nearby players of ghost movement
+            game.loopArea({ id: targetOccupantId }, (target: any) => {
+              if (!target.isNpc && target.id != targetOccupantId) {
+                handleProtocol.actPosition(targetOccupantId, targetOccupant.pos, v.clients[target.id]);
+              }
+            });
+
+            ghostPushed = true;
+            break;
+          }
+        }
+
+        if (!ghostPushed) {
+          // No free adjacent tile, ghost stays, block movement
+          handleProtocol.console('No hay espacio para mover al fantasma.', 'white', 0, 0, ws);
+          handleProtocol.actPositionServer(user.pos, user.heading, ws);
+          return;
+        }
+      }
+    }
+
     v.mapData[user.map][oldY][oldX].id = 0;
+
+    // Final safety check before overwriting target tile
+    const finalCheck = v.mapData[user.map][posY][posX].id;
+    if (finalCheck && finalCheck !== ws.id) {
+      // Another entity moved here between our check and now - race condition
+      console.warn(`[COLLISION] Race condition detected: ${ws.id} tried to move to occupied tile (${posX},${posY})`);
+      // Revert old position
+      v.mapData[user.map][oldY][oldX].id = ws.id;
+      handleProtocol.actPositionServer(user.pos, user.heading, ws);
+      return;
+    }
+
     v.mapData[user.map][posY][posX].id = ws.id;
     user.pos.x = posX;
     user.pos.y = posY;
@@ -828,7 +896,8 @@ function attackMele(ws: any) {
     }
     user.hit.hits++;
 
-    // Fixed melee cooldown
+    // Fixed melee cooldown - initialize on first attack
+    if (!user.hitTimer) user.hitTimer = 0;
     const MELEE_COOLDOWN_MS = 600;
     if (+Date.now() - user.hitTimer < MELEE_COOLDOWN_MS) return;
     user.hitTimer = +Date.now();

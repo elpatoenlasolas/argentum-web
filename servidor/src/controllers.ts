@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs';
 import { AccountService } from './db/AccountService';
 import { CharacterService } from './db/CharacterService';
 import computeStartingStats from './characterBalance';
+import { validateCharacterName, validateEmail, validatePassword, parseIntSafe } from './middleware/inputValidation';
 
 const accountService   = new AccountService();
 const characterService = new CharacterService();
@@ -32,6 +33,21 @@ export function checkLogin(req: Request, res: Response) {
 export async function register(req: Request, res: Response, next: NextFunction) {
   const { name, email, password } = req.body as { name: string; email: string; password: string };
 
+  // Validate inputs
+  const nameValidation = validateCharacterName(name);
+  if (!nameValidation.valid) {
+    return res.json({ error: true, message: nameValidation.error });
+  }
+
+  if (!validateEmail(email)) {
+    return res.json({ error: true, message: 'Email inválido.' });
+  }
+
+  const passwordValidation = validatePassword(password);
+  if (!passwordValidation.valid) {
+    return res.json({ error: true, message: passwordValidation.error });
+  }
+
   if (await accountService.findByEmail(email)) {
     return res.json({ error: true, message: 'Ya existe una cuenta creada con ese email.' });
   }
@@ -40,9 +56,9 @@ export async function register(req: Request, res: Response, next: NextFunction) 
   }
 
   await accountService.create({
-    name,
-    nameSanitized: name.toLowerCase(),
-    email,
+    name: name.trim(),
+    nameSanitized: name.trim().toLowerCase(),
+    email: email.trim().toLowerCase(),
     password: bcrypt.hashSync(password, 10),
   });
 
@@ -77,7 +93,29 @@ export async function getRanking(req: Request, res: Response) {
 }
 
 export async function saveCharacter(req: Request, res: Response) {
-  const char = await characterService.update(String(req.params.idCharacter), req.body);
+  const user = (req as any).user;
+  if (!user) return res.json({ error: true, message: 'No autorizado.' });
+
+  // Verify character belongs to authenticated user
+  const character = await characterService.getById(String(req.params.idCharacter));
+  if (!character || (character as any).idAccount !== user.accountId) {
+    return res.json({ error: true, message: 'No autorizado.' });
+  }
+
+  // Whitelist safe fields - prevent privilege escalation and cheating
+  const safeFields = [
+    'posX', 'posY', 'map', 'hp', 'mana', 'items', 'spells', 'vault',
+    'bovedaOro', 'homeMap', 'homePosX', 'homePosY'
+  ];
+
+  const safeUpdates: Record<string, unknown> = {};
+  for (const field of safeFields) {
+    if (req.body[field] !== undefined) {
+      safeUpdates[field] = req.body[field];
+    }
+  }
+
+  const char = await characterService.update(String(req.params.idCharacter), safeUpdates);
   res.json(char);
 }
 
@@ -87,10 +125,41 @@ export async function createCharacter(req: Request, res: Response) {
 
   const { name, idClase, idRaza, idGenero, idHead, idBody, idWeapon, idShield, idHelmet } = req.body;
 
-  if (!name?.trim()) return res.json({ error: true, message: 'Ingresá un nombre para el personaje.' });
-  if (await characterService.findByName(name.trim())) return res.json({ error: true, message: 'Ese nombre ya está en uso.' });
+  // Validate character name
+  const nameValidation = validateCharacterName(name);
+  if (!nameValidation.valid) {
+    return res.json({ error: true, message: nameValidation.error });
+  }
 
-  const computed = computeStartingStats({ idClase: Number(idClase), idRaza: Number(idRaza), idGenero: Number(idGenero), idBody: Number(idBody) });
+  if (await characterService.findByName(name.trim())) {
+    return res.json({ error: true, message: 'Ese nombre ya está en uso.' });
+  }
+
+  // Strict type validation to prevent NoSQL injection
+  const claseNum = parseIntSafe(idClase, 1, 10);
+  const razaNum = parseIntSafe(idRaza, 1, 10);
+  const generoNum = parseIntSafe(idGenero, 1, 2);
+  const headNum = parseIntSafe(idHead, 1, 1000);
+  const bodyNum = parseIntSafe(idBody, 1, 1000);
+
+  // Validate all IDs are valid
+  if (claseNum === null) {
+    return res.json({ error: true, message: 'Clase inválida.' });
+  }
+  if (razaNum === null) {
+    return res.json({ error: true, message: 'Raza inválida.' });
+  }
+  if (generoNum === null) {
+    return res.json({ error: true, message: 'Género inválido.' });
+  }
+  if (headNum === null) {
+    return res.json({ error: true, message: 'Head inválido.' });
+  }
+  if (bodyNum === null) {
+    return res.json({ error: true, message: 'Body inválido.' });
+  }
+
+  const computed = computeStartingStats({ idClase: claseNum, idRaza: razaNum, idGenero: generoNum, idBody: bodyNum });
   const finalAttrs = computed.finalAttrs;
   const maxHp = computed.maxHp;
   const maxMana = computed.maxMana;
@@ -99,16 +168,13 @@ export async function createCharacter(req: Request, res: Response) {
   const computedBody = computed.computedBody;
   const starterItems = computed.starterItems;
   const starterSpells = computed.starterSpells;
-  const claseNum  = Number(idClase);
-  const razaNum   = Number(idRaza);
-  const generoNum = Number(idGenero);
   const cStats    = computed.cStats;
 
   try {
     const character = await characterService.create({
       idAccount: user.accountId, name: name.trim(),
       idClase: claseNum, idRaza: razaNum, idGenero: generoNum,
-      idHead: Number(idHead), idLastHead: Number(idHead),
+      idHead: headNum, idLastHead: headNum,
       idBody: computedBody, idLastBody: computedBody,
       map: 1, posX: 50, posY: 50, gold: 0,
       homeMap: 1, homePosX: 50, homePosY: 50,

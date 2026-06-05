@@ -14,5 +14,8 @@
   "engines": {
     "node": ">=20",
     "pnpm": ">=9"
+  },
+  "dependencies": {
+    "pnpm": "^11.5.1"
   }
 }

@@ -48,8 +48,10 @@ class Game {
 
   isSafeZone(map: number, x: number, y: number) {
     try {
-      const tile = (vars.mapa as any)[map]?.[y]?.[x];
-      return this.MAPAS_SEGUROS.has(map) || (!!tile && tile.trigger === 6);
+      // Use mapData (loaded state) instead of mapa (raw data) for consistency
+      const tile = vars.mapData?.[map]?.[y]?.[x];
+      // Check if entire map is safe zone OR specific tile has safe zone trigger
+      return this.MAPAS_SEGUROS.has(map) || (!!tile && (tile as any).trigger === 6);
     } catch (err) { return false; }
   }
   // Helper para guardar un solo personaje
@@ -453,14 +455,21 @@ class Game {
       }
     } catch (err) { funct.dumpError(err); }
   }
-  legalPos(x: number, y: number, idMapa: number, aguaValida: boolean): boolean {
+  legalPos(x: number, y: number, idMapa: number, aguaValida: boolean, allowGhosts = false): boolean {
     try {
       if (x >= 1 && y >= 1 && x <= 100 && y <= 100) {
         let ret = true;
         if (!vars.mapa[idMapa][y][x].blocked) {
           const occupantId = vars.mapData[idMapa][y][x].id;
-          // Block if occupied by any character (player or NPC)
-          ret = !occupantId;
+          if (occupantId) {
+            // Allow walking over dead players (ghosts)
+            const occupant = vars.personajes[occupantId] || vars.npcs[occupantId];
+            if (allowGhosts && occupant && !occupant.isNpc && occupant.dead) {
+              ret = true; // Can walk over ghosts
+            } else {
+              ret = false; // Blocked by living entity or NPC
+            }
+          }
         } else {
           ret = false;
         }
@@ -567,7 +576,7 @@ class Game {
             } else if (user.mana >= user.maxMana) {
               handleProtocol.console('Ya tienes el maná al máximo.', 'white', 0, 0, ws);
             } else {
-              user.mana += parseInt(String(user.maxMana * 0.04 + user.level / 2 + 40 / user.level));
+              user.mana += Math.floor(user.maxMana * 0.04 + user.level / 2 + 40 / user.level);
               if (user.mana > user.maxMana) user.mana = user.maxMana;
               handleProtocol.updateMana(user.mana, ws);
             }
@@ -1072,6 +1081,21 @@ class Game {
     try {
       const handleProtocol = getHandleProtocol();
       const user = vars.personajes[ws.id] as any;
+
+      // Validate map exists
+      if (!vars.mapData[numMap]) {
+        console.error(`[TELEP] Invalid map ${numMap} for user ${user.nameCharacter}`);
+        handleProtocol.console('Mapa inválido. Contacta a un administrador.', 'white', 1, 0, ws);
+        return;
+      }
+
+      // Validate coordinates are within bounds
+      if (posX < 1 || posX > 100 || posY < 1 || posY > 100) {
+        console.error(`[TELEP] Invalid coordinates (${posX}, ${posY}) on map ${numMap} for user ${user.nameCharacter}`);
+        handleProtocol.console('Coordenadas inválidas. Contacta a un administrador.', 'white', 1, 0, ws);
+        return;
+      }
+
       if (_hops > 0) { }
       if (_hops === 0 && (vars.mapData[numMap] as any)?.restringir === 'NEWBIE' && user.level > 12) {
         const isGM = user.privileges === 1 || user.privileges === 2;
@@ -1127,9 +1151,9 @@ class Game {
       }
       // Si no encontró, vuelve a la última posición legal
       if (found || this.legalPos(tmpPos.x, tmpPos.y, numMap, user.navegando)) {
-        user.map = parseInt(String(numMap));
-        user.pos.x = parseInt(String(tmpPos.x));
-        user.pos.y = parseInt(String(tmpPos.y));
+        user.map = Math.floor(numMap);
+        user.pos.x = Math.floor(tmpPos.x);
+        user.pos.y = Math.floor(tmpPos.y);
         vars.mapData[user.map][user.pos.y][user.pos.x].id = ws.id;
         handleProtocol.telepMe(ws.id, user.map, user.pos, ws);
         this.setNewAreas(ws);
@@ -1476,7 +1500,7 @@ class Game {
             const itemInventary = user.inv[user.idItemWeapon];
             if (itemInventary) {
               const itemWeapon = vars.datObj[itemInventary.idItem] as any;
-              if (itemWeapon.staffDamageBonus > 0) dmg = parseInt(String(((dmg as number) * (70 + itemWeapon.staffDamageBonus)) / 100));
+              if (itemWeapon.staffDamageBonus > 0) dmg = Math.floor(((dmg as number) * (70 + itemWeapon.staffDamageBonus)) / 100);
             }
           }
           if ((dmg as number) < 1) dmg = 1;
@@ -1637,7 +1661,7 @@ class Game {
             const itemInventary = user.inv[user.idItemWeapon];
             if (itemInventary) {
               const itemWeapon = v.datObj[itemInventary.idItem];
-              if (itemWeapon.staffDamageBonus > 0) dmg = parseInt(String(((dmg as number) * (70 + itemWeapon.staffDamageBonus)) / 100));
+              if (itemWeapon.staffDamageBonus > 0) dmg = Math.floor(((dmg as number) * (70 + itemWeapon.staffDamageBonus)) / 100);
             }
           }
           if (userAttacked.idItemHelmet) {
@@ -1960,7 +1984,7 @@ class Game {
 
       const dmgUser = funct.randomIntFromInterval(user.minHit || 0, user.maxHit || 0);
       const fuerza = user.attrFuerza || 15;
-      const dmg = parseInt(String((dmgArma + (dmgMaxArma / 5) * Math.max(0, fuerza - 15) + dmgUser) * modClase));
+      const dmg = Math.floor((dmgArma + (dmgMaxArma / 5) * Math.max(0, fuerza - 15) + dmgUser) * modClase);
       // Level-based additive bonus: starts at level 1, scaled by 1.5 per level above 1
       const levelBonus = Math.floor(1.5 * Math.max((user.level || 0) - 1, 0));
       const finalDmg = Math.max(1, dmg + levelBonus);
@@ -2119,8 +2143,8 @@ class Game {
       const skillApu = this.getSkillApu(idUser);
       if (user.idClase == v.clases.asesino) { probExito = 24; }
       else if (user.idClase == v.clases.clerigo || user.idClase == v.clases.paladin) {
-        probExito = parseInt(String(((0.000003 * skillApu + 0.0006) * skillApu + 0.0107) * skillApu + 4.93));
-      } else { probExito = parseInt(String(0.0361 * skillApu + 4.39)); }
+        probExito = Math.floor(((0.000003 * skillApu + 0.0006) * skillApu + 0.0107) * skillApu + 4.93);
+      } else { probExito = Math.floor(0.0361 * skillApu + 4.39); }
       if (funct.randomIntFromInterval(0, 100) < probExito) {
         npc.hp -= dmg * 2;
         handleProtocol.console(`¡Has apuñalado a ${npc.nameCharacter} por ${dmg * 2}!`, 'red', 1, 0, v.clients[idUser]);
@@ -2137,10 +2161,10 @@ class Game {
       const v = vars as any;
       let probExito = 0, tmpDmg = 0;
       const skillApu = this.getSkillApu(idUser);
-      if (user.idClase == v.clases.asesino) { probExito = parseInt(String(((0.00003 * skillApu - 0.002) * skillApu + 0.098) * skillApu + 4.25)); }
+      if (user.idClase == v.clases.asesino) { probExito = Math.floor(((0.00003 * skillApu - 0.002) * skillApu + 0.098) * skillApu + 4.25); }
       else if (user.idClase == v.clases.clerigo || user.idClase == v.clases.paladin) {
-        probExito = parseInt(String(((0.000003 * skillApu + 0.0006) * skillApu + 0.0107) * skillApu + 4.93));
-      } else { probExito = parseInt(String(0.0361 * skillApu + 4.39)); }
+        probExito = Math.floor(((0.000003 * skillApu + 0.0006) * skillApu + 0.0107) * skillApu + 4.93);
+      } else { probExito = Math.floor(0.0361 * skillApu + 4.39); }
       if (funct.randomIntFromInterval(0, 100) < probExito) {
         tmpDmg = user.idClase == v.clases.asesino ? parseInt(String(dmg * 1.4)) : parseInt(String(dmg * 1.5));
         userAttacked.hp -= tmpDmg;

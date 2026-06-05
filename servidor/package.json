@@ -4,7 +4,7 @@
   "private": true,
   "main": "dist/server.js",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "pnpm --filter @ao/protocol build && tsx watch src/server.ts",
     "build": "tsc",
     "build-maps": "node build-maps.js",
     "start": "node dist/server.js",
@@ -25,7 +25,9 @@
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "express-rate-limit": "^7.5.0",
     "express-session": "^1.19.0",
+    "csurf": "^1.11.0",
     "lodash": "^4.17.21",
     "mongoose": "^8.0.0",
     "node-fetch": "^3.3.0",

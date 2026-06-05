@@ -31,6 +31,7 @@ const getHandleProtocol = makeLazy('./handleProtocol');
 
 class Npcs {
   createNpc() {
+    const now = +Date.now();
     return {
       id: '' as string | number,
       nameCharacter: '',
@@ -67,9 +68,10 @@ class Npcs {
       drop: [] as any[],
       rute: [] as [number, number][],
       clan: '',
-      cooldownAtaque: 0,
-      cooldownParalizado: 0,
-      cooldownSpell: 0,
+      // Initialize cooldowns to current time instead of 0 to prevent immediate attacks
+      cooldownAtaque: now,
+      cooldownParalizado: now,
+      cooldownSpell: now,
       spells: [] as number[],
       aguaValida: 0,
       desc: '',
@@ -99,15 +101,29 @@ class Npcs {
 
       const posNewNpc = game.respawnNpc(npc.map, npc.aguaValida);
       if (posNewNpc.posNewX === -1 || posNewNpc.posNewY === -1) {
-        // No respawnea, reintentará en el próximo ciclo
+        // Track retry attempts to prevent infinite loop
+        if (!npc.respawnRetries) npc.respawnRetries = 0;
+        npc.respawnRetries++;
+
+        if (npc.respawnRetries >= 10) {
+          console.error(`[NPC] ${npc.nameCharacter} (${idNpc}) failed to respawn after 10 attempts on map ${npc.map}. Removing NPC.`);
+          delete vars.npcs[idNpc];
+          delete vars.areaNpc[idNpc];
+          return;
+        }
+
+        console.warn(`[NPC] ${npc.nameCharacter} respawn attempt ${npc.respawnRetries}/10 failed, retrying in 5s...`);
         setTimeout(() => this.muereNpc(idNpc), 5000);
         return;
       }
+
+      // Reset retry counter on successful respawn
+      npc.respawnRetries = 0;
       npc.pos.x = posNewNpc.posNewX;
       npc.pos.y = posNewNpc.posNewY;
       npc.cooldownAtaque = +Date.now() + 2000;
       npc.hp = npc.maxHp;
-      npc.cooldownParalizado = 0;
+      npc.cooldownParalizado = +Date.now(); // Initialize to current time instead of 0
       npc.inmovilizado = 0;
       npc.paralizado = 0;
 
@@ -128,10 +144,21 @@ class Npcs {
       const v = vars as any;
       const X = Math.sign(posNpc.x - posUser.x);
       const Y = Math.sign(posNpc.y - posUser.y);
-      if (X == -1 && Y == 1) return v.direcciones.up;
-      if (X == 1 && Y == 1) return v.direcciones.left;
-      if (X == 1 && Y == -1) return v.direcciones.left;
-      if (X == -1 && Y == -1) return v.direcciones.down;
+
+      // For diagonals, prioritize the axis with greater distance
+      if (X !== 0 && Y !== 0) {
+        const absX = Math.abs(posNpc.x - posUser.x);
+        const absY = Math.abs(posNpc.y - posUser.y);
+
+        // Prioritize Y-axis if equal or greater
+        if (absY >= absX) {
+          return Y === 1 ? v.direcciones.up : v.direcciones.down;
+        } else {
+          return X === 1 ? v.direcciones.left : v.direcciones.right;
+        }
+      }
+
+      // Cardinal directions
       if (X == 0 && Y == -1) return v.direcciones.down;
       if (X == 0 && Y == 1) return v.direcciones.up;
       if (X == 1 && Y == 0) return v.direcciones.left;
@@ -184,15 +211,25 @@ class Npcs {
       const npc = v.npcs[idNpc] as any;
       if (!npc) return;
 
+      // Validate positions exist before using them
+      if (!user.pos || !npc.pos) {
+        console.warn(`[NPC] Invalid position data for NPC ${idNpc} or user ${idUser}`);
+        return;
+      }
+
       if (npc.map != user.map) {
         const index = v.areaNpc[idNpc].indexOf(idUser);
         if (index > -1) v.areaNpc[idNpc].splice(index, 1);
+        // Clear pathfinding route when target is on different map
+        if (npc.rute) npc.rute = [];
         return;
       }
 
       if (user.hp <= 0 || user.invisible) {
         const index = v.areaNpc[idNpc].indexOf(idUser);
         if (index > -1) v.areaNpc[idNpc].splice(index, 1);
+        // Clear pathfinding route when target becomes invalid
+        if (npc.rute) npc.rute = [];
         return;
       }
 
@@ -201,6 +238,7 @@ class Npcs {
       if (npc.inmovilizado) npc.inmovilizado = 0;
 
       // Spell casting antes de melee — solo si está a rango (máx 6 tiles)
+      // Validate positions before calculating distance
       const spellDist = Math.max(Math.abs(user.pos.x - npc.pos.x), Math.abs(user.pos.y - npc.pos.y));
       if (npc.spells && npc.spells.length > 0 && spellDist <= 6 && +Date.now() > npc.cooldownSpell && funct.randomIntFromInterval(1, 3) === 1) {
         const spellId = npc.spells[Math.floor(Math.random() * npc.spells.length)];
@@ -215,8 +253,10 @@ class Npcs {
         this.moveNpc(idNpc, direction);
         if (npc.pos.x === prevX && npc.pos.y === prevY) {
           npc.stuckTicks = (npc.stuckTicks || 0) + 1;
-          if (npc.stuckTicks >= 2) {
+          // Increased threshold to 5 ticks (3 seconds) to reduce false positives
+          if (npc.stuckTicks >= 5) {
             const allDirs = [v.direcciones.up, v.direcciones.down, v.direcciones.left, v.direcciones.right];
+            // Shuffle directions for random unstuck attempt
             for (let si = allDirs.length - 1; si > 0; si--) {
               const sj = Math.floor(Math.random() * (si + 1));
               [allDirs[si], allDirs[sj]] = [allDirs[sj], allDirs[si]];
@@ -253,7 +293,7 @@ class Npcs {
         let dmg: number | string = 0;
 
         if (npcImpacto) {
-          dmg = parseInt(String(funct.randomIntFromInterval(npc.minHit || 1, npc.maxHit || 1)));
+          dmg = Math.floor(funct.randomIntFromInterval(npc.minHit || 1, npc.maxHit || 1));
           const lugarCuerpo = funct.randomIntFromInterval(v.partesCuerpo.cabeza, v.partesCuerpo.torso);
           let absorbeDmg = 0;
 
@@ -273,6 +313,13 @@ class Npcs {
           if (dmg < 1) dmg = 1;
           user.hp -= dmg;
           handleProtocol.updateHP(user.hp, v.clients[idUser]);
+
+          // Cancel /salir timer if user takes damage
+          if (v.salirTimers?.[idUser]) {
+            const { cancelSalirTimer } = require('./timers');
+            cancelSalirTimer(idUser);
+            handleProtocol.console('[Servidor] El proceso de salida fue cancelado por recibir daño.', '#FF4444', 0, 0, v.clients[idUser]);
+          }
 
           const bodyPartMsg: Record<number, string> = {
             [v.partesCuerpo.cabeza]: 'la cabeza',
@@ -548,6 +595,14 @@ class Npcs {
         if ((dmg as number) < 1) dmg = 1;
         user.hp -= dmg;
         handleProtocol.updateHP(user.hp, v.clients[idUser]);
+
+        // Cancel /salir timer if user takes spell damage
+        if (v.salirTimers?.[idUser]) {
+          const { cancelSalirTimer } = require('./timers');
+          cancelSalirTimer(idUser);
+          handleProtocol.console('[Servidor] El proceso de salida fue cancelado por recibir daño.', '#FF4444', 0, 0, v.clients[idUser]);
+        }
+
         if (datSpell.fxGrh) {
           this.loopArea(idNpc, (target: any) => {
             handleProtocol.animFX(idUser, datSpell.fxGrh, v.clients[target.id]);

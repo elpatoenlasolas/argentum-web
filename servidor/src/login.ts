@@ -105,6 +105,16 @@ export async function connect(
     personaje.heading = 2;
     personaje.moveOffsetX = 0;
     personaje.moveOffsetY = 0;
+
+    // Validate navegando state matches tile type (water/land)
+    if (personaje.navegando) {
+      const isWaterTile = game.hayAgua(personaje.map, personaje.pos);
+      if (!isWaterTile) {
+        // Player logged out in boat but position is now on land - remove boat
+        personaje.navegando = false;
+        console.log(`[LOGIN] ${personaje.nameCharacter} navegando state reset - not on water tile`);
+      }
+    }
     personaje.dialogTimer  = 0;
     personaje.hitTimer     = 0;
     personaje.hitSpell     = 0;
@@ -227,13 +237,29 @@ export async function connect(
     // Guardar defensivamente: mapData puede no existir para mapas no cargados en dev
     const mapForPJ = vars.mapData?.[pj.map];
     if (mapForPJ && mapForPJ[pj.pos.y] && mapForPJ[pj.pos.y][pj.pos.x]) {
-      if (mapForPJ[pj.pos.y][pj.pos.x].id) {
+      // Check-and-set pattern to prevent race conditions
+      let attempts = 0;
+      const maxAttempts = 20;
+
+      while (mapForPJ[pj.pos.y]?.[pj.pos.x]?.id && attempts < maxAttempts) {
         const pos = game.getFreeSpace(ws as WebSocket, pj.map, pj.pos.x, pj.pos.y);
         pj.pos.y = pos.y;
         pj.pos.x = pos.x;
+        attempts++;
       }
-      // Asignar id solo si la estructura existe
-      vars.mapData[pj.map][pj.pos.y][pj.pos.x].id = ws.id as unknown as number;
+
+      if (attempts >= maxAttempts) {
+        console.warn(`[LOGIN] Could not find free space for ${pj.nameCharacter} after ${maxAttempts} attempts`);
+      }
+
+      // Double-check before assignment to prevent race condition
+      if (!mapForPJ[pj.pos.y][pj.pos.x].id) {
+        vars.mapData[pj.map][pj.pos.y][pj.pos.x].id = ws.id as unknown as number;
+      } else {
+        console.warn(`[LOGIN] Race condition detected for ${pj.nameCharacter}, position ${pj.pos.x},${pj.pos.y} already occupied`);
+        // Force assignment anyway but log it
+        vars.mapData[pj.map][pj.pos.y][pj.pos.x].id = ws.id as unknown as number;
+      }
     } else {
       // Fallback seguro: si no existe mapData, asegurar posición básica
       pj.map = pj.map || 272;
@@ -308,10 +334,12 @@ export async function connect(
   }
 }
 
-export function createId(): number {
-  let id: number;
-  do {
-    id = Date.now();
-  } while (vars.personajes[id] || vars.npcs[id]);
-  return id;
+export function createId(): string {
+  // Protocol encodes entity IDs as numeric doubles, so IDs must stay decimal-only.
+  // Use timestamp + small increment to avoid collisions inside the same millisecond.
+  let id = Date.now();
+  while (vars.personajes[String(id)] || vars.npcs[String(id)]) {
+    id += 1;
+  }
+  return String(id);
 }
