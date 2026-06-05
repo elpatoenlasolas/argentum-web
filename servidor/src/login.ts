@@ -2,7 +2,6 @@
  * login.ts — Lógica de conexión/autenticación de jugadores
  * Migrado desde login.js
  */
-import { randomBytes } from 'crypto';
 import cloneDeep from 'lodash/cloneDeep.js';
 import type { WebSocket } from 'ws';
 import { vars } from './vars';
@@ -336,11 +335,11 @@ export async function connect(
 }
 
 export function createId(): string {
-  // Use cryptographically secure random IDs to prevent session prediction/hijacking
-  let id: string;
-  do {
-    // Generate 128-bit random hex string
-    id = randomBytes(16).toString('hex');
-  } while (vars.personajes[id] || vars.npcs[id]);
-  return id;
+  // Protocol encodes entity IDs as numeric doubles, so IDs must stay decimal-only.
+  // Use timestamp + small increment to avoid collisions inside the same millisecond.
+  let id = Date.now();
+  while (vars.personajes[String(id)] || vars.npcs[String(id)]) {
+    id += 1;
+  }
+  return String(id);
 }
