@@ -1526,19 +1526,24 @@ class Game {
       const userAttacked = vars.personajes[idUserAttacked] as any;
       const v = vars as any;
 
-      // Bloquear PvP en mapas protegidos
-      if ((v.protectedMapIds || []).includes(Number(user.map)) || (v.protectedMapIds || []).includes(Number(userAttacked.map))) {
+      // Load spell data early so we can make exceptions for non-offensive buffs
+      const datSpell = v.datSpell[idSpell] as any;
+
+      // Block PvP in safe/protected maps, but allow benign buffs (e.g. Celeridad/Fuerza/Invisibilidad)
+      // to be cast on others while in safe zones.
+      const isBenignBuff = datSpell && (
+        datSpell.subeAg === 1 ||
+        datSpell.subeFz === 1 ||
+        datSpell.invisibilidad ||
+        datSpell.subeHp === 1
+      );
+
+      // Bloquear PvP en mapas protegidos, salvo buffs benignos.
+      if (!isBenignBuff && ((v.protectedMapIds || []).includes(Number(user.map)) || (v.protectedMapIds || []).includes(Number(userAttacked.map)))) {
         handleProtocol.console('No puedes atacar a otros personajes en este mapa.', 'white', 0, 0, v.clients[idUser]);
         return 0;
       }
 
-      // Load spell data early so we can make exceptions for non-offensive buffs
-      const datSpell = v.datSpell[idSpell] as any;
-
-      // Block PvP in safe/protected maps, but allow benign buffs (e.g. Celeridad/Fuerza)
-      // to be cast on others while in safe zones. We consider `subeAg === 1` and
-      // `subeFz === 1` as non-offensive buff spells and exempt them from this check.
-      const isBenignBuff = datSpell && (datSpell.subeAg === 1 || datSpell.subeFz === 1 || datSpell.subeHp === 1);
       if ((v.mapData[user.map].pk) && !user.isNpc && idUser != idUserAttacked && !isBenignBuff &&
           (this.isSafeZone(user.map, user.pos.x, user.pos.y) || this.isSafeZone(userAttacked.map, userAttacked.pos.x, userAttacked.pos.y))) {
         handleProtocol.console('No puedes atacar a otro usuario estando en una zona segura.', 'white', 0, 0, v.clients[idUser]);

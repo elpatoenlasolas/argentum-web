@@ -1683,46 +1683,6 @@ export default function PlayPage() {
               {(user as any).cegado && (
                 <div style={{ position: 'absolute', inset: 0, background: 'black', opacity: 0.95, pointerEvents: 'none' }} />
               )}
-
-              {/* ── Debug overlay (F3) ── */}
-              {debugMode && debugData && (
-                <div style={{
-                  position: 'absolute', top: 4, left: 4, zIndex: 9999,
-                  background: 'rgba(0,0,0,0.88)', color: '#fff',
-                  padding: '6px 8px', borderRadius: 4, border: '1px solid #555',
-                  fontFamily: 'monospace', fontSize: 11, pointerEvents: 'none',
-                  lineHeight: 1.4,
-                }}>
-                  <div style={{ color: '#0ff', marginBottom: 3, fontWeight: 'bold' }}>🐛 DEBUG  [F3 cerrar]</div>
-                  <div>Tile: ({debugData.x},{debugData.y})  Mapa: {debugData.map}</div>
-                  <div style={{ marginTop: 5, display: 'grid', gridTemplateColumns: 'repeat(7, 18px)', gap: 1 }}>
-                    {debugData.grid.map(c => {
-                      const isCenter = c.rx === 0 && c.ry === 0;
-                      let bg = '#2a2a2a';
-                      let label = '·';
-                      let tooltip = `(${c.ax},${c.ay})`;
-                      if (isCenter) { bg = '#00448a'; label = '@'; tooltip += ' JUGADOR'; }
-                      else if (c.blocked) { bg = '#aa0000'; label = 'B'; tooltip += ' BLOQUEADO'; }
-                      else if (c.exit) { bg = '#cc6600'; label = 'E'; tooltip += ` EXIT→mapa${c.exit.map}(${c.exit.x},${c.exit.y})`; }
-                      else if (c.isNpc) { bg = '#006666'; label = 'N'; tooltip += ` NPC:${c.name}`; }
-                      else if (c.isPlayer) { bg = '#004400'; label = 'P'; tooltip += ` PJ:${c.name}`; }
-                      else if (c.hasObj) { bg = '#440044'; label = 'O'; tooltip += ' OBJ'; }
-                      return (
-                        <div key={`${c.rx},${c.ry}`} title={tooltip} style={{
-                          width: 18, height: 18, background: bg,
-                          border: isCenter ? '2px solid #fff' : '1px solid #444',
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          fontSize: 8, fontWeight: 'bold', color: '#fff',
-                          boxSizing: 'border-box',
-                        }}>{label}</div>
-                      );
-                    })}
-                  </div>
-                  <div style={{ marginTop: 4, fontSize: 9, color: '#888' }}>
-                    @ jugador  B bloqueado  E exit  N npc  P player  O obj
-                  </div>
-                </div>
-              )}
             </div>
 
             {/* Hotbar */}
@@ -1747,22 +1707,7 @@ export default function PlayPage() {
                     }}
                     onContextMenu={e => { e.preventDefault(); setEditingMacroIdx(isEditing ? null : i); }}
                     onClick={() => {
-                      if (isEditing) return;
-                      if (macro.spellId) {
-                        const instances = engineRef.current as any;
-                        if (instances?.user.maxMana > 0) {
-                          const wasAlreadySelected = instances.config.hechizoSelected === macro.spellId;
-                          instances.config.hechizoSelected = macro.spellId;
-                          useGameStore.getState().setCrosshair(true);
-                          if (!wasAlreadySelected) {
-                            try { instances.config.timeSpellStart = +Date.now() - instances.config.intervalSpell - 1; } catch (e) {}
-                            instances.game.writeConsole('Haz click sobre el objetivo...', 'gray');
-                          }
-                        }
-                      } else if (macro.itemId) {
-                        const slot = Object.keys(items as any).find(k => (items as any)[k] && (items as any)[k].idItem === macro.itemId);
-                        if (slot) (engineRef.current as any)?.game.useItem(Number(slot));
-                      }
+                      setEditingMacroIdx(isEditing ? null : i);
                     }}
                   >
                     <span className={s.macroCellLabel}>{label}</span>
