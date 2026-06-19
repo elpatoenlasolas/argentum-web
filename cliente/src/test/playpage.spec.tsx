@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 
 // Mock createEngine to avoid heavy initialization
 vi.mock('../../src/engine', () => ({
@@ -23,7 +24,11 @@ describe('PlayPage volume slider', () => {
     // set initial volume in localStorage
     localStorage.setItem('ao_volume', '0.33');
 
-    const { getByTitle } = render(<PlayPage /> as any);
+    const { getByTitle } = render(
+      <MemoryRouter>
+        <PlayPage />
+      </MemoryRouter>
+    );
 
     // click settings button to open modal (uses title added in component)
     const settingsBtn = getByTitle('Opciones');
