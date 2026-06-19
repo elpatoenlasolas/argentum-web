@@ -1,6 +1,7 @@
-# NewAO
+# OPEN AO
 
-NewAO es un monorepo con cliente web, servidor de juego y paquete de protocolo compartido.
+OPEN AO es mod server de Argentum Online.
+El código es un monorepo con cliente web, servidor de juego y paquete de protocolo compartido.
 
 Este README esta preparado para uso open source: onboarding rapido, reglas de contribucion y practicas de seguridad.
 
@@ -109,3 +110,9 @@ Proceso completo en `SECURITY.md`.
 ## Licencia
 
 MIT. Ver `LICENSE`.
+
+## Contacto
+
+- Email: patofunes@gmail.com
+- GitHub: @elpatoenlasolas
+- Twitter: @pfc_vdm
