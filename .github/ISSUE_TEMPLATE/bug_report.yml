@@ -1,0 +1,49 @@
+name: Reporte de bug
+description: Reporta un problema reproducible
+labels: [bug]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Resumen
+      description: Que esta fallando?
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Pasos para reproducir
+      description: Enumera los pasos exactos
+      placeholder: |
+        1. Ir a ...
+        2. Hacer click en ...
+        3. Ver error ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Resultado esperado
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Resultado actual
+    validations:
+      required: true
+
+  - type: textarea
+    id: env
+    attributes:
+      label: Entorno
+      description: OS, browser, version de Node/pnpm, etc.
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / capturas
+      description: Pega logs relevantes
