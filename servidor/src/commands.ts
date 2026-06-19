@@ -16,7 +16,7 @@ class Command {
       // --- DEBUG LOGS (solo GMs o si AO_DEBUG_COMMANDS=1) ---
       try {
         const pj = v?.personajes?.[ws?.id];
-        if (process.env.AO_DEBUG_COMMANDS === '1' || (pj && (pj.privileges === 1 || pj.privileges === 2))) {
+        if (process.env.AO_DEBUG_COMMANDS === '1' || (pj && (pj.privileges === 1))) {
           console.log('[GM CMD] msg:', msg, '| ws.id:', ws?.id);
           if (ws && v && v.personajes && ws.id && v.personajes[ws.id]) {
             const pj2 = v.personajes[ws.id];
@@ -101,17 +101,17 @@ class Command {
           break;
 
         case '/darexp':
-          if (v.personajes[ws.id].privileges == 1 || v.personajes[ws.id].privileges == 2) {
+          if (v.personajes[ws.id].privileges == 1) {
             v.personajes[ws.id].exp += 9999999999;
             game.checkUserLevel(ws.id);
-          }
+          } else { return; }
           break;
 
         case '/daroro':
           if (v.personajes[ws.id].privileges == 1) {
             v.personajes[ws.id].gold += 9999999;
             handleProtocol.actGold(v.personajes[ws.id].gold, v.clients[ws.id]);
-          }
+          } else { return; }
           break;
 
         case '/meditar':
