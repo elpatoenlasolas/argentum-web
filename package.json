@@ -1,6 +1,7 @@
 {
   "name": "ao-monorepo",
   "private": true,
+  "packageManager": "pnpm@9.15.9",
   "scripts": {
     "dev:servidor": "pnpm --filter @ao/servidor dev",
     "dev:cliente": "pnpm --filter @ao/cliente dev",
@@ -15,8 +16,5 @@
   "engines": {
     "node": ">=20",
     "pnpm": ">=9"
-  },
-  "dependencies": {
-    "pnpm": "^11.5.1"
   }
 }
