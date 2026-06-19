@@ -30,7 +30,7 @@ jobs:
         run: pnpm run build:protocol
 
       - name: Lint server
-        continue-on-error: true
+        continue-on-error: ${{ github.ref != 'refs/heads/main' }}
         run: pnpm --filter @ao/servidor lint
 
       - name: Test server
