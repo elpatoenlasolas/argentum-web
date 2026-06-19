@@ -23,6 +23,7 @@ describe('PlayPage volume slider', () => {
   it('loads volume from localStorage and persists changes to localStorage and engine config', async () => {
     // set initial volume in localStorage
     localStorage.setItem('ao_volume', '0.33');
+    sessionStorage.setItem('ao_play_ready', '1');
 
     const { getByTitle } = render(
       <MemoryRouter>
